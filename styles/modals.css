@@ -123,20 +123,102 @@
    LEADERBOARD MODAL
    ========================= */
 
+#achievementsModal .modal-content,
 #leaderboardModal .modal-content {
   max-width: 560px;
   border: 2px solid #cfc4ff;
   background: linear-gradient(180deg, #ffffff 0%, #f7f4ff 100%);
 }
 
-#leaderboardModal h2 {
+#leaderboardModal h2,
+#achievementsModal h2 {
   text-align: center;
   color: var(--color-primary);
   margin-bottom: 12px;
 }
 
-#leaderboardModal p {
+#leaderboardModal p,
+#achievementsModal p {
   margin-bottom: 16px;
+}
+
+/* =========================
+   ACHIEVEMENTS MODAL
+   ========================= */
+
+#achievementsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.achievement-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  border: 1px solid #c9c9d9;
+  border-radius: 8px;
+}
+
+.achievement-badge .achievement-name {
+  font-weight: bold;
+}
+
+.achievement-badge .achievement-description {
+  margin: 0;
+  flex-basis: 100%;
+}
+
+.achievement-badge .achievement-status {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.achievement-unlocked .achievement-status {
+  color: #1e7d32;
+}
+
+.achievement-locked {
+  opacity: 0.6;
+}
+
+.achievement-locked .achievement-status {
+  color: #666;
+}
+
+#achievementToasts {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1100;
+}
+
+.achievement-toast {
+  max-width: min(420px, 100%);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #2b2b45;
+  color: #fff;
+  font-size: 0.95rem;
+  text-align: center;
+  opacity: 0;
+  animation: achievementToastFade 2.6s ease forwards;
+}
+
+@keyframes achievementToastFade {
+  0% { opacity: 0; transform: translateY(8px); }
+  10% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .leaderboard-intro {
@@ -236,7 +318,25 @@
 #restartLevelModal .modal-content,
 #gameOverModal .modal-content,
 #congratsModal .modal-content,
-#otherTabModal .modal-content {
+#otherTabModal .modal-content,
+#zenSummaryModal .modal-content {
+  text-align: center;
+}
+
+#zenSummaryModal .modal-content {
+  padding-top: 24px;
+}
+
+#zenSummaryModal h2 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  text-align: center;
+  color: var(--color-primary);
+}
+
+#zenSummaryModal p {
+  margin-top: 0;
+  margin-bottom: 16px;
   text-align: center;
 }
 
@@ -282,6 +382,7 @@
 #cancelRestartBtn,
 #gameOverHomeBtn,
 #congratsHomeBtn,
+#zenSummaryHomeBtn,
 #otherTabGoHomeBtn {
   box-sizing: border-box;
   min-width: 120px;
@@ -302,6 +403,7 @@
 #gameOverPlayAgainBtn,
 #congratsPlayAgainBtn,
 #otherTabUseThisBtn,
+#zenSummaryContinueBtn,
 #keepGoingKeepBtn {
   background: var(--color-primary);
   color: #fff;
@@ -315,6 +417,7 @@
   #gameOverPlayAgainBtn:hover,
   #congratsPlayAgainBtn:hover,
   #otherTabUseThisBtn:hover,
+  #zenSummaryContinueBtn:hover,
   #keepGoingKeepBtn:hover {
     background: var(--color-primary-dark);
     border-color: var(--color-primary-dark);
@@ -328,6 +431,7 @@
 #cancelRestartBtn,
 #gameOverHomeBtn,
 #congratsHomeBtn,
+#zenSummaryHomeBtn,
 #otherTabGoHomeBtn,
 #keepGoingEndBtn {
   background: transparent;
@@ -341,6 +445,7 @@
   #cancelRestartBtn:hover,
   #gameOverHomeBtn:hover,
   #congratsHomeBtn:hover,
+  #zenSummaryHomeBtn:hover,
   #otherTabGoHomeBtn:hover,
   #keepGoingEndBtn:hover {
     background: #f0edff;
@@ -352,6 +457,7 @@
 
 #cancelHomeBtn:focus-visible,
 #nextLevelHomeBtn:focus-visible,
+#zenSummaryHomeBtn:focus-visible,
 #cancelRestartBtn:focus-visible,
 #gameOverHomeBtn:focus-visible,
 #congratsHomeBtn:focus-visible,
@@ -370,7 +476,8 @@
   #gameOverModal .modal-actions button,
   #congratsModal .modal-actions button,
   #otherTabModal .modal-actions button,
-  #keepGoingModal .modal-actions button {
+  #keepGoingModal .modal-actions button,
+  #zenSummaryModal .modal-actions button {
     flex: 1 1 0;
     min-width: 100px;
     padding-inline: 12px;

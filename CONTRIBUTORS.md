@@ -36,6 +36,7 @@ Names are GitHub usernames only. The list is kept up to date by the maintainer i
 - [@MentalOfCrow](https://github.com/MentalOfCrow)
 - [@MohammedZaid1740](https://github.com/MohammedZaid1740)
 - [@naveenpachahara](https://github.com/naveenpachahara)
+- [@NEM907](https://github.com/NEM907)
 - [@NikhilForge](https://github.com/NikhilForge)
 - [@Nishant0121](https://github.com/Nishant0121)
 - [@oakawol](https://github.com/oakawol)

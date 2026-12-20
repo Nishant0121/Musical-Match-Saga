@@ -1765,6 +1765,21 @@ describe('gameController flow', () => {
     }
   });
 
+  test('replayTutorial starts a new game with Keep Going available when there is no save', () => {
+    gameState.keepGoingUsed = true;
+    gameState.lives = 0;
+
+    replayTutorial();
+    const overlay = document.querySelector('.tutorial-overlay');
+    expect(overlay).not.toBeNull();
+    overlay.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+
+    expect(gameState.level).toBe(1);
+    expect(gameState.lives).toBe(INITIAL_LIVES);
+    expect(gameState.movesLeft).toBe(mockLevels[0].moves);
+    expect(gameState.keepGoingUsed).toBe(false);
+  });
+
   test('replayTutorial preserves an existing saved game and returns to the menu on completion', () => {
     const savedProgress = {
       level: 2,
@@ -1776,6 +1791,7 @@ describe('gameController flow', () => {
       timerMode: 'normal',
       objectivesLeft: { beta: 1 },
       boardState: validBoard(),
+      keepGoingUsed: true,
     };
     storageMock.loadGameProgress.mockReturnValue(savedProgress);
     storageMock.clearGameProgress.mockClear();
@@ -1797,6 +1813,10 @@ describe('gameController flow', () => {
     expect(storageMock.clearGameProgress).not.toHaveBeenCalled();
     expect(timerMock.startTimer).not.toHaveBeenCalled();
     expect(dom.continueBtn.classList.contains('hidden')).toBe(false);
+
+    gameState.keepGoingUsed = false;
+    continueGame();
+    expect(gameState.keepGoingUsed).toBe(true);
   });
 });
 

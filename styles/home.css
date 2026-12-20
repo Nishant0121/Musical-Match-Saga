@@ -1043,8 +1043,10 @@ body:has(.home-active.container:not(.game-active)) {
   width: calc((100% - 10px) / 2);
 }
 
-.home-active.container:not(.game-active) .home-soft-button:hover {
-  background: var(--color-primary-soft);
+@media (hover: hover) {
+  .home-active.container:not(.game-active) .home-soft-button:hover {
+    background: var(--color-primary-soft);
+  }
 }
 
 .home-active.container:not(.game-active) button:focus-visible {
@@ -1059,4 +1061,80 @@ body:has(.home-active.container:not(.game-active)) {
 .home-active.container:not(.game-active) .home-description {
   margin: 0.5rem auto 1rem;
   padding: 0;
+}
+
+/* Achievements screen and unlock toasts (issue #83). */
+#achievementToasts {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  pointer-events: none;
+  z-index: 1100;
+}
+
+.achievement-toast {
+  max-width: min(420px, 100%);
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: #2b2b45;
+  color: #fff;
+  font-size: 0.95rem;
+  text-align: center;
+  opacity: 0;
+  animation: achievementToastFade 2.6s ease forwards;
+}
+
+@keyframes achievementToastFade {
+  0% { opacity: 0; transform: translateY(8px); }
+  10% { opacity: 1; transform: translateY(0); }
+  80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+#achievementsList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.achievement-badge {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  margin: 0 0 8px;
+  border: 1px solid #c9c9d9;
+  border-radius: 8px;
+}
+
+.achievement-badge .achievement-name {
+  font-weight: bold;
+}
+
+.achievement-badge .achievement-description {
+  margin: 0;
+  flex-basis: 100%;
+}
+
+.achievement-badge .achievement-status {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.achievement-unlocked .achievement-status {
+  color: #1e7d32;
+}
+
+.achievement-locked {
+  opacity: 0.6;
+}
+
+.achievement-locked .achievement-status {
+  color: #666;
 }

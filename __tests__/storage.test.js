@@ -228,6 +228,15 @@ describe('storage.js', () => {
     }));
   });
 
+  test('a retry keeps the played mode from a save without bestTimerMode', () => {
+    localStorage.setItem('musicalMatchSaga', JSON.stringify({
+      savedProgress: { level: 1, timerMode: 'extra', timer: 1 },
+    }));
+
+    saveLevelStart(1, 2, 0, 'normal');
+    expect(loadGameProgress().bestTimerMode).toBe('extra');
+  });
+
   test('saveGameProgress never saves a zen session, so level progress is untouched', () => {
     const levelState = {
       mode: 'levels',
@@ -548,7 +557,7 @@ describe('storage.js', () => {
       expect(warnSpy).toHaveBeenCalledTimes(2);
     });
 
-    test('keeps an existing backup silently when damaged data is overwritten again', () => {
+    test('keeps an existing backup and warns when damaged data is overwritten again', () => {
       const firstDamaged = '{"highScore": 12';
       const newerDamaged = '{"highScore": 99';
       localStorage.setItem(BACKUP_KEY, firstDamaged);
@@ -558,7 +567,7 @@ describe('storage.js', () => {
       expect(saveHighScore(50)).toEqual({ isNewBest: true, saved: true });
       expect(localStorage.getItem(BACKUP_KEY)).toBe(firstDamaged);
       expect(JSON.parse(localStorage.getItem(STORAGE_KEY))).toEqual({ highScore: 50 });
-      expect(warnSpy).not.toHaveBeenCalled();
+      expect(warnSpy).toHaveBeenCalledTimes(1);
     });
 
     test('warns once and preserves the backup across repeated primary-write failures', () => {
@@ -675,7 +684,7 @@ describe('storage.js', () => {
       expect(localStorage.getItem(BACKUP_KEY)).toBeNull();
     });
 
-    test('keeps damaged raw bytes intact if checking or writing the backup fails', () => {
+    test('warns and saves the score if checking or writing the backup fails', () => {
       const damaged = '{"highScore": 12';
       localStorage.setItem(STORAGE_KEY, damaged);
       const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -689,11 +698,13 @@ describe('storage.js', () => {
         }
         return originalGetItem.call(this, key);
       });
-      expect(saveHighScore(50)).toEqual({ isNewBest: true, saved: false });
+      expect(saveHighScore(50)).toEqual({ isNewBest: true, saved: true });
       getItemSpy.mockRestore();
-      expect(localStorage.getItem(STORAGE_KEY)).toBe(damaged);
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY))).toEqual({ highScore: 50 });
       expect(localStorage.getItem(BACKUP_KEY)).toBeNull();
 
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      localStorage.setItem(STORAGE_KEY, damaged);
       jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (key, value) {
         if (key === BACKUP_KEY) {
           throw new Error('quota exceeded');
@@ -701,11 +712,11 @@ describe('storage.js', () => {
         return originalSetItem.call(this, key, value);
       });
 
-      expect(saveHighScore(50)).toEqual({ isNewBest: true, saved: false });
-      expect(localStorage.getItem(STORAGE_KEY)).toBe(damaged);
+      expect(saveHighScore(50)).toEqual({ isNewBest: true, saved: true });
+      expect(JSON.parse(localStorage.getItem(STORAGE_KEY))).toEqual({ highScore: 50 });
       expect(localStorage.getItem(BACKUP_KEY)).toBeNull();
-      expect(warnSpy).not.toHaveBeenCalled();
-      expect(errorSpy).toHaveBeenCalledTimes(2);
+      expect(warnSpy).toHaveBeenCalledTimes(2);
+      expect(errorSpy).not.toHaveBeenCalled();
     });
   });
 

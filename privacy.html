@@ -47,9 +47,9 @@
     </li>
     <li>
       <code>musicalMatchSaga.backup</code> is created only if your <code>musicalMatchSaga</code> data is damaged and
-      cannot be read. Before a new save replaces it, the game keeps the original raw text here in your browser for
-      manual recovery. If a backup already exists, the game keeps that existing backup in place when a later damaged
-      save is replaced.
+      cannot be read. Before a new save replaces it, the game tries to keep the original raw text here in your browser
+      for manual recovery. If the backup fails, the new save can still replace the damaged text. If a backup already
+      exists, the game keeps that backup when a later damaged save is replaced.
     </li>
     <li>
       <code>musicalMatchSaga.timerMode</code> stores your selected timer setting: Normal, Extra time or No timer.

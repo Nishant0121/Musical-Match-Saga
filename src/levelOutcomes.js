@@ -5,7 +5,7 @@ import { getHighScore, saveHighScore, saveHighestLevel, saveLevelStart, addLeade
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { reportSaveFailureOnce, clearProgressOrReport } from './saveFailureNotice.js';
 import { stopTimer } from './timer.js';
-import { MOVE_BONUS, TIME_BONUS, TIMER_MODES, TIMER_MODE_GENEROSITY } from './constants.js';
+import { MOVE_BONUS, TIME_BONUS, TIMER_MODES } from './constants.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, evaluateAchievements } from './achievements.js';
 import {
@@ -80,13 +80,8 @@ function ordinal(rank) {
 function recordFinishedGame(score, level) {
     if (finishedGameRecorded) { return null; }
     finishedGameRecorded = true;
-    // Record the most generous setting used during the run, not just the one
-    // selected for its final level. The best setting should already include
-    // the current one; comparing both keeps the entry correct if it does not.
-    const timerMode = TIMER_MODES[gameState.bestTimerMode]
-        && TIMER_MODE_GENEROSITY[gameState.timerMode] > TIMER_MODE_GENEROSITY[gameState.bestTimerMode]
-        ? gameState.timerMode
-        : (TIMER_MODES[gameState.bestTimerMode] ? gameState.bestTimerMode : gameState.timerMode);
+    // Level starts and Continues track the most generous mode actually played.
+    const timerMode = TIMER_MODES[gameState.bestTimerMode] ? gameState.bestTimerMode : gameState.timerMode;
     const { rank, saved } = addLeaderboardEntry({
         score,
         level,

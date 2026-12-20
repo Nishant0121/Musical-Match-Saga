@@ -84,18 +84,35 @@ function scanActiveRule(css, selector) {
   return hidden;
 }
 
-const homeButtons = ['#playBtn', '#howToPlayBtn', '#leaderboardBtn', '#continueBtn', '#restartGameBtn'];
+const homeButtons = [
+  '#playBtn',
+  '#howToPlayBtn',
+  '#zenBtn',
+  '#leaderboardBtn',
+  '#continueBtn',
+  '#restartGameBtn',
+  '.home-active.container:not(.game-active) .home-soft-button',
+];
 const modalMainButtons = [
   '#confirmHomeBtn', '#confirmNextLevelBtn', '#confirmRestartBtn',
   '#gameOverPlayAgainBtn', '#congratsPlayAgainBtn', '#otherTabUseThisBtn',
-  '#keepGoingKeepBtn',
+  '#keepGoingKeepBtn', '#zenSummaryContinueBtn',
 ];
 const modalSecondButtons = [
   '#cancelHomeBtn', '#nextLevelHomeBtn', '#cancelRestartBtn',
   '#gameOverHomeBtn', '#congratsHomeBtn', '#otherTabGoHomeBtn',
+  '#zenSummaryHomeBtn',
 ];
 
 describe('button hover styles only apply on devices that can hover', () => {
+  test('the Achievements close button is the first element in the dialog', () => {
+    const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+    const achievements = html.match(/<div id="achievementsModal"[\s\S]*?<div class="modal-content">([\s\S]*?)<\/div>\s*<\/div>\s*<!-- LEADERBOARD MODAL -->/);
+
+    expect(achievements).not.toBeNull();
+    expect(achievements[1].trim().startsWith('<button id="closeAchievementsBtn"')).toBe(true);
+  });
+
   test('home screen buttons lift on hover only when the device can hover', () => {
     const css = readCss('home.css');
     const missing = homeButtons.filter((s) => scanHoverRule(css, s).found.length === 0);

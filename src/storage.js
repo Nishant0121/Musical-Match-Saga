@@ -46,24 +46,24 @@ export function readStore() {
 }
 
 // Keep one raw copy of unparseable save text before writeStore replaces it.
-// Returns false if the backup cannot be checked or written so callers do not
-// overwrite recoverable bytes.
 function preserveDamagedSave(damagedRaw) {
-  if (damagedRaw === null || damagedRaw === '') {return true;}
+  if (damagedRaw === null || damagedRaw === '') {return;}
 
   try {
-    if (localStorage.getItem(BACKUP_KEY) !== null) {
-      return true;
+    const backup = localStorage.getItem(BACKUP_KEY);
+    if (backup !== null) {
+      if (backup !== damagedRaw) {
+        console.warn('Keeping the existing backup. The newer damaged save cannot be backed up.');
+      }
+      return;
     }
 
     localStorage.setItem(BACKUP_KEY, damagedRaw);
     console.warn(
       `Saved game data in "${STORAGE_KEY}" was damaged and could not be parsed. A copy was saved to "${BACKUP_KEY}".`
     );
-    return true;
   } catch (e) {
-    console.error('Error backing up damaged localStorage data:', e);
-    return false;
+    console.warn('Could not back up the damaged save. Continuing with the new save.', e);
   }
 }
 
@@ -74,9 +74,7 @@ function writeStore(parsed, { damagedRaw = null, readFailed = false } = {}) {
     return false;
   }
 
-  if (!preserveDamagedSave(damagedRaw)) {
-    return false;
-  }
+  preserveDamagedSave(damagedRaw);
 
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
@@ -203,7 +201,7 @@ export function saveGameProgress(gameState, boardState) {
   const bestTimerMode = isTimerMode(gameState.bestTimerMode)
     ? gameState.bestTimerMode
     : mostGenerousTimerMode(
-      isTimerMode(existing.bestTimerMode) ? existing.bestTimerMode : timerMode,
+      isTimerMode(existing.bestTimerMode) ? existing.bestTimerMode : existing.timerMode,
       timerMode
     );
 

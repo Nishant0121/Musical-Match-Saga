@@ -11,7 +11,7 @@ Thanks for wanting to help with Musical Match Saga! 🎵
 - Want something bigger? Issues labelled [`help wanted`](https://github.com/hannahro15/Musical-Match-Saga/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) are ones I'd especially welcome help with. Some of them, like testing with a screen reader or on different phones, don't need any coding.
 - Each issue has a MoSCoW label (`Must Have`, `Should Have`, `Could Have`) showing how important it is.
 - Check the [project board](https://github.com/users/hannahro15/projects/16) to see what's already in progress.
-- Comment on the issue to say you'd like to work on it, and wait for me to assign it to you before you start, so two people don't work on the same thing. If an assigned issue has no updates for 2 weeks, I may unassign it so someone else can pick it up. Just comment again if you'd like it back.
+- Comment on the issue to say you'd like to work on it, and wait for me to assign it to you before you start, so two people don't work on the same thing. If you haven't opened a pull request within 2 weeks of being assigned, I'll unassign the issue so someone else can pick it up. Just comment again if you'd like it back. For a very small fix, like a typo, you can open a pull request without being assigned if nobody else has the issue, but I'd still rather you ask first.
 - Found a bug or have an idea that isn't in the [issues](https://github.com/hannahro15/Musical-Match-Saga/issues) yet? You're welcome to [open a new issue](https://github.com/hannahro15/Musical-Match-Saga/issues/new). Please check the existing issues first so it isn't a duplicate, and wait for a reply before you write any code, so we can agree on the approach.
 
 ## Setting up

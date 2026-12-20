@@ -1204,6 +1204,17 @@ describe('levelOutcomes', () => {
       expect(isHidden('gameOverLeaderboardRank')).toBe(true);
     });
 
+    test('a pending preference cannot override the timer mode actually played', () => {
+      gameState.lives = 1;
+      gameState.totalScore = 1240;
+      gameState.bestTimerMode = 'normal';
+      gameState.timerMode = 'off';
+
+      handleLevelLose(null, null, null);
+
+      expect(getLeaderboard()[0].timerMode).toBe('normal');
+    });
+
     test('records the most generous timer setting used during the run', () => {
       gameState.level = 5;
       gameState.lives = 1;
