@@ -215,6 +215,7 @@ h1 {
  
 #playBtn,
 #howToPlayBtn,
+#zenBtn,
 #leaderboardBtn,
 #continueBtn,
 #restartGameBtn,
@@ -253,6 +254,7 @@ h1 {
  
 /* Second-level buttons: outlined like the modals' Cancel buttons */
 #howToPlayBtn,
+#zenBtn,
 #achievementsBtn,
 #leaderboardBtn {
   color: var(--color-primary-dark);
@@ -272,6 +274,7 @@ h1 {
 /* Icons */
 #playBtn .menu-icon,
 #howToPlayBtn .menu-icon,
+#zenBtn .menu-icon,
 #leaderboardBtn .menu-icon,
 #restartGameBtn .menu-icon,
 #achievementsBtn .menu-icon {
@@ -305,6 +308,7 @@ h1 {
 @media (hover: hover) {
   #playBtn:hover,
   #howToPlayBtn:hover,
+  #zenBtn:hover,
   #leaderboardBtn:hover,
   #continueBtn:hover,
   #restartGameBtn:hover,
@@ -321,6 +325,7 @@ h1 {
 
   /* Second-level buttons get the modal Cancel hover tint */
   #howToPlayBtn:hover,
+  #zenBtn:hover,
   #achievementsBtn:hover,
   #leaderboardBtn:hover {
     background: #f0edff;
@@ -335,49 +340,8 @@ h1 {
   box-shadow: 0 2px 8px rgba(108, 92, 231, 0.25);
 }
 
-/* Zen mode entry point, styled like the other menu buttons */
-#zenBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.7em;
-  width: 100%;
-  max-width: 360px;
-  padding: 16px 24px;
-  margin: 0 auto;
-  border: none;
-  border-radius: 14px;
-  font-size: 1rem;
-  font-weight: 700;
-  color: white;
-  background: linear-gradient(90deg, var(--color-primary) 0%, #7e68bc 100%);
-  cursor: pointer;
-  box-shadow: 0 4px 14px rgba(108, 92, 231, 0.3);
-  transition: background 0.25s, transform 0.12s, box-shadow 0.2s;
-  text-align: center;
-  text-decoration: none;
-  box-sizing: border-box;
-  letter-spacing: 0.02em;
-}
-
-#zenBtn .menu-icon {
-  font-size: 1.3em;
-}
-
-@media (hover: hover) {
-  #zenBtn:hover {
-    background: linear-gradient(90deg, #5c4cd6 0%, #8f72dd 100%);
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(108, 92, 231, 0.4);
-  }
-}
-
-#zenBtn:active {
-  transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(108, 92, 231, 0.25);
-}
-
 #howToPlayBtn:active,
+#zenBtn:active,
 #achievementsBtn:active,
 #leaderboardBtn:active,
 #restartGameBtn:active {
@@ -419,6 +383,7 @@ h1 {
  
   #playBtn,
   #howToPlayBtn,
+  #zenBtn,
   #leaderboardBtn,
   #continueBtn,
   #restartGameBtn,
@@ -490,6 +455,7 @@ h1 {
  
   #playBtn,
   #howToPlayBtn,
+  #zenBtn,
   #leaderboardBtn,
   #continueBtn,
   #restartGameBtn,
@@ -563,6 +529,7 @@ h1 {
  
   #playBtn,
   #howToPlayBtn,
+  #zenBtn,
   #leaderboardBtn,
   #continueBtn,
   #restartGameBtn,
@@ -720,6 +687,7 @@ h1 {
   @media (hover: hover) {
     #playBtn:hover,
     #howToPlayBtn:hover,
+    #zenBtn:hover,
     #leaderboardBtn:hover,
     #continueBtn:hover,
     #restartGameBtn:hover,
@@ -910,86 +878,185 @@ h1 {
   min-height: 44px;
   border-radius: 12px;
 }
-
-
-/* Achievements screen and unlock toasts (issue #83) */
-#achievementToasts {
-  position: fixed;
-  left: max(16px, env(safe-area-inset-left));
-  right: max(16px, env(safe-area-inset-right));
-  bottom: max(16px, env(safe-area-inset-bottom));
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: center;
-  pointer-events: none;
-  z-index: 1100;
-}
-
-.achievement-toast {
-  max-width: min(420px, 100%);
-  padding: 10px 16px;
-  border-radius: 8px;
-  background: #2b2b45;
-  color: #fff;
-  font-size: 0.95rem;
-  text-align: center;
-  opacity: 0;
-  animation: achievementToastFade 2.6s ease forwards;
-}
-
-@keyframes achievementToastFade {
-  0% {opacity: 0; transform: translateY(8px);}
-  10% {opacity: 1; transform: translateY(0);}
-  80% {opacity: 1;}
-  100% {opacity: 0;}
-}
-
-#achievementsList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.achievement-badge {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 12px;
-  padding: 10px 12px;
-  margin: 0 0 8px;
-  border: 1px solid #c9c9d9;
-  border-radius: 8px;
-}
-
-.achievement-badge .achievement-name {
-  font-weight: bold;
-}
-
-.achievement-badge .achievement-description {
-  margin: 0;
-  flex-basis: 100%;
-}
-
-.achievement-badge .achievement-status {
-  margin-left: auto;
-  font-size: 0.85rem;
-}
-
-.achievement-unlocked .achievement-status {
-  color: #1e7d32;
-}
-
-.achievement-locked {
-  opacity: 0.6;
-}
-
-.achievement-locked .achievement-status {
-  color: #666;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .container {
     animation: none;
   }
+}
+
+/* Home card layout (#601) */
+body:has(.home-active.container:not(.game-active)) {
+  background: linear-gradient(160deg, #ede7fa, #ddd0f7 50%, #e4dcf7);
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+}
+
+.home-active.container:not(.game-active) {
+  --color-primary-soft: #f1edff;
+  --color-primary-line: #c5b7f4;
+  --color-text: #28243b;
+  --color-text-muted: #625b73;
+  box-sizing: border-box;
+  width: calc(100% - 32px);
+  max-width: 560px;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+  margin: auto;
+  padding: clamp(16px, 4vw, 32px);
+  gap: 16px;
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 8px 28px rgba(88, 73, 199, 0.16);
+}
+
+.home-active.container:not(.game-active) .home-top,
+.home-active.container:not(.game-active) .title-wrapper {
+  padding: 0;
+  gap: 8px;
+}
+
+.home-active.container:not(.game-active) .home-top {
+  padding-top: 40px;
+}
+
+.home-active.container:not(.game-active) h1 {
+  margin: 0;
+  padding: 0;
+  color: var(--color-primary-dark);
+  font-family: 'Pacifico', cursive;
+  font-size: clamp(1.65rem, 6vw, 2.8rem);
+  letter-spacing: normal;
+}
+
+.home-active.container:not(.game-active) .subtitle {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-style: normal;
+  text-align: center;
+}
+
+.home-active.container:not(.game-active) .home-bottom {
+  gap: 14px;
+  padding: 0;
+}
+
+.home-active.container:not(.game-active) .score-group {
+  flex-direction: row;
+  gap: 8px;
+  margin: 0;
+}
+
+.home-active.container:not(.game-active) .score-group:has(.high-score.hidden):has(.highest-level.hidden) {
+  display: none;
+}
+
+.home-active.container:not(.game-active) #highScoreDisplay,
+.home-active.container:not(.game-active) #highestLevelDisplay {
+  flex: 1 1 0;
+  min-width: 0;
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 8px 6px;
+  border: 1px solid var(--color-primary-line);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: #fff;
+  box-shadow: none;
+  font-size: clamp(0.75rem, 3.3vw, 1rem);
+  overflow-wrap: anywhere;
+}
+
+.home-active.container:not(.game-active) #highestLevelDisplay {
+  background: var(--color-primary-soft);
+}
+
+.home-active.container:not(.game-active) .menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.home-active.container:not(.game-active) #playBtn,
+.home-active.container:not(.game-active) #continueBtn {
+  width: 100%;
+  max-width: none;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #8656f0, #6c5ce7);
+  color: #fff;
+  box-shadow: 0 6px 20px rgba(108, 92, 231, 0.35);
+}
+
+.home-active.container:not(.game-active) #restartGameBtn {
+  width: auto;
+  padding: 4px 12px;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+.home-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 280px);
+  margin: 0 auto;
+}
+
+.home-active.container:not(.game-active) .home-soft-button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 8px 4px;
+  border: 2px solid var(--color-primary-line);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--color-primary-dark);
+  box-shadow: none;
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+}
+
+.home-active.container:not(.game-active) #zenBtn {
+  flex-direction: row;
+}
+
+.home-actions .home-soft-button {
+  aspect-ratio: 1;
+}
+
+.home-actions .home-soft-button:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc((100% - 10px) / 2);
+}
+
+.home-active.container:not(.game-active) .home-soft-button:hover {
+  background: var(--color-primary-soft);
+}
+
+.home-active.container:not(.game-active) button:focus-visible {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: 3px;
+}
+
+.home-active.container:not(.game-active) .timer-setting {
+  margin: 0;
+}
+
+.home-active.container:not(.game-active) .home-description {
+  margin: 0.5rem auto 1rem;
+  padding: 0;
 }

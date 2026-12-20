@@ -218,6 +218,10 @@ export function showMenu({ moveFocus = true } = {}) {
     dom.highestLevelDisplay.textContent = `Highest Level: ${highestLevel}`;
     showElement(dom.highestLevelDisplay);
   }
+  if (highScore === 0 && highestLevel === 0) {
+    if (dom.highScoreDisplay) { hideElement(dom.highScoreDisplay); }
+    if (dom.highestLevelDisplay) { hideElement(dom.highestLevelDisplay); }
+  }
   
   // Show/hide continue button, restart button, and play button based on saved progress
   const savedProgress = loadGameProgress();
@@ -509,15 +513,14 @@ function scaleRemainingTime(timer, fromMode, toMode) {
   const fromFactor = (TIMER_MODES[fromMode] || TIMER_MODES[DEFAULT_TIMER_MODE]).factor;
   const toFactor = (TIMER_MODES[toMode] || TIMER_MODES[DEFAULT_TIMER_MODE]).factor;
   const normalised = fromFactor === 0 ? timer : timer / fromFactor;
-  return toFactor === 0 ? normalised : normalised * toFactor;
+  // Keep the paused clock precise in No timer mode. Only round the final
+  // countdown so it reaches the exact 30- and 10-second announcement points.
+  return toFactor === 0 ? normalised : Math.floor(normalised * toFactor);
 }
 
-// Applies to the next level that starts (or is continued), not the one in play.
-// Remembers the most generous setting used this game, so a finished game's
-// leaderboard entry reflects every setting played, not just the last one.
+// Choosing a preference on the home screen doesn't mean it was played.
 export function setTimerMode(mode) {
   if (!isTimerMode(mode)) {return;}
-  gameState.bestTimerMode = mostGenerousTimerMode(gameState.bestTimerMode, mode);
   gameState.timerMode = mode;
   saveTimerMode(mode);
 }
@@ -534,9 +537,8 @@ export function resetGame() {
   gameState.lives = INITIAL_LIVES;
   gameState.score = 0;
   gameState.totalScore = 0;
-  // A new game's most generous timer setting is the current one until the
-  // player switches it.
-  gameState.bestTimerMode = gameState.timerMode;
+  // Start with the least generous mode until the first level starts.
+  gameState.bestTimerMode = DEFAULT_TIMER_MODE;
 }
 
 function getCurrentBoardState() {
@@ -780,7 +782,7 @@ export function hideZenSummary() {
 
 export function continueGame() {
   if (gameState.isTransitioning) {return;}
-  // A reopened Keep Going dialog owns the focus, so skip the level screen.
+  // A dialog opened on Continue owns the focus, so skip the level screen.
   if (continueSavedGame()) {return;}
   focusLevelScreen();
 }
@@ -830,7 +832,7 @@ function continueSavedGame() {
   const savedBestTimerMode = isTimerMode(savedProgress.bestTimerMode)
     ? savedProgress.bestTimerMode
     : savedTimerMode;
-  gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.bestTimerMode);
+  gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.timerMode);
   gameState.levelComplete = false;
   gameState.timerActive = false;
   // Restore the one-use-per-level flag from the save so a reload can't
@@ -871,16 +873,20 @@ function continueSavedGame() {
   // Update UI
   renderLevel(config);
 
+  if (gameState.timerMode !== 'off' && config.timer && gameState.timer === 0) {
+    // A positive clock rounded down to zero has expired. Only a save with
+    // no clock to begin with gets the full time, including before Keep Going.
+    if (savedProgress.timer > 0) {
+      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
+      return true;
+    }
+    gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
+    updateTimerDisplay(dom.timerDisplay, gameState.timer);
+  }
+
   // The tab was closed while the Keep Going dialog was open: reopen it
   // (timer paused) instead of leaving a playable-looking board with 0 moves.
   if (savedProgress.movesLeft === 0 && !savedProgress.keepGoingUsed) {
-    if (gameState.timerMode !== 'off' && config.timer && gameState.timer <= 0) {
-      // Saved with No timer and continued with the timer on: give the level
-      // its full time now, as below, or Keep Going resumes a countdown at 0s
-      // and the level is lost on the first tick.
-      gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
-      updateTimerDisplay(dom.timerDisplay, gameState.timer);
-    }
     // The save was taken while this dialog was open, so the level was in play
     // behind it. Restore that state before pausing, otherwise
     // pauseTimerForModal() records nothing as running and
@@ -901,11 +907,6 @@ function continueSavedGame() {
     playLevelTransition('screen', startCountdownWhenReady);
     return;
   }
-  if (config.timer && gameState.timer <= 0) {
-    // Saved while the timer was off: give the level its full time
-    gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
-  }
-  updateTimerDisplay(dom.timerDisplay, gameState.timer);
   if (config.timer && gameState.timer > 0) {
     gameState.timerActive = true;
     playLevelTransition('screen', startCountdownWhenReady);
@@ -981,6 +982,7 @@ export function startLevel(levelNumber, transition = null) {
   setSelectedCell(null);
   gameState.level = levelNumber;
   resetGameState(config);
+  gameState.bestTimerMode = mostGenerousTimerMode(gameState.bestTimerMode, gameState.timerMode);
 
   renderLevel(config);
   generateBoard();

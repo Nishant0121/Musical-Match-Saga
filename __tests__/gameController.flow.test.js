@@ -30,6 +30,7 @@ jest.mock('../src/storage.js', () => ({
   saveLevelStart: jest.fn(() => true),
   saveTimerMode: jest.fn(() => true),
   getLeaderboard: jest.fn(() => []),
+  addLeaderboardEntry: jest.fn(() => ({ rank: 1, saved: true })),
   getUnlockedAchievements: jest.fn(() => []),
   canSave: jest.fn(() => true),
   hasTutorialCompleted: jest.fn(() => true),
@@ -337,6 +338,7 @@ describe('gameController flow', () => {
     storageMock.loadGameProgress.mockReturnValueOnce(savedWhileOff);
     continueGame();
     expect(gameState.timer).toBe(remaining);
+    expect(gameState.bestTimerMode).toBe('off');
     expect(timerMock.startTimer).toHaveBeenCalled();
   });
 
@@ -356,21 +358,25 @@ describe('gameController flow', () => {
     expect(gameState.timer).toBe(20);
   });
 
-  test('setTimerMode remembers the most generous setting used this game', () => {
-    gameState.timerMode = 'normal';
-    gameState.bestTimerMode = 'normal';
-
-    setTimerMode('extra');
-    expect(gameState.bestTimerMode).toBe('extra');
-    setTimerMode('normal');
-    expect(gameState.bestTimerMode).toBe('extra');
+  test('only a level played with a setting counts towards the most generous mode', () => {
     setTimerMode('off');
-    expect(gameState.bestTimerMode).toBe('off');
+    setTimerMode('extra');
+    expect(gameState.bestTimerMode).toBe('normal');
+    startLevel(1);
+    expect(gameState.bestTimerMode).toBe('extra');
     setTimerMode('normal');
-    expect(gameState.bestTimerMode).toBe('off');
+    startLevel(2);
+    expect(gameState.bestTimerMode).toBe('extra');
 
-    resetGame();
-    expect(gameState.bestTimerMode).toBe(gameState.timerMode);
+    startGame();
+    expect(gameState.bestTimerMode).toBe('normal');
+  });
+
+  test('Continue uses the saved history and the selected mode, ignoring a previous run', () => {
+    gameState.bestTimerMode = 'off';
+    storageMock.loadGameProgress.mockReturnValueOnce({ ...goodSave(), timerMode: 'extra' });
+    continueGame();
+    expect(gameState.bestTimerMode).toBe('extra');
   });
 
   test('startLevel falls back to the menu when the level config is missing', () => {
@@ -600,6 +606,46 @@ describe('gameController flow', () => {
     test('loses a life and opens Level Failed when a continued game runs out of time', () => {
       const savedProgress = continueFromSave();
       expectTimeout(savedProgress.timer, savedProgress.lives);
+    });
+
+    test('resuming 75 Extra seconds on Normal rounds down and announces both warnings', () => {
+      storageMock.loadGameProgress.mockReturnValueOnce({
+        ...goodSave(), timer: 75, timerMode: 'extra', bestTimerMode: 'extra',
+      });
+      continueGame();
+      expect(gameState.timer).toBe(37);
+      expect(dom.timerDisplay.textContent).toBe('Time: 37s');
+
+      // The live region updates 50 ms after each warning.
+      jest.advanceTimersByTime(7050);
+      expect(dom.srAnnouncer.textContent).toBe('30 seconds left');
+      jest.advanceTimersByTime(20000);
+      expect(dom.srAnnouncer.textContent).toBe('10 seconds left');
+    });
+
+    test('selecting No timer then Normal before Continue records a Normal game', () => {
+      storageMock.loadGameProgress.mockReturnValueOnce({
+        ...goodSave(), lives: 1, timer: 1, timerMode: 'normal', bestTimerMode: 'normal',
+      });
+      storageMock.saveHighScore.mockReturnValueOnce({ saved: true });
+      setTimerMode('off');
+      setTimerMode('normal');
+      continueGame();
+      jest.advanceTimersByTime(1000);
+
+      expect(storageMock.addLeaderboardEntry).toHaveBeenCalledWith(
+        expect.objectContaining({ timerMode: 'normal' })
+      );
+    });
+
+    test.each([5, 0])('rounding the last Extra second down does not refill the clock with %i moves left', movesLeft => {
+      storageMock.loadGameProgress.mockReturnValueOnce({
+        ...goodSave(), movesLeft, timer: 1, timerMode: 'extra',
+      });
+      continueGame();
+      expect(gameState.timer).toBe(0);
+      expect(gameState.lives).toBe(1);
+      expect(dom.restartLevelModal.classList.contains('hidden')).toBe(false);
     });
 
     test('loses a life and opens Level Failed when time runs out after Keep this game', () => {
