@@ -531,6 +531,7 @@ export function resetGame() {
   gameState.longestCombo = 0;
   gameState.level = 1;
   gameState.lives = INITIAL_LIVES;
+  gameState.keepGoingUsed = false;
   gameState.score = 0;
   gameState.totalScore = 0;
   // Start with the least generous mode until the first level starts.
@@ -652,10 +653,6 @@ export function startGame() {
   showGameUI();
 
   updateLivesDisplay(dom.livesDisplay, gameState.lives);
-
-  // A fresh game starts a new level, so the one-use-per-level Keep Going
-  // offer is available again on level 1.
-  gameState.keepGoingUsed = false;
 
   const level1Config = getLevelConfig(1);
   const startFirstLevel = () => {
