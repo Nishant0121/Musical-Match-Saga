@@ -84,7 +84,15 @@ function scanActiveRule(css, selector) {
   return hidden;
 }
 
-const homeButtons = ['#playBtn', '#howToPlayBtn', '#zenBtn', '#leaderboardBtn', '#continueBtn', '#restartGameBtn'];
+const homeButtons = [
+  '#playBtn',
+  '#howToPlayBtn',
+  '#zenBtn',
+  '#leaderboardBtn',
+  '#continueBtn',
+  '#restartGameBtn',
+  '.home-active.container:not(.game-active) .home-soft-button',
+];
 const modalMainButtons = [
   '#confirmHomeBtn', '#confirmNextLevelBtn', '#confirmRestartBtn',
   '#gameOverPlayAgainBtn', '#congratsPlayAgainBtn', '#otherTabUseThisBtn',

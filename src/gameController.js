@@ -218,6 +218,10 @@ export function showMenu({ moveFocus = true } = {}) {
     dom.highestLevelDisplay.textContent = `Highest Level: ${highestLevel}`;
     showElement(dom.highestLevelDisplay);
   }
+  if (highScore === 0 && highestLevel === 0) {
+    if (dom.highScoreDisplay) { hideElement(dom.highScoreDisplay); }
+    if (dom.highestLevelDisplay) { hideElement(dom.highestLevelDisplay); }
+  }
   
   // Show/hide continue button, restart button, and play button based on saved progress
   const savedProgress = loadGameProgress();
