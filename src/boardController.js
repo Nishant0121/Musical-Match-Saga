@@ -28,6 +28,9 @@ import {
   SWAP_DURATION_MS,
   MATCH_CLEAR_DURATION_MS,
   TILE_DROP_DURATION_MS,
+  SPECIAL_LINE_FX_DURATION_MS,
+  SPECIAL_BOMB_FX_DURATION_MS,
+  SPECIAL_SPAWN_DURATION_MS,
   KEEP_GOING_MOVES
 } from './constants.js';
 import { wireUpCellEvents } from './events.js';
@@ -126,14 +129,6 @@ function collectSpecialClears(initialCells, initialQueue, cellGrid, allCells, pr
 
     activatedSet.add(cell);
     const pos = findCellPosition(cellGrid, cell);
-    activatedSpecials.push({
-      cell,
-      symbol: tile.symbol,
-      special,
-      row: pos?.row ?? 0,
-      col: pos?.col ?? 0
-    });
-
     const affected = [];
     if (special === COMBO_CLEARS.BOARD) {
       allCells.forEach(c => {
@@ -161,6 +156,15 @@ function collectSpecialClears(initialCells, initialQueue, cellGrid, allCells, pr
         });
       }
     }
+
+    activatedSpecials.push({
+      cell,
+      symbol: tile.symbol,
+      special,
+      row: pos?.row ?? 0,
+      col: pos?.col ?? 0,
+      affected
+    });
 
     for (const affCell of affected) {
       if (!affCell) { continue; }
@@ -354,6 +358,117 @@ function formatSpecialAnnouncement(specialInfo) {
   return `${name} ${label}`;
 }
 
+const SPECIAL_CLEAR_CLASSES = [
+  'special-clearing-row',
+  'special-clearing-col',
+  'special-clearing-bomb'
+];
+
+function getSpecialFxDuration(activatedSpecials) {
+  if (!activatedSpecials?.length) { return 0; }
+  const hasBomb = activatedSpecials.some(
+    act => act.special === SPECIAL_TYPES.COLOR_BOMB || act.special === COMBO_CLEARS.BOARD
+  );
+  return hasBomb ? SPECIAL_BOMB_FX_DURATION_MS : SPECIAL_LINE_FX_DURATION_MS;
+}
+
+function createSpecialFxElement(className, row, col) {
+  const el = document.createElement('div');
+  el.className = `special-fx ${className}`;
+  el.setAttribute('aria-hidden', 'true');
+  el.style?.setProperty('--fx-row', String(row));
+  el.style?.setProperty('--fx-col', String(col));
+  el.style?.setProperty('--board-size', String(BOARD_SIZE));
+  return el;
+}
+
+function addSpecialFxOverlays(activatedSpecials) {
+  const fxElements = [];
+  if (!gameBoard || !activatedSpecials?.length) { return fxElements; }
+
+  for (const act of activatedSpecials) {
+    const classes = [];
+    if (act.special === COMBO_CLEARS.BOARD) {
+      classes.push('special-fx-burst', 'special-fx-board-burst');
+    } else if (act.special === COMBO_CLEARS.CROSS) {
+      classes.push('special-fx-row', 'special-fx-col');
+    } else if (act.special === SPECIAL_TYPES.ROW_CLEAR) {
+      classes.push('special-fx-row');
+    } else if (act.special === SPECIAL_TYPES.COL_CLEAR) {
+      classes.push('special-fx-col');
+    } else if (act.special === SPECIAL_TYPES.COLOR_BOMB) {
+      classes.push('special-fx-burst');
+    }
+
+    for (const cls of classes) {
+      const el = createSpecialFxElement(cls, act.row, act.col);
+      gameBoard.appendChild(el);
+      fxElements.push(el);
+    }
+  }
+  return fxElements;
+}
+
+function removeSpecialFxOverlays(fxElements) {
+  fxElements.forEach(el => el?.remove?.());
+}
+
+function applySpecialClearClasses(activatedSpecials, cellGrid, spawnMap) {
+  const taggedCells = [];
+  for (const act of activatedSpecials) {
+    const affected = act.affected || [];
+    for (const cell of affected) {
+      if (!cell || spawnMap.has(cell)) { continue; }
+      if (act.special === COMBO_CLEARS.BOARD || act.special === SPECIAL_TYPES.COLOR_BOMB) {
+        cell.classList.add('special-clearing-bomb');
+        const pos = findCellPosition(cellGrid, cell);
+        if (pos) {
+          const dist = Math.abs(pos.row - act.row) + Math.abs(pos.col - act.col);
+          const delayMs = Math.min(dist * 10, 60);
+          cell.style?.setProperty('--special-clear-delay', `${delayMs}ms`);
+        }
+      } else if (act.special === COMBO_CLEARS.CROSS) {
+        const pos = findCellPosition(cellGrid, cell);
+        if (pos?.row === act.row) { cell.classList.add('special-clearing-row'); }
+        if (pos?.col === act.col) { cell.classList.add('special-clearing-col'); }
+      } else if (act.special === SPECIAL_TYPES.ROW_CLEAR) {
+        cell.classList.add('special-clearing-row');
+      } else if (act.special === SPECIAL_TYPES.COL_CLEAR) {
+        cell.classList.add('special-clearing-col');
+      }
+      taggedCells.push(cell);
+    }
+  }
+  return taggedCells;
+}
+
+function clearSpecialClearClasses(cells) {
+  cells.forEach(cell => {
+    if (!cell) { return; }
+    cell.classList.remove(...SPECIAL_CLEAR_CLASSES);
+    cell.style?.removeProperty('--special-clear-delay');
+  });
+}
+
+function getSpawnLandingCells(spawnMap, cellGrid) {
+  const landings = [];
+  for (const spawnCell of spawnMap.keys()) {
+    const pos = findCellPosition(cellGrid, spawnCell);
+    if (!pos) { continue; }
+    let emptyBelow = 0;
+    for (let r = pos.row + 1; r < cellGrid.length; r++) {
+      const below = cellGrid[r]?.[pos.col];
+      if (below && !getTileData(below).symbol) { emptyBelow++; }
+    }
+    landings.push(cellGrid[pos.row + emptyBelow]?.[pos.col] || spawnCell);
+  }
+  return landings;
+}
+
+function clearSpawnClasses(cells) {
+  cells.forEach(cell => cell?.classList?.remove('special-spawn'));
+}
+
 function resolveSpecialSwapClears(sourceCell, targetCell, cellGrid, allCells) {
   const tileA = getTileData(sourceCell);
   const tileB = getTileData(targetCell);
@@ -545,25 +660,59 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
       announce(announcementParts.join(' '));
     }
 
-    if (!reduceMotion) {
-      await wait(MATCH_CLEAR_DURATION_MS);
-      if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
-    }
+    const fxDuration = reduceMotion ? 0 : getSpecialFxDuration(activatedSpecials);
+    const fxElements = fxDuration > 0 ? addSpecialFxOverlays(activatedSpecials) : [];
+    const specialTaggedCells = (!reduceMotion && activatedSpecials.length > 0)
+      ? applySpecialClearClasses(activatedSpecials, cellGrid, spawnMap)
+      : [];
+    let spawnLandingCells = [];
 
-    for (const cell of cellsToClear) {
-      cell.classList.remove('matched');
-      if (spawnMap.has(cell)) {
-        setTileData(cell, spawnMap.get(cell));
-      } else {
-        setTileData(cell, createTile('', null));
+    try {
+      if (fxDuration > 0) {
+        await wait(fxDuration);
+        removeSpecialFxOverlays(fxElements);
+        if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
       }
-    }
 
-    dropAndRefill(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol);
-    if (!reduceMotion) {
-      await wait(TILE_DROP_DURATION_MS);
-      clearDropClasses(gameBoard);
-      if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
+      if (!reduceMotion) {
+        await wait(MATCH_CLEAR_DURATION_MS);
+        if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
+      }
+
+      for (const cell of cellsToClear) {
+        cell.classList.remove('matched');
+        if (spawnMap.has(cell)) {
+          setTileData(cell, spawnMap.get(cell));
+        } else {
+          setTileData(cell, createTile('', null));
+        }
+      }
+      clearSpecialClearClasses(specialTaggedCells);
+
+      if (!reduceMotion && spawnMap.size > 0) {
+        spawnLandingCells = getSpawnLandingCells(spawnMap, cellGrid);
+      }
+
+      dropAndRefill(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol);
+
+      if (spawnLandingCells.length > 0) {
+        spawnLandingCells.forEach(cell => cell.classList.add('special-spawn'));
+      }
+
+      if (!reduceMotion) {
+        const dropWaitMs = Math.max(
+          TILE_DROP_DURATION_MS,
+          spawnLandingCells.length > 0 ? SPECIAL_SPAWN_DURATION_MS : 0
+        );
+        await wait(dropWaitMs);
+        clearDropClasses(gameBoard);
+        clearSpawnClasses(spawnLandingCells);
+        if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
+      }
+    } finally {
+      removeSpecialFxOverlays(fxElements);
+      clearSpecialClearClasses(specialTaggedCells);
+      clearSpawnClasses(spawnLandingCells);
     }
     wireUpCellEvents(
       gameBoard,

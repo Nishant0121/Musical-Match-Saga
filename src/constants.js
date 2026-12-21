@@ -74,3 +74,6 @@ export const SPECIAL_TILE_BONUS = 10;
 export const SWAP_DURATION_MS = 180;
 export const MATCH_CLEAR_DURATION_MS = 200;
 export const TILE_DROP_DURATION_MS = 240;
+export const SPECIAL_LINE_FX_DURATION_MS = 220;
+export const SPECIAL_BOMB_FX_DURATION_MS = 280;
+export const SPECIAL_SPAWN_DURATION_MS = 240;

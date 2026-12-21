@@ -1,6 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import { SWAP_DURATION_MS, MATCH_CLEAR_DURATION_MS, TILE_DROP_DURATION_MS } from '../src/constants.js';
+import {
+  SWAP_DURATION_MS,
+  MATCH_CLEAR_DURATION_MS,
+  TILE_DROP_DURATION_MS,
+  SPECIAL_LINE_FX_DURATION_MS,
+  SPECIAL_BOMB_FX_DURATION_MS,
+  SPECIAL_SPAWN_DURATION_MS
+} from '../src/constants.js';
 
 describe('tile colour and board separation styles', () => {
   const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'game.css'), 'utf8');
@@ -39,7 +46,22 @@ describe('tile colour and board separation styles', () => {
     expect(rootMatch[1]).toMatch(new RegExp(`--swap-duration:\\s*${SWAP_DURATION_MS}ms`));
     expect(rootMatch[1]).toMatch(new RegExp(`--match-clear-duration:\\s*${MATCH_CLEAR_DURATION_MS}ms`));
     expect(rootMatch[1]).toMatch(new RegExp(`--tile-drop-duration:\\s*${TILE_DROP_DURATION_MS}ms`));
+    expect(rootMatch[1]).toMatch(new RegExp(`--special-line-duration:\\s*${SPECIAL_LINE_FX_DURATION_MS}ms`));
+    expect(rootMatch[1]).toMatch(new RegExp(`--special-bomb-duration:\\s*${SPECIAL_BOMB_FX_DURATION_MS}ms`));
+    expect(rootMatch[1]).toMatch(new RegExp(`--special-spawn-duration:\\s*${SPECIAL_SPAWN_DURATION_MS}ms`));
     expect(rootMatch[1]).toMatch(/--board-gap:\s*4px/);
+  });
+
+  test('defines special activation and spawn animation styles disabled for reduced motion', () => {
+    expect(css).toMatch(/\.special-fx\s*\{[^}]*pointer-events:\s*none/);
+    expect(css).toMatch(/\.special-fx-row\s*\{[^}]*animation:\s*specialRowSweep var\(--special-line-duration\)/);
+    expect(css).toMatch(/\.special-fx-col\s*\{[^}]*animation:\s*specialColSweep var\(--special-line-duration\)/);
+    expect(css).toMatch(/\.special-fx-burst\s*\{[^}]*animation:\s*specialBombBurst var\(--special-bomb-duration\)/);
+    expect(css).toMatch(/\.special-fx-board-burst\s*\{[^}]*animation:\s*specialBoardBurst var\(--special-bomb-duration\)/);
+    expect(css).toMatch(/\.cell\.special-spawn\s*\{[^}]*animation:\s*specialSpawnPop var\(--special-spawn-duration\)/);
+    expect(css).toMatch(/\.cell\.dropping\.special-spawn\s*\{[^}]*tileDrop[^}]*specialSpawnGlow/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.special-fx\s*\{[^}]*display:\s*none !important/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.cell\.special-spawn[\s\S]*animation:\s*none !important/);
   });
 
   test('defines swap slide and slide-back keyframes using --swap-duration and --board-gap, disabled for reduced motion', () => {
