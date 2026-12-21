@@ -169,8 +169,7 @@ Musical-Match-Saga/
 │   ├── home.css                  # home/menu screen
 │   ├── game.css                  # game board and HUD
 │   ├── modals.css                # pop-ups: level complete, level failed, game over, congratulations, how to play, return home
-│   ├── accessibility.css         # accessibility statement page
-│   ├── privacy.css               # privacy policy page
+│   ├── accessibility-privacy.css                 # accessibility statement and privacy policy pages
 │   └── fonts/                    # self-hosted Pacifico webfont and its licence (OFL.txt)
 │
 ├── images/                       # screenshots and app icons
