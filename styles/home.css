@@ -1138,3 +1138,34 @@ body:has(.home-active.container:not(.game-active)) {
 .achievement-locked .achievement-status {
   color: #666;
 }
+
+/* Windows high-contrast mode (forced-colors) removes the Play and */
+/* Continue gradient, so give them a system-colour edge. The home-card */
+/* selectors are repeated here so this wins over their border: none. */
+@media (forced-colors: active) {
+  #playBtn,
+  #continueBtn,
+  .home-active.container:not(.game-active) #playBtn,
+  .home-active.container:not(.game-active) #continueBtn {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+    box-shadow: none;
+  }
+
+  #playBtn:focus-visible,
+  #continueBtn:focus-visible,
+  .home-active.container:not(.game-active) #playBtn:focus-visible,
+  .home-active.container:not(.game-active) #continueBtn:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .save-failed-notice,
+  .storage-notice {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
+    padding: 10px 12px;
+  }
+}
