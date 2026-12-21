@@ -338,6 +338,14 @@ body:has(.container.game-active) .site-footer {
     background: CanvasText;
     color: Canvas;
   }
+
+  .home-btn,
+  .zen-end-btn {
+    background: ButtonFace;
+    color: ButtonText;
+    border: 2px solid ButtonText;
+    box-shadow: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

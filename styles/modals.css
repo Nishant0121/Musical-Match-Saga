@@ -25,6 +25,7 @@
 
 .modal-content {
   background: linear-gradient(180deg, #ffffff 0%, #f0edff 100%);
+  background-color: #ffffff;
   border: 2px solid #cfc4ff;
   margin: auto;
   padding: 32px 24px 24px 24px;
@@ -82,6 +83,7 @@
   max-width: 560px;
   border: 2px solid #cfc4ff;
   background: linear-gradient(180deg, #ffffff 0%, #f7f4ff 100%);
+  background-color: #ffffff;
 }
 
 #howToPlayModal h2 {
@@ -128,6 +130,7 @@
   max-width: 560px;
   border: 2px solid #cfc4ff;
   background: linear-gradient(180deg, #ffffff 0%, #f7f4ff 100%);
+  background-color: #ffffff;
 }
 
 #leaderboardModal h2,
@@ -302,6 +305,7 @@
 
 #keepGoingModal .modal-content {
   background: linear-gradient(180deg, #ffffff 0%, #f0edff 100%);
+  background-color: #ffffff;
   border: 2px solid #cfc4ff;
   margin: auto;
   padding: 32px 24px 24px 24px;
@@ -549,5 +553,40 @@
 @media (prefers-reduced-motion: reduce) {
   .win-celebration {
     display: none;
+  }
+}
+
+/* Windows high-contrast mode (forced-colors) removes gradients, so */
+/* dialogs need system colours and a visible edge. */
+@media (forced-colors: active) {
+  .modal-content,
+  #howToPlayModal .modal-content,
+  #achievementsModal .modal-content,
+  #leaderboardModal .modal-content,
+  #keepGoingModal .modal-content,
+  #confirmRestartGameDialog {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
+    box-shadow: none;
+  }
+
+  .modal-content button,
+  #confirmRestartGameDialog button {
+    border-color: ButtonText;
+  }
+
+  .close {
+    color: ButtonText;
+  }
+
+  .close:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .achievement-toast {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
   }
 }
