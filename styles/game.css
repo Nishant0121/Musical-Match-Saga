@@ -14,6 +14,7 @@
   --tile-drum: #28c788;
   --tile-saxophone: #747ef5;
   --tile-musicalnote: #fdba74;
+  --swap-duration: 180ms;
   --match-clear-duration: 200ms;
   --tile-drop-duration: 240ms;
 }
@@ -186,6 +187,45 @@ body:has(.container.game-active) .site-footer {
   pointer-events: none;
 }
 
+.cell.swapping,
+.cell.swapping-back {
+  z-index: 2;
+  transition: none;
+  will-change: transform;
+}
+
+.cell.swapping {
+  animation: tileSwapSlide var(--swap-duration) ease-in-out forwards;
+}
+
+.cell.swapping-back {
+  animation: tileSwapSlideBack var(--swap-duration) ease-in-out forwards;
+}
+
+@keyframes tileSwapSlide {
+  0% {
+    transform: translate(0, 0);
+  }
+  100% {
+    transform: translate(
+      calc(var(--swap-x, 0) * (100% + var(--board-gap))),
+      calc(var(--swap-y, 0) * (100% + var(--board-gap)))
+    );
+  }
+}
+
+@keyframes tileSwapSlideBack {
+  0% {
+    transform: translate(
+      calc(var(--swap-x, 0) * (100% + var(--board-gap))),
+      calc(var(--swap-y, 0) * (100% + var(--board-gap)))
+    );
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
 .cell.matched {
   background-color: #bbf7d0;
   box-shadow: inset 0 0 0 2.5px #15803d;
@@ -349,6 +389,13 @@ body:has(.container.game-active) .site-footer {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cell.swapping,
+  .cell.swapping-back {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+
   .cell.matched {
     animation: none !important;
     transform: none;

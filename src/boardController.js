@@ -25,6 +25,7 @@ import {
   SPECIAL_TO_LABEL,
   SPECIAL_BONUS,
   SPECIAL_TILE_BONUS,
+  SWAP_DURATION_MS,
   MATCH_CLEAR_DURATION_MS,
   TILE_DROP_DURATION_MS,
   KEEP_GOING_MOVES
@@ -242,8 +243,34 @@ export async function trySwap(sourceCell, targetCell) {
 }
 
 
+function getSwapOffset(sourceCell, targetCell) {
+  const cellGrid = getCellGrid(gameBoard, BOARD_SIZE);
+  const sourcePos = findCellPosition(cellGrid, sourceCell);
+  const targetPos = findCellPosition(cellGrid, targetCell);
+  if (!sourcePos || !targetPos) { return { dx: 0, dy: 0 }; }
+  return {
+    dx: targetPos.col - sourcePos.col,
+    dy: targetPos.row - sourcePos.row
+  };
+}
+
+function setSwapOffset(cell, dx, dy) {
+  cell.style?.setProperty('--swap-x', String(dx));
+  cell.style?.setProperty('--swap-y', String(dy));
+}
+
+function clearSwapStyles(...cells) {
+  cells.forEach(cell => {
+    if (!cell) { return; }
+    cell.classList.remove('swapping', 'swapping-back');
+    cell.style?.removeProperty('--swap-x');
+    cell.style?.removeProperty('--swap-y');
+  });
+}
+
 /**
- * Swaps two cells, checks for a match or special swap, and reverts if invalid.
+ * Slides two cells toward each other, swaps their tile data, checks for a match
+ * or special swap, and slides them back if invalid.
  * @param {HTMLElement} sourceCell
  * @param {HTMLElement} targetCell
  * @returns {Promise<{sourceCell: HTMLElement, targetCell: HTMLElement, specialSwap: boolean}|null>}
@@ -257,24 +284,49 @@ async function swapAndCheckMatch(sourceCell, targetCell, session = null) {
     (targetBefore.special === SPECIAL_TYPES.COLOR_BOMB && Boolean(sourceBefore.symbol));
   const specialSwap = isBothSpecial || isColorBombSwap;
 
-  swapCellContents(sourceCell, targetCell);
-  updateCellClass(sourceCell);
-  updateCellClass(targetCell);
-  await wait(180);
-  if (gameState.levelComplete || isStaleSwap(session)) { return null; }
+  const reduceMotion = prefersReducedMotion();
+  const { dx, dy } = getSwapOffset(sourceCell, targetCell);
 
-  if (!specialSwap) {
-    const matches = findMatches(gameBoard, BOARD_SIZE);
-    const swappedInMatch = matches.some(group => {
-      const cells = getGroupCells(group);
-      return cells.includes(sourceCell) || cells.includes(targetCell);
-    });
-    if (matches.length === 0 || !swappedInMatch) {
-      swapCellContents(sourceCell, targetCell);
-      updateCellClass(sourceCell);
-      updateCellClass(targetCell);
-      return null;
+  try {
+    if (!reduceMotion) {
+      setSwapOffset(sourceCell, dx, dy);
+      setSwapOffset(targetCell, -dx, -dy);
+      sourceCell.classList.add('swapping');
+      targetCell.classList.add('swapping');
     }
+
+    await wait(SWAP_DURATION_MS);
+    if (gameState.levelComplete || isStaleSwap(session)) { return null; }
+
+    swapCellContents(sourceCell, targetCell);
+    clearSwapStyles(sourceCell, targetCell);
+    updateCellClass(sourceCell);
+    updateCellClass(targetCell);
+
+    if (!specialSwap) {
+      const matches = findMatches(gameBoard, BOARD_SIZE);
+      const swappedInMatch = matches.some(group => {
+        const cells = getGroupCells(group);
+        return cells.includes(sourceCell) || cells.includes(targetCell);
+      });
+      if (matches.length === 0 || !swappedInMatch) {
+        // Restore tile data first so each symbol slides back from the other tile's slot.
+        swapCellContents(sourceCell, targetCell);
+        updateCellClass(sourceCell);
+        updateCellClass(targetCell);
+        if (!reduceMotion) {
+          setSwapOffset(sourceCell, dx, dy);
+          setSwapOffset(targetCell, -dx, -dy);
+          sourceCell.classList.add('swapping-back');
+          targetCell.classList.add('swapping-back');
+          await wait(SWAP_DURATION_MS);
+          clearSwapStyles(sourceCell, targetCell);
+        }
+        return null;
+      }
+    }
+  } finally {
+    clearSwapStyles(sourceCell, targetCell);
   }
 
   // Decrement movesLeft and update display for a valid swap (Zen has no

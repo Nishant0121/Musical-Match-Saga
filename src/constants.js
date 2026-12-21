@@ -71,5 +71,6 @@ export const SPECIAL_BONUS = {
 export const SPECIAL_TILE_BONUS = 10;
 
 // Animation durations (ms), kept in step with styles/game.css
+export const SWAP_DURATION_MS = 180;
 export const MATCH_CLEAR_DURATION_MS = 200;
 export const TILE_DROP_DURATION_MS = 240;
