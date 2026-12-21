@@ -44,7 +44,13 @@ import {
   SPECIAL_TYPES,
   SPECIAL_TO_CLASS,
   SPECIAL_BONUS,
-  SPECIAL_TILE_BONUS
+  SPECIAL_TILE_BONUS,
+  SWAP_DURATION_MS,
+  MATCH_CLEAR_DURATION_MS,
+  TILE_DROP_DURATION_MS,
+  SPECIAL_LINE_FX_DURATION_MS,
+  SPECIAL_BOMB_FX_DURATION_MS,
+  SPECIAL_SPAWN_DURATION_MS
 } from '../src/constants.js';
 
 /**
@@ -336,5 +342,172 @@ describe('special pieces integration', () => {
     // Total = 130
     expect(gameState.score).toBe(130);
     expect(gameState.objectivesLeft.violin).toBe(17);
+  });
+
+  describe('special piece activation and spawn animations', () => {
+    let originalMatchMedia;
+
+    beforeEach(() => {
+      originalMatchMedia = window.matchMedia;
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      if (originalMatchMedia === undefined) {
+        delete window.matchMedia;
+      } else {
+        window.matchMedia = originalMatchMedia;
+      }
+    });
+
+    test('row-clear shows an aria-hidden row beam and clear class, then removes both', async () => {
+      setCell(gameBoard, 5, 0, '🎻', SPECIAL_TYPES.ROW_CLEAR);
+      setCell(gameBoard, 5, 1, '🎻');
+      setCell(gameBoard, 5, 2, '🥁');
+      setCell(gameBoard, 4, 2, '🎻');
+      setCell(gameBoard, 5, 5, '🎻');
+
+      const move = trySwap(cellAt(gameBoard, 4, 2), cellAt(gameBoard, 5, 2));
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+
+      const beams = gameBoard.querySelectorAll('.special-fx-row');
+      expect(beams).toHaveLength(1);
+      expect(beams[0].getAttribute('aria-hidden')).toBe('true');
+      expect(beams[0].style.getPropertyValue('--fx-row')).toBe('5');
+      expect(beams[0].style.getPropertyValue('--fx-col')).toBe('0');
+      expect(cellAt(gameBoard, 5, 5).classList.contains('special-clearing-row')).toBe(true);
+
+      await jest.advanceTimersByTimeAsync(SPECIAL_LINE_FX_DURATION_MS);
+      expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+      expect(cellAt(gameBoard, 5, 5).classList.contains('special-clearing-row')).toBe(true);
+
+      await jest.advanceTimersByTimeAsync(MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await move;
+      expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+      expect(gameBoard.querySelectorAll('.special-clearing-row')).toHaveLength(0);
+    });
+
+    test('col-clear shows an aria-hidden column beam and clear class, then removes both', async () => {
+      setCell(gameBoard, 1, 1, '🎻', SPECIAL_TYPES.COL_CLEAR);
+      setCell(gameBoard, 2, 1, '🎻');
+      setCell(gameBoard, 3, 1, '🥁');
+      setCell(gameBoard, 3, 0, '🎻');
+      setCell(gameBoard, 6, 1, '🎻');
+
+      const move = trySwap(cellAt(gameBoard, 3, 0), cellAt(gameBoard, 3, 1));
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+
+      const beams = gameBoard.querySelectorAll('.special-fx-col');
+      expect(beams).toHaveLength(1);
+      expect(beams[0].getAttribute('aria-hidden')).toBe('true');
+      expect(beams[0].style.getPropertyValue('--fx-row')).toBe('1');
+      expect(beams[0].style.getPropertyValue('--fx-col')).toBe('1');
+      expect(cellAt(gameBoard, 6, 1).classList.contains('special-clearing-col')).toBe(true);
+
+      await jest.advanceTimersByTimeAsync(SPECIAL_LINE_FX_DURATION_MS + MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await move;
+      expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+      expect(gameBoard.querySelectorAll('.special-clearing-col')).toHaveLength(0);
+    });
+
+    test('clear-all shows a burst overlay and bomb clear class with stagger delay, then cleans up', async () => {
+      setCell(gameBoard, 0, 0, '🎻');
+      setCell(gameBoard, 3, 4, '🎻');
+      setCell(gameBoard, 3, 3, '🥁', SPECIAL_TYPES.COLOR_BOMB);
+
+      const move = trySwap(cellAt(gameBoard, 3, 3), cellAt(gameBoard, 3, 4));
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+
+      const bursts = gameBoard.querySelectorAll('.special-fx-burst');
+      expect(bursts).toHaveLength(1);
+      expect(bursts[0].getAttribute('aria-hidden')).toBe('true');
+      expect(cellAt(gameBoard, 0, 0).classList.contains('special-clearing-bomb')).toBe(true);
+      expect(cellAt(gameBoard, 0, 0).style.getPropertyValue('--special-clear-delay')).not.toBe('');
+
+      await jest.advanceTimersByTimeAsync(SPECIAL_BOMB_FX_DURATION_MS);
+      expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+
+      await jest.advanceTimersByTimeAsync(MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await move;
+      expect(gameBoard.querySelectorAll('.special-clearing-bomb')).toHaveLength(0);
+      expect(cellAt(gameBoard, 0, 0).style.getPropertyValue('--special-clear-delay')).toBe('');
+    });
+
+    test('cross clear and double clear-all swaps show both effects', async () => {
+      // Cross clear (row + col line-clear swap)
+      setCell(gameBoard, 2, 1, '🎹', SPECIAL_TYPES.ROW_CLEAR);
+      setCell(gameBoard, 2, 2, '🎺', SPECIAL_TYPES.COL_CLEAR);
+
+      const crossMove = trySwap(cellAt(gameBoard, 2, 1), cellAt(gameBoard, 2, 2));
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+
+      expect(gameBoard.querySelectorAll('.special-fx-row')).toHaveLength(1);
+      expect(gameBoard.querySelectorAll('.special-fx-col')).toHaveLength(1);
+      expect(cellAt(gameBoard, 2, 6).classList.contains('special-clearing-row')).toBe(true);
+      expect(cellAt(gameBoard, 6, 2).classList.contains('special-clearing-col')).toBe(true);
+
+      await jest.advanceTimersByTimeAsync(SPECIAL_LINE_FX_DURATION_MS + MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await crossMove;
+      expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+
+      // Double clear-all (board clear)
+      setCell(gameBoard, 3, 3, '🎹', SPECIAL_TYPES.COLOR_BOMB);
+      setCell(gameBoard, 3, 4, '🎺', SPECIAL_TYPES.COLOR_BOMB);
+
+      const boardMove = trySwap(cellAt(gameBoard, 3, 3), cellAt(gameBoard, 3, 4));
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+
+      expect(gameBoard.querySelectorAll('.special-fx-burst')).toHaveLength(1);
+      expect(gameBoard.querySelectorAll('.special-fx-board-burst')).toHaveLength(1);
+
+      await jest.advanceTimersByTimeAsync(SPECIAL_BOMB_FX_DURATION_MS + MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await boardMove;
+      expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+    });
+
+    test('newly created special piece gets .special-spawn at its landing cell, then cleans up', async () => {
+      // Vertical 4-match in col 4: col-clear spawns at (3,4) and drops to (4,4)
+      setCell(gameBoard, 1, 4, '🎻');
+      setCell(gameBoard, 2, 4, '🎻');
+      setCell(gameBoard, 3, 4, '🥁');
+      setCell(gameBoard, 4, 4, '🎻');
+      setCell(gameBoard, 3, 3, '🎻');
+      setCell(gameBoard, 3, 2, '🎷');
+
+      const move = trySwap(cellAt(gameBoard, 3, 3), cellAt(gameBoard, 3, 4));
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS + MATCH_CLEAR_DURATION_MS);
+
+      expect(cellAt(gameBoard, 4, 4).classList.contains('special-spawn')).toBe(true);
+      expect(cellAt(gameBoard, 3, 4).classList.contains('special-spawn')).toBe(false);
+
+      await jest.advanceTimersByTimeAsync(Math.max(TILE_DROP_DURATION_MS, SPECIAL_SPAWN_DURATION_MS));
+      await move;
+      expect(gameBoard.querySelectorAll('.special-spawn')).toHaveLength(0);
+    });
+
+    test('skips all special effect overlays and classes when prefers-reduced-motion is reduce', async () => {
+      window.matchMedia = jest.fn(() => ({ matches: true }));
+      setCell(gameBoard, 5, 0, '🎻', SPECIAL_TYPES.ROW_CLEAR);
+      setCell(gameBoard, 5, 1, '🎻');
+      setCell(gameBoard, 5, 2, '🥁');
+      setCell(gameBoard, 4, 2, '🎻');
+      setCell(gameBoard, 5, 5, '🎻');
+
+      const move = trySwap(cellAt(gameBoard, 4, 2), cellAt(gameBoard, 5, 2));
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+      await move;
+
+      expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+      expect(gameBoard.querySelectorAll('.special-clearing-row, .special-clearing-col, .special-clearing-bomb, .special-spawn')).toHaveLength(0);
+      expect(gameState.objectivesLeft.violin).toBe(16);
+      expect(announce).toHaveBeenCalledWith(expect.stringContaining('Violin row line clear activated'));
+    });
+
+    test('keeps special effect durations under 400ms', () => {
+      expect(SPECIAL_LINE_FX_DURATION_MS).toBeLessThan(400);
+      expect(SPECIAL_BOMB_FX_DURATION_MS).toBeLessThan(400);
+      expect(SPECIAL_SPAWN_DURATION_MS).toBeLessThan(400);
+    });
   });
 });
