@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { MATCH_CLEAR_DURATION_MS, TILE_DROP_DURATION_MS } from '../src/constants.js';
+import { SWAP_DURATION_MS, MATCH_CLEAR_DURATION_MS, TILE_DROP_DURATION_MS } from '../src/constants.js';
 
 describe('tile colour and board separation styles', () => {
   const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'game.css'), 'utf8');
@@ -36,9 +36,18 @@ describe('tile colour and board separation styles', () => {
   test('keeps CSS clear and drop animation durations in step with JS constants', () => {
     const rootMatch = css.match(/:root\s*\{([^}]*)\}/);
     expect(rootMatch).not.toBeNull();
+    expect(rootMatch[1]).toMatch(new RegExp(`--swap-duration:\\s*${SWAP_DURATION_MS}ms`));
     expect(rootMatch[1]).toMatch(new RegExp(`--match-clear-duration:\\s*${MATCH_CLEAR_DURATION_MS}ms`));
     expect(rootMatch[1]).toMatch(new RegExp(`--tile-drop-duration:\\s*${TILE_DROP_DURATION_MS}ms`));
     expect(rootMatch[1]).toMatch(/--board-gap:\s*4px/);
+  });
+
+  test('defines swap slide and slide-back keyframes using --swap-duration and --board-gap, disabled for reduced motion', () => {
+    expect(css).toMatch(/\.cell\.swapping\s*\{[^}]*animation:\s*tileSwapSlide var\(--swap-duration\)/);
+    expect(css).toMatch(/\.cell\.swapping-back\s*\{[^}]*animation:\s*tileSwapSlideBack var\(--swap-duration\)/);
+    expect(css).toMatch(/@keyframes tileSwapSlide[\s\S]*var\(--swap-x,\s*0\)[\s\S]*var\(--swap-y,\s*0\)[\s\S]*var\(--board-gap\)/);
+    expect(css).toMatch(/@keyframes tileSwapSlideBack[\s\S]*var\(--swap-x,\s*0\)[\s\S]*var\(--swap-y,\s*0\)[\s\S]*var\(--board-gap\)/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*\.cell\.swapping,\s*\.cell\.swapping-back\s*\{[^}]*animation:\s*none !important/);
   });
 
   test('uses --board-gap in drop transforms, clips board wrapper overflow, and keeps HUD and popups above dropping tiles', () => {

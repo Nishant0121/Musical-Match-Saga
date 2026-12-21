@@ -69,6 +69,7 @@ import { gameState, invalidateGameSession, setSelectedCell } from '../src/gameSt
 import { startTimer, stopTimer } from '../src/timer.js';
 import { saveGameProgress, STORAGE_KEY } from '../src/storage.js';
 import { keepGoingModal, keepGoingKeepBtn, keepGoingDescription } from '../src/domElements.js';
+import { BOARD_SIZE, SWAP_DURATION_MS, MATCH_CLEAR_DURATION_MS, TILE_DROP_DURATION_MS } from '../src/constants.js';
 
 const LEVEL_CONFIG = {
   objectives: [{ symbol: '🎻', label: 'violin', count: 5 }],
@@ -607,7 +608,8 @@ describe('trySwap', () => {
       const move = trySwap(sourceCell, targetCell);
       await jest.advanceTimersByTimeAsync(150);
       expect(levelOutcomesMock.handleLevelLose).not.toHaveBeenCalled();
-      await jest.advanceTimersByTimeAsync(100);
+      // Finish the remaining forward slide (30ms) plus the slide-back (SWAP_DURATION_MS).
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS + 100);
       await move;
 
       expect(sourceCell.textContent).toBe('🎵');
@@ -726,6 +728,138 @@ describe('trySwap', () => {
       expect(levelOutcomesMock.handleLevelLose).toHaveBeenCalledTimes(1);
       expect(levelOutcomesMock.handleLevelWin).not.toHaveBeenCalled();
       expect(document.getElementById('keepGoingModal').classList.contains('hidden')).toBe(true);
+    });
+  });
+
+  describe('swap slide animations', () => {
+    let originalMatchMedia;
+
+    beforeEach(() => {
+      originalMatchMedia = window.matchMedia;
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+      if (originalMatchMedia === undefined) {
+        delete window.matchMedia;
+      } else {
+        window.matchMedia = originalMatchMedia;
+      }
+    });
+
+    test('slides adjacent tiles toward each other before swapping symbols on a valid match', async () => {
+      const group = [sourceCell, targetCell, makeCell('🎻')];
+      boardMock.findMatches
+        .mockReturnValueOnce([group])
+        .mockReturnValueOnce([group])
+        .mockReturnValueOnce([]);
+
+      const move = trySwap(sourceCell, targetCell);
+
+      // Before SWAP_DURATION_MS elapses, symbols stay in place while sliding.
+      expect(sourceCell.textContent).toBe('🎵');
+      expect(targetCell.textContent).toBe('🎻');
+      expect(sourceCell.classList.contains('swapping')).toBe(true);
+      expect(targetCell.classList.contains('swapping')).toBe(true);
+      expect(sourceCell.style.getPropertyValue('--swap-x')).toBe('1');
+      expect(sourceCell.style.getPropertyValue('--swap-y')).toBe('0');
+      expect(targetCell.style.getPropertyValue('--swap-x')).toBe('-1');
+      expect(targetCell.style.getPropertyValue('--swap-y')).toBe('0');
+
+      // After SWAP_DURATION_MS, symbols swap and slide styles are cleared.
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+      expect(sourceCell.textContent).toBe('🎻');
+      expect(targetCell.textContent).toBe('🎵');
+      expect(sourceCell.classList.contains('swapping')).toBe(false);
+      expect(targetCell.classList.contains('swapping')).toBe(false);
+      expect(sourceCell.style.getPropertyValue('--swap-x')).toBe('');
+      expect(targetCell.style.getPropertyValue('--swap-x')).toBe('');
+
+      await jest.advanceTimersByTimeAsync(MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await move;
+      expect(gameState.isResolving).toBe(false);
+      expect(gameState.score).toBe(10);
+    });
+
+    test('slides tiles back when a swap makes no match', async () => {
+      boardMock.findMatches.mockReturnValueOnce([]);
+
+      const move = trySwap(sourceCell, targetCell);
+
+      expect(sourceCell.classList.contains('swapping')).toBe(true);
+      expect(targetCell.classList.contains('swapping')).toBe(true);
+
+      // Forward slide completes, no match is found, symbols revert and slide back.
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+      expect(sourceCell.textContent).toBe('🎵');
+      expect(targetCell.textContent).toBe('🎻');
+      expect(sourceCell.classList.contains('swapping')).toBe(false);
+      expect(sourceCell.classList.contains('swapping-back')).toBe(true);
+      expect(targetCell.classList.contains('swapping-back')).toBe(true);
+      expect(sourceCell.style.getPropertyValue('--swap-x')).toBe('1');
+      expect(targetCell.style.getPropertyValue('--swap-x')).toBe('-1');
+      expect(gameState.isResolving).toBe(true);
+
+      // Slide-back finishes and clears classes and offsets.
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+      await move;
+      expect(sourceCell.classList.contains('swapping-back')).toBe(false);
+      expect(targetCell.classList.contains('swapping-back')).toBe(false);
+      expect(sourceCell.style.getPropertyValue('--swap-x')).toBe('');
+      expect(targetCell.style.getPropertyValue('--swap-x')).toBe('');
+      expect(gameState.movesLeft).toBe(5);
+      expect(gameState.isResolving).toBe(false);
+    });
+
+    test('uses vertical offsets for vertically adjacent swaps', async () => {
+      const fullBoard = document.createElement('div');
+      for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
+        fullBoard.append(makeCell('🎹'));
+      }
+      const top = fullBoard.children[0];
+      const bottom = fullBoard.children[BOARD_SIZE];
+      top.textContent = '🎵';
+      bottom.textContent = '🎻';
+      setBoardControllerDeps({
+        gameBoard: fullBoard,
+        movesDisplay: document.createElement('div'),
+        scoreDisplay: document.createElement('div'),
+        totalScoreDisplay: document.createElement('div'),
+      });
+      boardMock.findMatches.mockReturnValueOnce([]);
+
+      const move = trySwap(top, bottom);
+
+      expect(top.style.getPropertyValue('--swap-x')).toBe('0');
+      expect(top.style.getPropertyValue('--swap-y')).toBe('1');
+      expect(bottom.style.getPropertyValue('--swap-x')).toBe('0');
+      expect(bottom.style.getPropertyValue('--swap-y')).toBe('-1');
+
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS * 2);
+      await move;
+      expect(top.classList.contains('swapping-back')).toBe(false);
+      expect(bottom.style.getPropertyValue('--swap-y')).toBe('');
+    });
+
+    test('skips slide classes and slide-back wait when prefers-reduced-motion is reduce', async () => {
+      window.matchMedia = jest.fn(() => ({ matches: true }));
+      boardMock.findMatches.mockReturnValueOnce([]);
+
+      const move = trySwap(sourceCell, targetCell);
+
+      expect(sourceCell.classList.contains('swapping')).toBe(false);
+      expect(targetCell.classList.contains('swapping')).toBe(false);
+      expect(sourceCell.style.getPropertyValue('--swap-x')).toBe('');
+
+      await jest.advanceTimersByTimeAsync(SWAP_DURATION_MS);
+      await move;
+
+      expect(sourceCell.textContent).toBe('🎵');
+      expect(targetCell.textContent).toBe('🎻');
+      expect(sourceCell.classList.contains('swapping-back')).toBe(false);
+      expect(targetCell.classList.contains('swapping-back')).toBe(false);
+      expect(gameState.isResolving).toBe(false);
     });
   });
 });
