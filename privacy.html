@@ -19,90 +19,92 @@
 </head>
 
 <body>
-  <header>
-    <h1>Privacy Policy</h1>
-    <p>Last updated: 18 December 2026</p>
-  </header>
-
-  <section>
-    <p>This policy describes how the Musical Match Saga web game (“this game”) handles information when you play it in
-      your browser.</p>
-    <p><strong>In short: the game has no accounts and no analytics, advertising or tracking code. Your progress, timer
-        setting, achievements, leaderboard and whether you've seen the tutorial are saved in your browser's
-        <code>localStorage</code> for this site and are not sent anywhere by the game.</strong></p>
-  </section>
-
-
-  <h2>What is stored in your browser</h2>
-  <p>The game saves data under up to six <code>localStorage</code> keys for this site:</p>
-  <ul>
-    <li>
-      <code>musicalMatchSaga</code> stores your saved game progress, including:
-      <ul>
-        <li>Your high score and the highest level you have reached.</li>
-        <li>Your saved level, including its lives, score, total score, moves left, timer, board layout, objective
-          counters, timestamp, whether you've used Keep Going on this level, your best score from when this game
-          started, and a version number so older saves can still be loaded.</li>
-      </ul>
-    </li>
-    <li>
-      <code>musicalMatchSaga.backup</code> is created only if your <code>musicalMatchSaga</code> data is damaged and
-      cannot be read. Before a new save replaces it, the game tries to keep the original raw text here in your browser
-      for manual recovery. If the backup fails, the new save can still replace the damaged text. If a backup already
-      exists, the game keeps that backup when a later damaged save is replaced.
-    </li>
-    <li>
-      <code>musicalMatchSaga.timerMode</code> stores your selected timer setting: Normal, Extra time or No timer.
-    </li>
-    <li>
-      <code>musicalMatchSaga.leaderboard</code> stores your best finished games for the local leaderboard (up to 10):
-      each game's total score, the level reached, the date the game finished, and the timer setting used. It is kept
-      separate from your saved game, so starting a new game does not remove it.
-    </li>
-    <li>
-      <code>musicalMatchSaga.achievements</code> stores which achievements you've unlocked.
-    </li>
-    <li>
-      <code>musicalMatchSaga.tutorialCompleted</code> remembers that you've seen the tutorial, so it isn't shown again.
-    </li>
-  </ul>
-  <p>The game automatically uses your primary save, timer setting and leaderboard when you come back; it does not
-    restore from <code>musicalMatchSaga.backup</code> automatically. The data the game generates contains no name, email
-    address or other account details. The game's code does not send any of this saved data to any server.</p>
-
-  <h2>What the game does not do</h2>
-  <ul>
-    <li>It does not ask you to sign in or create an account.</li>
-    <li>It does not contain analytics, advertising or tracking code, and it does not show ads.</li>
-    <li>Its own code makes no network requests to send data about you or your play anywhere. The game's code, styles and
-      font are all served from this site.</li>
-  </ul>
-
-  <h2>Hosting</h2>
-  <p>This site is hosted on GitHub Pages. As with any web host, GitHub may process technical information such as your IP
-    address when your browser requests the pages. I do not receive or control that data, and I have not checked exactly
-    what GitHub records; see <a
-      href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy
-      statement</a> for details.</p>
-
-  <h2>Your choices</h2>
-  <ul>
-    <li>You can remove your saved progress at any time by clearing this site's data in your browser's settings. Your
-      high score, highest level, any saved level, your achievements and your leaderboard will be lost, your timer
-      setting will go back to Normal, and the tutorial will show again.</li>
-    <li>Data in <code>localStorage</code> stays on the device and browser you used, and is not shared between devices.
-    </li>
-  </ul>
-
-  <h2>Changes</h2>
-  <p>If the game changes in a way that affects what it stores or sends, this page will be updated and the date above
-    changed.</p>
-
-  <h2>Contact</h2>
-  <p>For privacy-related enquiries, please open an issue on the project's <a
-      href="https://github.com/hannahro15/Musical-Match-Saga">GitHub repository</a>.</p>
-
-  <footer class="site-footer">
+  <main>
+    <header>
+      <h1>Privacy Policy</h1>
+      <p>Last updated: 18 December 2026</p>
+    </header>
+  
+    <section>
+      <p>This policy describes how the Musical Match Saga web game (“this game”) handles information when you play it in
+        your browser.</p>
+      <p><strong>In short: the game has no accounts and no analytics, advertising or tracking code. Your progress, timer
+          setting, achievements, leaderboard and whether you've seen the tutorial are saved in your browser's
+          <code>localStorage</code> for this site and are not sent anywhere by the game.</strong></p>
+    </section>
+  
+  
+    <h2>What is stored in your browser</h2>
+    <p>The game saves data under up to six <code>localStorage</code> keys for this site:</p>
+    <ul>
+      <li>
+        <code>musicalMatchSaga</code> stores your saved game progress, including:
+        <ul>
+          <li>Your high score and the highest level you have reached.</li>
+          <li>Your saved level, including its lives, score, total score, moves left, timer, board layout, objective
+            counters, timestamp, whether you've used Keep Going on this level, your best score from when this game
+            started, and a version number so older saves can still be loaded.</li>
+        </ul>
+      </li>
+      <li>
+        <code>musicalMatchSaga.backup</code> is created only if your <code>musicalMatchSaga</code> data is damaged and
+        cannot be read. Before a new save replaces it, the game tries to keep the original raw text here in your browser
+        for manual recovery. If the backup fails, the new save can still replace the damaged text. If a backup already
+        exists, the game keeps that backup when a later damaged save is replaced.
+      </li>
+      <li>
+        <code>musicalMatchSaga.timerMode</code> stores your selected timer setting: Normal, Extra time or No timer.
+      </li>
+      <li>
+        <code>musicalMatchSaga.leaderboard</code> stores your best finished games for the local leaderboard (up to 10):
+        each game's total score, the level reached, the date the game finished, and the timer setting used. It is kept
+        separate from your saved game, so starting a new game does not remove it.
+      </li>
+      <li>
+        <code>musicalMatchSaga.achievements</code> stores which achievements you've unlocked.
+      </li>
+      <li>
+        <code>musicalMatchSaga.tutorialCompleted</code> remembers that you've seen the tutorial, so it isn't shown again.
+      </li>
+    </ul>
+    <p>The game automatically uses your primary save, timer setting and leaderboard when you come back; it does not
+      restore from <code>musicalMatchSaga.backup</code> automatically. The data the game generates contains no name, email
+      address or other account details. The game's code does not send any of this saved data to any server.</p>
+  
+    <h2>What the game does not do</h2>
+    <ul>
+      <li>It does not ask you to sign in or create an account.</li>
+      <li>It does not contain analytics, advertising or tracking code, and it does not show ads.</li>
+      <li>Its own code makes no network requests to send data about you or your play anywhere. The game's code, styles and
+        font are all served from this site.</li>
+    </ul>
+  
+    <h2>Hosting</h2>
+    <p>This site is hosted on GitHub Pages. As with any web host, GitHub may process technical information such as your IP
+      address when your browser requests the pages. I do not receive or control that data, and I have not checked exactly
+      what GitHub records; see <a
+        href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy
+        statement</a> for details.</p>
+  
+    <h2>Your choices</h2>
+    <ul>
+      <li>You can remove your saved progress at any time by clearing this site's data in your browser's settings. Your
+        high score, highest level, any saved level, your achievements and your leaderboard will be lost, your timer
+        setting will go back to Normal, and the tutorial will show again.</li>
+      <li>Data in <code>localStorage</code> stays on the device and browser you used, and is not shared between devices.
+      </li>
+    </ul>
+  
+    <h2>Changes</h2>
+    <p>If the game changes in a way that affects what it stores or sends, this page will be updated and the date above
+      changed.</p>
+  
+    <h2>Contact</h2>
+    <p>For privacy-related enquiries, please open an issue on the project's <a
+        href="https://github.com/hannahro15/Musical-Match-Saga">GitHub repository</a>.</p>
+  </main>
+  
+    <footer class="site-footer">
     <nav aria-label="Footer">
       <a href="privacy.html" aria-current="page">Privacy Policy</a>
       <a href="accessibility.html">Accessibility Statement</a>
