@@ -19,65 +19,67 @@
 </head>
 
 <body>
-  <header>
-    <h1>Accessibility Statement</h1>
-    <p>Last updated: 20 December 2026</p>
-  </header>
-
-  <section>
-    <p>This statement describes the accessibility of the Musical Match Saga web game. The aim is for the game to meet
-      the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a> at level AA.</p>
-    <p><strong>In short: the game has not been formally tested for accessibility, and it does not yet meet WCAG 2.2 AA.
-        Some accessibility features are built in, and there are known problems that are still being worked on.</strong>
+  <main>
+    <header>
+      <h1>Accessibility Statement</h1>
+      <p>Last updated: 20 December 2026</p>
+    </header>
+  
+    <section>
+      <p>This statement describes the accessibility of the Musical Match Saga web game. The aim is for the game to meet
+        the <a href="https://www.w3.org/TR/WCAG22/">Web Content Accessibility Guidelines (WCAG) 2.2</a> at level AA.</p>
+      <p><strong>In short: the game has not been formally tested for accessibility, and it does not yet meet WCAG 2.2 AA.
+          Some accessibility features are built in, and there are known problems that are still being worked on.</strong>
+      </p>
+    </section>
+  
+  
+    <h2>What the game includes</h2>
+    <ul>
+      <li><strong>Keyboard play:</strong> the buttons and the board tiles can be reached with the Tab key, and a focused
+        tile can be selected and swapped with Enter or Space. The game also works with a mouse and touch.</li>
+      <li><strong>Screen reader announcements:</strong> the game announces matches, combos, level results and some other
+        changes through a live region, and each tile has a label giving its symbol, row and column.</li>
+      <li><strong>Reduced motion:</strong> animations and transitions are shortened when your device is set to reduce
+        motion.</li>
+      <li><strong>Decorative emoji:</strong> emoji used only for decoration are hidden from screen readers.</li>
+      <li><strong>Timing:</strong> players can choose Normal, Extra time (x2) or No timer. The timer setting can be
+        changed from the home screen, or from Settings once issue #235 is complete.</li>
+      <li><strong>Without JavaScript:</strong> the game needs JavaScript. If it is turned off, the page shows a message
+        saying so.</li>
+      <li><strong>Clearer selected tile:</strong> the selected tile is highlighted more clearly so it stands out while you
+        play.</li>
+      <li><strong>Windows high-contrast mode:</strong> dialogs have a solid background, and the Play Game and Continue
+        buttons keep a visible border, so they stay readable over the board and home screen.</li>
+      <li><strong>Storage problems:</strong> when the browser blocks storage, the home screen shows a warning, and when
+        saving fails at the end of a level, the game says so.</li>
+      <li><strong>Landmarks:</strong> the game's main content sits in a <code>&lt;main&gt;</code> landmark, so screen
+        reader users can jump straight to it.</li>
+    </ul>
+  
+  
+    <h2>What has been tested</h2>
+    <p>Automated axe checks run as part of the test suite: the tests load the real game and check the home screen, the
+      game screen and every dialog for accessibility errors. No manual check with a keyboard or a real screen reader has
+      been carried out yet, and the game has not been audited against WCAG 2.2. This page will be updated when that
+      changes.</p>
+  
+    <h2>Known problems</h2>
+    <p>Known accessibility problems are tracked as open issues with the <a
+        href="https://github.com/hannahro15/Musical-Match-Saga/issues?q=is%3Aissue%20is%3Aopen%20label%3Aaccessibility"><code>accessibility</code>
+        label</a> on GitHub. They include, for example, that you cannot yet move between tiles with the arrow keys,
+      keyboard focus is not yet kept inside open dialogs, and screen readers may announce more than is needed during play.
+      In particular: focus does not move into the Game Over and Congratulations dialogs, and the home screen does not
+      scroll when it does not fit the screen or at 200% zoom. That list is the most up-to-date source.</p>
+  
+    <h2>Report a problem</h2>
+    <p>If you find something that does not work for you, please <a
+        href="https://github.com/hannahro15/Musical-Match-Saga/issues/new">open an issue</a> on the project's GitHub
+      repository. It helps to say what device, browser and assistive technology you use, what you tried and what happened.
     </p>
-  </section>
-
-
-  <h2>What the game includes</h2>
-  <ul>
-    <li><strong>Keyboard play:</strong> the buttons and the board tiles can be reached with the Tab key, and a focused
-      tile can be selected and swapped with Enter or Space. The game also works with a mouse and touch.</li>
-    <li><strong>Screen reader announcements:</strong> the game announces matches, combos, level results and some other
-      changes through a live region, and each tile has a label giving its symbol, row and column.</li>
-    <li><strong>Reduced motion:</strong> animations and transitions are shortened when your device is set to reduce
-      motion.</li>
-    <li><strong>Decorative emoji:</strong> emoji used only for decoration are hidden from screen readers.</li>
-    <li><strong>Timing:</strong> players can choose Normal, Extra time (x2) or No timer. The timer setting can be
-      changed from the home screen, or from Settings once issue #235 is complete.</li>
-    <li><strong>Without JavaScript:</strong> the game needs JavaScript. If it is turned off, the page shows a message
-      saying so.</li>
-    <li><strong>Clearer selected tile:</strong> the selected tile is highlighted more clearly so it stands out while you
-      play.</li>
-    <li><strong>Windows high-contrast mode:</strong> dialogs have a solid background, and the Play Game and Continue
-      buttons keep a visible border, so they stay readable over the board and home screen.</li>
-    <li><strong>Storage problems:</strong> when the browser blocks storage, the home screen shows a warning, and when
-      saving fails at the end of a level, the game says so.</li>
-    <li><strong>Landmarks:</strong> the game's main content sits in a <code>&lt;main&gt;</code> landmark, so screen
-      reader users can jump straight to it.</li>
-  </ul>
-
-
-  <h2>What has been tested</h2>
-  <p>Automated axe checks run as part of the test suite: the tests load the real game and check the home screen, the
-    game screen and every dialog for accessibility errors. No manual check with a keyboard or a real screen reader has
-    been carried out yet, and the game has not been audited against WCAG 2.2. This page will be updated when that
-    changes.</p>
-
-  <h2>Known problems</h2>
-  <p>Known accessibility problems are tracked as open issues with the <a
-      href="https://github.com/hannahro15/Musical-Match-Saga/issues?q=is%3Aissue%20is%3Aopen%20label%3Aaccessibility"><code>accessibility</code>
-      label</a> on GitHub. They include, for example, that you cannot yet move between tiles with the arrow keys,
-    keyboard focus is not yet kept inside open dialogs, and screen readers may announce more than is needed during play.
-    In particular: focus does not move into the Game Over and Congratulations dialogs, and the home screen does not
-    scroll when it does not fit the screen or at 200% zoom. That list is the most up-to-date source.</p>
-
-  <h2>Report a problem</h2>
-  <p>If you find something that does not work for you, please <a
-      href="https://github.com/hannahro15/Musical-Match-Saga/issues/new">open an issue</a> on the project's GitHub
-    repository. It helps to say what device, browser and assistive technology you use, what you tried and what happened.
-  </p>
-
-  <footer class="site-footer">
+  </main>
+  
+    <footer class="site-footer">
     <nav aria-label="Footer">
       <a href="privacy.html">Privacy Policy</a>
       <a href="accessibility.html" aria-current="page">Accessibility Statement</a>
