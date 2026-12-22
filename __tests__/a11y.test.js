@@ -35,8 +35,8 @@ const MODAL_IDS = [
   'zenSummaryModal',
 ];
 
-function loadRealPage() {
-  const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+function loadRealPage(page = 'index.html') {
+  const html = fs.readFileSync(path.resolve(__dirname, '..', page), 'utf8');
   const body = html.match(/<body>([\s\S]*)<\/body>/)[1];
   document.body.innerHTML = body;
 }
@@ -171,5 +171,12 @@ describe('accessibility checks with axe', () => {
     modal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(modal.classList.contains('hidden')).toBe(true);
     expect(document.activeElement).toBe(trigger);
+  });
+});
+
+describe('accessibility checks with axe on the static pages', () => {
+  test.each(['privacy.html', 'accessibility.html'])('the %s page has no violations', async (page) => {
+    loadRealPage(page);
+    expect(await axe(document.body, AXE_OPTIONS)).toHaveNoViolations();
   });
 });
