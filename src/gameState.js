@@ -101,3 +101,11 @@ export function setTouchStartY(y) {
 export function setSelectedCell(cell) {
   gameState.selectedCell = cell;
 }
+export function clearSelectedCell(board) {
+  // Clear any tap selection, including a stale copy no longer in gameState
+  board?.querySelectorAll('.selected').forEach(el => {
+    el.classList.remove('selected');
+    el.removeAttribute('aria-pressed');
+  });
+  setSelectedCell(null);
+}

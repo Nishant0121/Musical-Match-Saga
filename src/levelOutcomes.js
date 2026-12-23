@@ -1,5 +1,5 @@
 // levelOutcomes.js - Handles win/lose outcomes for levels
-import { gameState } from './gameState.js';
+import { gameState, clearSelectedCell } from './gameState.js';
 import { LEVELS } from './levels.js';
 import { getHighScore, saveHighScore, saveHighestLevel, saveLevelStart, addLeaderboardEntry } from './storage.js';
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
@@ -14,6 +14,7 @@ import {
     congratsLeaderboardRank,
     congratsModal,
     congratsNewBest,
+    gameBoard,
     gameOverFinalScore,
     gameOverLeaderboardRank,
     gameOverLevel,
@@ -175,6 +176,7 @@ function applyWinBonus() {
 export function handleLevelWin() {
     // Zen sessions have no levels to win and never touch Best Score.
     if (gameState.mode === 'zen') { return; }
+    clearSelectedCell(gameBoard);
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);
@@ -245,6 +247,7 @@ export function handleLevelWin() {
 export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
     // Zen sessions never end on their own and never cost a life.
     if (gameState.mode === 'zen') { return; }
+    clearSelectedCell(gameBoard);
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);
