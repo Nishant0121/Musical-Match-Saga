@@ -435,4 +435,17 @@ describe('handleCellActivate', () => {
     expect(cell.classList.contains('selected')).toBe(false);
     expect(gameState.selectedCell).toBeNull();
   });
+
+
+  test('does nothing after the level has ended', async () => {
+    gameState.levelComplete = true;
+    const cell = document.createElement('div');
+    cell.classList.add('cell');
+
+    await handleCellActivate({ currentTarget: cell }, gameState, setSelectedCell, jest.fn(), jest.fn());
+
+    expect(cell.classList.contains('selected')).toBe(false);
+    expect(gameState.selectedCell).toBeNull();
+    gameState.levelComplete = false;
+  });
 });
