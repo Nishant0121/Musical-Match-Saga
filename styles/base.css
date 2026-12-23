@@ -76,28 +76,22 @@ button, select, input {
 }
 
 .site-footer {
+    padding: 16px 8px;
     color: #4a4a4a;
+    text-align: center;
 }
 
 .site-footer nav {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.25em 0.75em;
+    max-width: 18rem;
+    margin-inline: auto;
 }
 
 .site-footer-credit {
     margin: 0.5em 0 0;
-}
-
-.game-page .site-footer {
-    padding: 16px 8px;
-    text-align: center;
-}
-
-.game-page .site-footer nav {
-    justify-content: center;
-    max-width: 18rem;
-    margin-inline: auto;
 }
 
 /* 7. Accessible Focus Styles (shared, but cell/game-specific in game.css) */
