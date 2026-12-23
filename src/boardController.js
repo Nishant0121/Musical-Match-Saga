@@ -15,7 +15,7 @@ import {
   clearDropClasses
 } from './board.js';
 import { updateMovesDisplay, updateScoreDisplay, updateObjectiveCounters, updateTotalScoreDisplay } from './ui.js';
-import { gameState, setSelectedCell } from './gameState.js';
+import { gameState, clearSelectedCell } from './gameState.js';
 import {
   BOARD_SIZE,
   SYMBOLS,
@@ -192,12 +192,7 @@ export async function trySwap(sourceCell, targetCell) {
   const wasZen = session.mode === 'zen';
 
   try {
-    // Clear any tap selection, including a stale copy no longer in gameState
-    gameBoard.querySelectorAll('.selected').forEach(el => {
-      el.classList.remove('selected');
-      el.removeAttribute('aria-pressed');
-    });
-    setSelectedCell(null);
+    clearSelectedCell(gameBoard);
 
     const swapResult = await swapAndCheckMatch(sourceCell, targetCell, session);
     if (gameState.levelComplete || isStaleSwap(session)) { return; }

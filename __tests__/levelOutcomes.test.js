@@ -8,6 +8,7 @@ jest.mock('../src/domElements.js', () => new Proxy({}, {
       congratsLeaderboardRank: 'congratsLeaderboardRank',
       congratsModal: 'congratsModal',
       congratsNewBest: 'congratsNewBest',
+      gameBoard: 'gameBoard',
       gameOverFinalScore: 'gameOverFinalScore',
       gameOverLeaderboardRank: 'gameOverLeaderboardRank',
       gameOverLevel: 'gameOverLevel',
@@ -79,6 +80,7 @@ describe('levelOutcomes', () => {
     gameState.timer = 0;
     gameState.timerMode = 'normal';
     gameState.bestTimerMode = 'normal';
+    gameState.selectedCell = null;
     resetBestScoreAtStart();
     resetFinishedGameRecorded();
     document.body.innerHTML = '';
@@ -1247,6 +1249,56 @@ describe('levelOutcomes', () => {
       expect(getLeaderboard()).toEqual([]);
       expect(isHidden('gameOverLeaderboardRank')).toBe(true);
       expect(isHidden('gameOverModal')).toBe(false);
+    });
+  });
+
+  describe('clearing selected tile at level end (#669)', () => {
+    const createBoardWithSelectedTiles = () => {
+      document.body.innerHTML = `
+        <div id="gameBoard">
+          <div class="cell selected" aria-pressed="true"></div>
+          <div class="cell selected" aria-pressed="true"></div>
+        </div>`;
+      const [selectedTile, staleTile] = document.querySelectorAll('#gameBoard .cell');
+      return { board: document.getElementById('gameBoard'), selectedTile, staleTile };
+    };
+
+    test('handleLevelLose clears selected tile and stale DOM selection when the timer runs out', () => {
+      const { board, selectedTile, staleTile } = createBoardWithSelectedTiles();
+      gameState.selectedCell = selectedTile;
+      gameState.timerActive = true;
+      gameState.timer = 0;
+
+      handleLevelLose(null, null, null);
+
+      expect(gameState.selectedCell).toBeNull();
+      expect(board.querySelectorAll('.selected')).toHaveLength(0);
+      expect(selectedTile.hasAttribute('aria-pressed')).toBe(false);
+      expect(staleTile.hasAttribute('aria-pressed')).toBe(false);
+    });
+
+    test('handleLevelWin clears selected tile and stale DOM selection', () => {
+      const { board, selectedTile, staleTile } = createBoardWithSelectedTiles();
+      gameState.selectedCell = selectedTile;
+
+      handleLevelWin();
+
+      expect(gameState.selectedCell).toBeNull();
+      expect(board.querySelectorAll('.selected')).toHaveLength(0);
+      expect(selectedTile.hasAttribute('aria-pressed')).toBe(false);
+      expect(staleTile.hasAttribute('aria-pressed')).toBe(false);
+    });
+
+    test('clears a stale DOM selection even when gameState.selectedCell is already null', () => {
+      const { board, selectedTile, staleTile } = createBoardWithSelectedTiles();
+      gameState.selectedCell = null;
+
+      handleLevelLose(null, null, null);
+
+      expect(gameState.selectedCell).toBeNull();
+      expect(board.querySelectorAll('.selected')).toHaveLength(0);
+      expect(selectedTile.hasAttribute('aria-pressed')).toBe(false);
+      expect(staleTile.hasAttribute('aria-pressed')).toBe(false);
     });
   });
 });
