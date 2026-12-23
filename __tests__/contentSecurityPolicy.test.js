@@ -14,7 +14,13 @@ test.each(pages)('%s declares a Content Security Policy in its head', (page) => 
 
   expect(policy?.getAttribute('content').trim()).toBeTruthy();
 });
-test.each(pages)('%s loads base.css with the game-page class', (page) => {
+// The game-page class turns the body into the game's centred flex layout
+// (styles/base.css). The game screens need it; the text pages must not have
+// it, or their sections are laid out side by side on tablets and desktops.
+const textPages = ['accessibility.html', 'privacy.html'];
+const gamePages = pages.filter((page) => !textPages.includes(page));
+
+test.each(gamePages)('%s loads base.css with the game-page class', (page) => {
   const html = fs.readFileSync(path.join(root, page), 'utf8');
   const doc = new DOMParser().parseFromString(html, 'text/html');
 
@@ -25,4 +31,12 @@ test.each(pages)('%s loads base.css with the game-page class', (page) => {
   if (loadsBaseCss) {
     expect(doc.documentElement.classList.contains('game-page')).toBe(true);
   }
+});
+
+test.each(textPages)('%s reads as a normal page, without the game-page class', (page) => {
+  const html = fs.readFileSync(path.join(root, page), 'utf8');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+
+  expect(doc.documentElement.classList.contains('game-page')).toBe(false);
+  expect(doc.querySelector('footer.site-footer')).not.toBeNull();
 });
