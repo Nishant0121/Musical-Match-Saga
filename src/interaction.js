@@ -114,7 +114,7 @@ export async function handleTouchEnd(
  * @param {Function} trySwap
  */
 export async function handleCellActivate(event, gameState, setSelectedCell, areAdjacent, trySwap) {
-    if (gameState.isTransitioning || gameState.isResolving) {return;}
+    if (gameState.levelComplete || gameState.isTransitioning || gameState.isResolving) {return;}
     const cell = event.currentTarget;
     if (!cell?.classList?.contains('cell')) {return;}
 
