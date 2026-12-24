@@ -1,6 +1,7 @@
 import { showMenu, showGameUI } from '../src/gameController.js';
 import * as dom from '../src/domElements.js';
 import * as storage from '../src/storage.js';
+import { LEVELS } from '../src/levels.js';
 
 describe('gameController', () => {
   let originalDom;
@@ -148,6 +149,32 @@ describe('gameController', () => {
   test('sets highScoreDisplay textContent', () => {
     showMenu();
     expect(dom.highScoreDisplay).toBeDefined();
+  });
+
+  test('shows the next level after the last completed level', () => {
+    jest.spyOn(storage, 'getHighestLevel').mockReturnValue(10);
+
+    showMenu();
+
+    expect(dom.highestLevelDisplay.textContent).toBe('Highest Level: 11');
+    expect(dom.highestLevelDisplay.classList.remove).toHaveBeenCalledWith('hidden');
+  });
+
+  test('caps the displayed level at the final level', () => {
+    jest.spyOn(storage, 'getHighestLevel').mockReturnValue(LEVELS.length);
+
+    showMenu();
+
+    expect(dom.highestLevelDisplay.textContent).toBe(`Highest Level: ${LEVELS.length}`);
+  });
+
+  test('hides highest level when no level has been completed', () => {
+    jest.spyOn(storage, 'getHighScore').mockReturnValue(100);
+    jest.spyOn(storage, 'getHighestLevel').mockReturnValue(0);
+
+    showMenu();
+
+    expect(dom.highestLevelDisplay.classList.add).toHaveBeenCalledWith('hidden');
   });
 
   test('showGameOver displays the game over modal', () => {

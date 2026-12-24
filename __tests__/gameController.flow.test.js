@@ -406,6 +406,15 @@ describe('gameController flow', () => {
     expect(dom.container.classList.contains('game-active')).toBe(false);
   });
 
+  test('home highest-level display stays hidden until a level is completed', () => {
+    storageMock.getHighScore.mockReturnValue(100);
+    storageMock.getHighestLevel.mockReturnValue(0);
+
+    showMenu();
+
+    expect(dom.highestLevelDisplay.classList.contains('hidden')).toBe(true);
+  });
+
   describe('focus moves to the new screen', () => {
     beforeEach(() => {
       document.body.append(dom.heading, dom.continueBtn, dom.levelDisplay);
