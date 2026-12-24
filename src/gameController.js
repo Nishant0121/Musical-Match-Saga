@@ -182,6 +182,7 @@ export function hideLeaderboard() {
 export function showMenu({ moveFocus = true } = {}) {
   if (gameState.isTransitioning) {gameState.timerActive = false;}
   cancelLevelTransition();
+  updateScoreDisplay(dom.scoreDisplay, gameState.score, { animate: false, announceResult: false });
   dom.container?.classList.remove('game-active');
   dom.container?.classList.add('home-active');
   dom.heading?.classList.remove('sr-only');
@@ -638,7 +639,7 @@ function renderTutorialHud(config) {
     showElement(dom.timerDisplay);
   }
   updateMovesDisplay(dom.movesDisplay, config.moves);
-  updateScoreDisplay(dom.scoreDisplay, 0);
+  updateScoreDisplay(dom.scoreDisplay, 0, { animate: false });
   updateLivesDisplay(dom.livesDisplay, INITIAL_LIVES);
   updateTotalScoreDisplay(dom.totalScoreDisplay, 0);
   updateObjectiveCounters(
@@ -728,7 +729,7 @@ export function startZenMode() {
   resetZenState();
   showGameUI();
 
-  updateScoreDisplay(dom.scoreDisplay, gameState.score);
+  updateScoreDisplay(dom.scoreDisplay, gameState.score, { animate: false });
   if (dom.matchesDisplay) {
     dom.matchesDisplay.textContent = `Matches: ${gameState.matchCount}`;
   }
@@ -997,7 +998,7 @@ function renderLevel(config) {
 
   updateTimerDisplay(dom.timerDisplay, gameState.timer);
   updateMovesDisplay(dom.movesDisplay, gameState.movesLeft);
-  updateScoreDisplay(dom.scoreDisplay, gameState.score);
+  updateScoreDisplay(dom.scoreDisplay, gameState.score, { animate: false });
   updateLivesDisplay(dom.livesDisplay, gameState.lives);
   updateTotalScoreDisplay(dom.totalScoreDisplay, gameState.totalScore);
 

@@ -4,6 +4,7 @@
 import fs from 'fs';
 import path from 'path';
 import { updateObjectiveCounters, updateMovesDisplay, updateLivesDisplay, updateScoreDisplay, updateTimerDisplay, showMenuPage, updateHighScoreDisplay, updateTotalScoreDisplay } from '../src/ui.js';
+import * as utils from '../src/utils.js';
 
 describe('UI functions', () => {
   beforeEach(() => {
@@ -11,6 +12,10 @@ describe('UI functions', () => {
       <div id="score-moves-wrapper"></div>
       <div id="levelDisplay"></div>
     `;
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
   });
 
   test('updateObjectiveCounters handles null container gracefully', () => {
@@ -171,8 +176,97 @@ describe('UI functions', () => {
 
   test('updateScoreDisplay updates the score display element correctly', () => {
     const scoreDisplay = document.createElement('div');
-    updateScoreDisplay(scoreDisplay, 150);
+    updateScoreDisplay(scoreDisplay, 150, { animate: false });
     expect(scoreDisplay.textContent).toBe('Score: 150');
+  });
+
+  test('updateScoreDisplay counts up and announces only the final formatted score', () => {
+    jest.useFakeTimers();
+    const announce = jest.spyOn(utils, 'announce');
+    const scoreDisplay = document.createElement('div');
+    scoreDisplay.textContent = 'Score: 0';
+
+    updateScoreDisplay(scoreDisplay, 1000);
+    expect(scoreDisplay.textContent).toBe('Score: 0');
+    expect(announce).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(200);
+    expect(Number(scoreDisplay.textContent.replace(/\D/g, ''))).toBeGreaterThan(0);
+    expect(Number(scoreDisplay.textContent.replace(/\D/g, ''))).toBeLessThan(1000);
+    expect(announce).not.toHaveBeenCalled();
+
+    jest.advanceTimersByTime(300);
+    expect(scoreDisplay.textContent).toBe('Score: 1,000');
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Score: 1,000');
+
+    announce.mockRestore();
+    jest.useRealTimers();
+  });
+
+  test('updateScoreDisplay retargets an in-progress count from the shown value', () => {
+    jest.useFakeTimers();
+    const announce = jest.spyOn(utils, 'announce');
+    const scoreDisplay = document.createElement('div');
+    scoreDisplay.textContent = 'Score: 0';
+
+    updateScoreDisplay(scoreDisplay, 1000);
+    jest.advanceTimersByTime(200);
+    const shownBeforeRetarget = scoreDisplay.textContent;
+
+    updateScoreDisplay(scoreDisplay, 2000);
+    expect(scoreDisplay.textContent).toBe(shownBeforeRetarget);
+    jest.advanceTimersByTime(500);
+
+    expect(scoreDisplay.textContent).toBe('Score: 2,000');
+    expect(announce).toHaveBeenCalledTimes(1);
+    expect(announce).toHaveBeenCalledWith('Score: 2,000');
+
+    announce.mockRestore();
+    jest.useRealTimers();
+  });
+
+  test('updateScoreDisplay respects reduced motion', () => {
+    jest.useFakeTimers();
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = jest.fn(() => ({ matches: true }));
+    const announce = jest.spyOn(utils, 'announce');
+    const scoreDisplay = document.createElement('div');
+    scoreDisplay.textContent = 'Score: 0';
+
+    updateScoreDisplay(scoreDisplay, 1000);
+
+    expect(scoreDisplay.textContent).toBe('Score: 1,000');
+    expect(announce).toHaveBeenCalledTimes(1);
+    jest.advanceTimersByTime(500);
+    expect(announce).toHaveBeenCalledTimes(1);
+
+    announce.mockRestore();
+    if (originalMatchMedia) {
+      window.matchMedia = originalMatchMedia;
+    } else {
+      delete window.matchMedia;
+    }
+    jest.useRealTimers();
+  });
+
+  test('updateScoreDisplay can synchronize a hidden score without announcing it', () => {
+    const announce = jest.spyOn(utils, 'announce');
+    const scoreDisplay = document.createElement('div');
+
+    updateScoreDisplay(scoreDisplay, 1240, { animate: false, announceResult: false });
+
+    expect(scoreDisplay.textContent).toBe('Score: 1,240');
+    expect(announce).not.toHaveBeenCalled();
+    announce.mockRestore();
+  });
+
+  test('score display is not a live region while its visual number animates', () => {
+    const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+    const page = document.createElement('div');
+    page.innerHTML = html.match(/<div id="scoreDisplay"[^>]*>/)[0];
+
+    expect(page.firstElementChild.getAttribute('aria-live')).toBe('off');
   });
 
   test('updateTimerDisplay updates the timer display element correctly', () => {
@@ -260,7 +354,7 @@ describe('UI functions', () => {
     const score = document.createElement('div');
     const total = document.createElement('div');
     const best = document.createElement('div');
-    updateScoreDisplay(score, 1240);
+    updateScoreDisplay(score, 1240, { animate: false });
     updateTotalScoreDisplay(total, 13580);
     updateHighScoreDisplay(best, 113580);
     expect(score.textContent).toBe('Score: 1,240');

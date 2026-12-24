@@ -307,7 +307,7 @@ export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
     gameState.score = 0;
     rememberBestScore();
 
-    if (scoreDisplay) { updateScoreDisplay(scoreDisplay, gameState.score); }
+    if (scoreDisplay) { updateScoreDisplay(scoreDisplay, gameState.score, { animate: false }); }
     if (totalScoreDisplay) { updateTotalScoreDisplay(totalScoreDisplay, gameState.totalScore); }
     if (!saveLevelStart(gameState.level, gameState.lives, gameState.totalScore, gameState.timerMode, { keepGoingUsed: gameState.keepGoingUsed, bestScoreAtStart })) { reportSaveFailureOnce(); }
     // Remember what the result dialog saved, so useThisTab() can re-apply it;
