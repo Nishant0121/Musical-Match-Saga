@@ -95,4 +95,19 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     const icons = ruleBody('#playBtn .menu-icon,\n#howToPlayBtn .menu-icon,\n#zenBtn .menu-icon,\n#leaderboardBtn .menu-icon,\n#restartGameBtn .menu-icon,\n#achievementsBtn .menu-icon {');
     expect(icons).toMatch(/font-size:\s*1\.3em/);
   });
+  test('positions Leaderboard below the action grid', () => {
+    const grid = html.match(/<div class="home-actions">([\s\S]*?)<\/div>\s*<button id="leaderboardBtn"/);
+    expect(grid).not.toBeNull();
+    expect(grid[1]).toContain('id="howToPlayBtn"');
+    expect(grid[1]).toContain('id="achievementsBtn"');
+    expect(grid[1]).not.toContain('leaderboardBtn');
+    expect(ruleBody('.home-active.container:not(.game-active) #leaderboardBtn,')).toMatch(/flex-direction:\s*row/);
+    expect(ruleBody('.home-active.container:not(.game-active) .home-soft-button {')).toMatch(/width:\s*100%/);
+    expect(css).not.toContain('.home-actions .home-soft-button:last-child:nth-child(odd)');
+    expect(css).toContain('grid-area: actions;');
+    expect(css).toContain('"actions actions"');
+    expect(css).toContain('"leaderboard leaderboard"');
+    expect(css).not.toMatch(/#(?:howToPlayBtn|achievementsBtn)\s*\{\s*grid-area:/);
+
+  });
 });

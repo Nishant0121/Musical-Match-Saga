@@ -624,8 +624,8 @@ h1 {
     grid-template-areas:
       "primary primary"
       "zen zen"
-      "how how"
-      "achievements leaderboard"
+      "actions actions"
+      "leaderboard leaderboard"
       "restart restart";
     align-items: stretch;
     gap: 16px;
@@ -643,12 +643,8 @@ h1 {
     grid-area: zen;
   }
 
-  #howToPlayBtn {
-    grid-area: how;
-  }
-
-  #achievementsBtn {
-    grid-area: achievements;
+  .home-actions {
+    grid-area: actions;
   }
 
   #leaderboardBtn {
@@ -1029,18 +1025,13 @@ body:has(.home-active.container:not(.game-active)) {
   font-size: clamp(0.8rem, 3.4vw, 1rem);
 }
 
+.home-active.container:not(.game-active) #leaderboardBtn,
 .home-active.container:not(.game-active) #zenBtn {
   flex-direction: row;
 }
 
 .home-actions .home-soft-button {
   aspect-ratio: 1;
-}
-
-.home-actions .home-soft-button:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-  justify-self: center;
-  width: calc((100% - 10px) / 2);
 }
 
 @media (hover: hover) {
