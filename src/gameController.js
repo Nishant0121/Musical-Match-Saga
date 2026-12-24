@@ -213,16 +213,20 @@ export function showMenu({ moveFocus = true } = {}) {
   const highScore = getHighScore();
   const highestLevel = getHighestLevel();
   updateHighScoreDisplay(dom.highScoreDisplay, highScore);
-  
+
+  if (highScore === 0 && dom.highScoreDisplay) {
+    hideElement(dom.highScoreDisplay);
+  }
   if (dom.highestLevelDisplay) {
-    dom.highestLevelDisplay.textContent = `Highest Level: ${highestLevel}`;
-    showElement(dom.highestLevelDisplay);
+    if (highestLevel > 0) {
+      const nextAvailableLevel = Math.min(highestLevel + 1, LEVELS.length);
+      dom.highestLevelDisplay.textContent = `Highest Level: ${nextAvailableLevel}`;
+      showElement(dom.highestLevelDisplay);
+    } else {
+      hideElement(dom.highestLevelDisplay);
+    }
   }
-  if (highScore === 0 && highestLevel === 0) {
-    if (dom.highScoreDisplay) { hideElement(dom.highScoreDisplay); }
-    if (dom.highestLevelDisplay) { hideElement(dom.highestLevelDisplay); }
-  }
-  
+
   // Show/hide continue button, restart button, and play button based on saved progress
   const savedProgress = loadGameProgress();
   if (dom.continueDetail) {
