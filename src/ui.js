@@ -1,4 +1,4 @@
-import { formatScore } from './utils.js';
+import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import {
   gameBoardContainer,
   scoreMovesWrapper,
@@ -33,8 +33,72 @@ export function updateMovesDisplay(movesDisplay, movesLeft) {
   movesDisplay.textContent = `Moves: ${movesLeft}`;
 }
 
-export function updateScoreDisplay(scoreDisplay, score) {
-  scoreDisplay.textContent = `Score: ${formatScore(score)}`;
+const SCORE_ANIMATION_DURATION = 400;
+const scoreAnimations = new WeakMap();
+
+function formatScoreText(score) {
+  return `Score: ${formatScore(score)}`;
+}
+
+function announceFinalScore(score) {
+  announce(formatScoreText(score));
+}
+
+export function updateScoreDisplay(scoreDisplay, score, { animate = true, announceResult = true } = {}) {
+  if (!scoreDisplay) { return; }
+
+  let animation = scoreAnimations.get(scoreDisplay);
+  if (!animation) {
+    const shownScore = Number((scoreDisplay.textContent || '').replace(/[^\d-]/g, ''));
+    animation = {
+      displayedScore: Number.isFinite(shownScore) ? shownScore : 0,
+      frameId: null,
+      generation: 0,
+      targetScore: null,
+    };
+    scoreAnimations.set(scoreDisplay, animation);
+  }
+
+  if (animation.targetScore === score && animation.frameId !== null) { return; }
+
+  if (animation.frameId !== null && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(animation.frameId);
+  }
+  animation.frameId = null;
+  animation.targetScore = score;
+  animation.generation += 1;
+
+  const render = (value) => {
+    animation.displayedScore = value;
+    scoreDisplay.textContent = formatScoreText(value);
+  };
+  const canAnimate = animate && !prefersReducedMotion() &&
+    typeof window.requestAnimationFrame === 'function';
+
+  if (!canAnimate || animation.displayedScore === score) {
+    render(score);
+    if (announceResult) { announceFinalScore(score); }
+    return;
+  }
+
+  const startScore = animation.displayedScore;
+  const generation = animation.generation;
+  let startTime = null;
+  const step = (time) => {
+    if (animation.generation !== generation) { return; }
+    if (startTime === null) { startTime = time; }
+
+    const progress = Math.min((time - startTime) / SCORE_ANIMATION_DURATION, 1);
+    render(progress === 1 ? score : Math.round(startScore + (score - startScore) * progress));
+    if (progress < 1) {
+      animation.frameId = window.requestAnimationFrame(step);
+      return;
+    }
+
+    animation.frameId = null;
+    if (announceResult) { announceFinalScore(score); }
+  };
+  animation.frameId = window.requestAnimationFrame(step);
 }
 
 export function updateTotalScoreDisplay(display, totalScore) {

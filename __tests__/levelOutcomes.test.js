@@ -87,6 +87,10 @@ describe('levelOutcomes', () => {
     localStorage.clear();
   });
 
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   test('zen mode never wins or loses a level, costs a life, or touches Best Score', () => {
     gameState.mode = 'zen';
     gameState.lives = 3;
@@ -278,6 +282,7 @@ describe('levelOutcomes', () => {
   });
 
   test('handleLevelWin adds a bonus once for moves and time left', () => {
+    jest.useFakeTimers();
     document.body.innerHTML = `
       <div id="scoreDisplay">Score: 100</div>
       <div id="totalScoreDisplay">Total Score: 300</div>
@@ -289,6 +294,7 @@ describe('levelOutcomes', () => {
     gameState.totalScore = 300;
 
     handleLevelWin();
+    jest.advanceTimersByTime(500);
 
     // 4 x 20 + 23 x 2 = 126
     expect(gameState.score).toBe(226);
