@@ -416,19 +416,19 @@ body:has(.container.game-active) .site-footer {
 .cell.matched.special-clearing-row {
   background-color: #ede9fe;
   box-shadow: inset 0 0 0 2.5px #5b21b6, 0 0 12px rgba(124, 58, 237, 0.5);
-  animation: specialRowClear var(--match-clear-duration) ease-in forwards;
+  animation: specialRowClear var(--special-line-duration) ease-in forwards;
 }
 
 .cell.matched.special-clearing-col {
   background-color: #d1fae5;
   box-shadow: inset 0 0 0 2.5px #047857, 0 0 12px rgba(5, 150, 105, 0.5);
-  animation: specialColClear var(--match-clear-duration) ease-in forwards;
+  animation: specialColClear var(--special-line-duration) ease-in forwards;
 }
 
 .cell.matched.special-clearing-bomb {
   background-color: #fef3c7;
   box-shadow: inset 0 0 0 2.5px #b45309, 0 0 14px rgba(245, 158, 11, 0.65);
-  animation: specialBombClear calc(var(--match-clear-duration) - var(--special-clear-delay, 0ms)) ease-in forwards;
+  animation: specialBombClear calc(var(--special-bomb-duration) - var(--special-clear-delay, 0ms)) ease-in forwards;
   animation-delay: var(--special-clear-delay, 0ms);
 }
 

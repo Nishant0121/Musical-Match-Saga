@@ -378,11 +378,14 @@ describe('special pieces integration', () => {
       expect(beams[0].style.getPropertyValue('--fx-col')).toBe('0');
       expect(cellAt(gameBoard, 5, 5).classList.contains('special-clearing-row')).toBe(true);
 
-      await jest.advanceTimersByTimeAsync(SPECIAL_LINE_FX_DURATION_MS);
+      // Beam and tile fade overlap: once the longer duration elapses, both are cleared
+      // and refill/drop begins immediately with no extra MATCH_CLEAR_DURATION_MS pause.
+      await jest.advanceTimersByTimeAsync(Math.max(SPECIAL_LINE_FX_DURATION_MS, MATCH_CLEAR_DURATION_MS));
       expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
-      expect(cellAt(gameBoard, 5, 5).classList.contains('special-clearing-row')).toBe(true);
+      expect(gameBoard.querySelectorAll('.special-clearing-row')).toHaveLength(0);
+      expect(cellAt(gameBoard, 5, 5).classList.contains('dropping')).toBe(true);
 
-      await jest.advanceTimersByTimeAsync(MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await jest.advanceTimersByTimeAsync(TILE_DROP_DURATION_MS);
       await move;
       expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
       expect(gameBoard.querySelectorAll('.special-clearing-row')).toHaveLength(0);
@@ -405,7 +408,7 @@ describe('special pieces integration', () => {
       expect(beams[0].style.getPropertyValue('--fx-col')).toBe('1');
       expect(cellAt(gameBoard, 6, 1).classList.contains('special-clearing-col')).toBe(true);
 
-      await jest.advanceTimersByTimeAsync(SPECIAL_LINE_FX_DURATION_MS + MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await jest.advanceTimersByTimeAsync(Math.max(SPECIAL_LINE_FX_DURATION_MS, MATCH_CLEAR_DURATION_MS) + TILE_DROP_DURATION_MS);
       await move;
       expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
       expect(gameBoard.querySelectorAll('.special-clearing-col')).toHaveLength(0);
@@ -425,10 +428,14 @@ describe('special pieces integration', () => {
       expect(cellAt(gameBoard, 0, 0).classList.contains('special-clearing-bomb')).toBe(true);
       expect(cellAt(gameBoard, 0, 0).style.getPropertyValue('--special-clear-delay')).not.toBe('');
 
-      await jest.advanceTimersByTimeAsync(SPECIAL_BOMB_FX_DURATION_MS);
+      // Burst and tile fade overlap: after the burst ends, effects clear and tiles drop immediately.
+      await jest.advanceTimersByTimeAsync(Math.max(SPECIAL_BOMB_FX_DURATION_MS, MATCH_CLEAR_DURATION_MS));
       expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
+      expect(gameBoard.querySelectorAll('.special-clearing-bomb')).toHaveLength(0);
+      expect(cellAt(gameBoard, 0, 0).style.getPropertyValue('--special-clear-delay')).toBe('');
+      expect(cellAt(gameBoard, 0, 0).classList.contains('dropping')).toBe(true);
 
-      await jest.advanceTimersByTimeAsync(MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await jest.advanceTimersByTimeAsync(TILE_DROP_DURATION_MS);
       await move;
       expect(gameBoard.querySelectorAll('.special-clearing-bomb')).toHaveLength(0);
       expect(cellAt(gameBoard, 0, 0).style.getPropertyValue('--special-clear-delay')).toBe('');
@@ -447,7 +454,7 @@ describe('special pieces integration', () => {
       expect(cellAt(gameBoard, 2, 6).classList.contains('special-clearing-row')).toBe(true);
       expect(cellAt(gameBoard, 6, 2).classList.contains('special-clearing-col')).toBe(true);
 
-      await jest.advanceTimersByTimeAsync(SPECIAL_LINE_FX_DURATION_MS + MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await jest.advanceTimersByTimeAsync(Math.max(SPECIAL_LINE_FX_DURATION_MS, MATCH_CLEAR_DURATION_MS) + TILE_DROP_DURATION_MS);
       await crossMove;
       expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
 
@@ -461,7 +468,7 @@ describe('special pieces integration', () => {
       expect(gameBoard.querySelectorAll('.special-fx-burst')).toHaveLength(1);
       expect(gameBoard.querySelectorAll('.special-fx-board-burst')).toHaveLength(1);
 
-      await jest.advanceTimersByTimeAsync(SPECIAL_BOMB_FX_DURATION_MS + MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS);
+      await jest.advanceTimersByTimeAsync(Math.max(SPECIAL_BOMB_FX_DURATION_MS, MATCH_CLEAR_DURATION_MS) + TILE_DROP_DURATION_MS);
       await boardMove;
       expect(gameBoard.querySelectorAll('.special-fx')).toHaveLength(0);
     });
