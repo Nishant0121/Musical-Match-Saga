@@ -115,6 +115,23 @@ export function getCellGrid(gameBoard, BOARD_SIZE) {
   return grid;
 }
 
+function symbolOf(entry) {
+  return typeof entry === 'string' ? entry : (entry?.symbol || '');
+}
+
+/**
+ * Reads the board DOM into a 2D array of { symbol, special } tile objects.
+ * Serves as the bridge between page elements and pure grid-based board logic.
+ * @param {HTMLElement} gameBoard
+ * @param {number} [boardSize]
+ * @returns {{symbol: string, special: string|null}[][]}
+ */
+export function readGrid(gameBoard, boardSize) {
+  const allCells = getBoardCells(gameBoard);
+  const size = boardSize ?? Math.round(Math.sqrt(allCells.length));
+  return getCellGrid(gameBoard, size).map(row => row.map(getTileData));
+}
+
 /**
  * Returns a 2D grid of { symbol, special } tile objects from the board.
  * @param {HTMLElement} gameBoard
@@ -122,51 +139,52 @@ export function getCellGrid(gameBoard, BOARD_SIZE) {
  * @returns {{symbol: string, special: string|null}[][]}
  */
 export function getTileGrid(gameBoard, BOARD_SIZE) {
-  return getCellGrid(gameBoard, BOARD_SIZE).map(row => row.map(getTileData));
+  return readGrid(gameBoard, BOARD_SIZE);
 }
 
 /**
- * Finds all straight horizontal and vertical match runs (3+ in a row) in a tile grid.
+ * Finds all straight horizontal and vertical match runs (3+ in a row) in a plain grid.
+ * Accepts either string[][] or { symbol, special }[][] and never touches the DOM.
  * Each straight line is reported with its positions, direction, length, and symbol,
  * so T and L shapes score each straight line separately without merging into a 5-match.
- * @param {{symbol: string, special: string|null}[][]} tileGrid
+ * @param {(string|{symbol: string, special?: string|null})[][]} grid
  * @returns {Array<{positions: {row: number, col: number}[], direction: 'horizontal'|'vertical', length: number, symbol: string}>}
  */
-export function findMatchesInGrid(tileGrid) {
-  const rows = tileGrid.length;
+export function findMatches(grid) {
+  const rows = grid.length;
   const matchedGroups = [];
 
   for (let row = 0; row < rows; row++) {
-    const rowTiles = tileGrid[row] || [];
+    const rowTiles = grid[row] || [];
     const cols = rowTiles.length;
     let col = 0;
     while (col <= cols - 3) {
-      const symbol = rowTiles[col]?.symbol;
+      const symbol = symbolOf(rowTiles[col]);
       if (!symbol) { col++; continue; }
       let endCol = col + 1;
-      while (endCol < cols && rowTiles[endCol]?.symbol === symbol) {endCol++;}
+      while (endCol < cols && symbolOf(rowTiles[endCol]) === symbol) { endCol++; }
       const length = endCol - col;
       if (length >= 3) {
         const positions = [];
-        for (let c = col; c < endCol; c++) {positions.push({ row, col: c });}
+        for (let c = col; c < endCol; c++) { positions.push({ row, col: c }); }
         matchedGroups.push({ positions, direction: 'horizontal', length, symbol });
       }
       col = endCol;
     }
   }
 
-  const maxCols = tileGrid.reduce((max, row) => Math.max(max, row.length), 0);
+  const maxCols = grid.reduce((max, row) => Math.max(max, (row || []).length), 0);
   for (let col = 0; col < maxCols; col++) {
     let row = 0;
     while (row <= rows - 3) {
-      const symbol = tileGrid[row]?.[col]?.symbol;
+      const symbol = symbolOf(grid[row]?.[col]);
       if (!symbol) { row++; continue; }
       let endRow = row + 1;
-      while (endRow < rows && tileGrid[endRow]?.[col]?.symbol === symbol) {endRow++;}
+      while (endRow < rows && symbolOf(grid[endRow]?.[col]) === symbol) { endRow++; }
       const length = endRow - row;
       if (length >= 3) {
         const positions = [];
-        for (let r = row; r < endRow; r++) {positions.push({ row: r, col });}
+        for (let r = row; r < endRow; r++) { positions.push({ row: r, col }); }
         matchedGroups.push({ positions, direction: 'vertical', length, symbol });
       }
       row = endRow;
@@ -174,6 +192,15 @@ export function findMatchesInGrid(tileGrid) {
   }
 
   return matchedGroups;
+}
+
+/**
+ * Alias for findMatches(), kept for callers importing the previous name.
+ * @param {(string|{symbol: string, special?: string|null})[][]} tileGrid
+ * @returns {Array<{positions: {row: number, col: number}[], direction: 'horizontal'|'vertical', length: number, symbol: string}>}
+ */
+export function findMatchesInGrid(tileGrid) {
+  return findMatches(tileGrid);
 }
 
 /**
@@ -187,21 +214,6 @@ export function getSpecialForMatch(match) {
   return match.direction === 'vertical'
     ? SPECIAL_TYPES.COL_CLEAR
     : SPECIAL_TYPES.ROW_CLEAR;
-}
-
-/**
- * Finds all horizontal and vertical match groups (3+ in a row) on the board.
- * @param {HTMLElement} gameBoard
- * @param {number} BOARD_SIZE
- * @returns {Array<{cells: HTMLElement[], positions: {row: number, col: number}[], direction: 'horizontal'|'vertical', length: number, symbol: string}>}
- */
-export function findMatches(gameBoard, BOARD_SIZE) {
-  const cellGrid = getCellGrid(gameBoard, BOARD_SIZE);
-  const tileGrid = cellGrid.map(row => row.map(getTileData));
-  return findMatchesInGrid(tileGrid).map(match => ({
-    ...match,
-    cells: match.positions.map(({ row, col }) => cellGrid[row][col])
-  }));
 }
 
 
@@ -280,8 +292,9 @@ export function generateGameBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbolF
       }
     }
     // Check for at least one possible move and no ready-made matches
-    hasMove = hasPossibleMovesFn(gameBoard, BOARD_SIZE);
-    hasImmediateMatch = findMatchesInGrid(getTileGrid(gameBoard, BOARD_SIZE)).length > 0;
+    const tileGrid = readGrid(gameBoard, BOARD_SIZE);
+    hasMove = hasPossibleMovesFn(tileGrid);
+    hasImmediateMatch = findMatches(tileGrid).length > 0;
     attempts++;
   } while ((!hasMove || hasImmediateMatch) && attempts < 20);
   // Always re-attach listeners after board generation
@@ -292,44 +305,49 @@ export function generateGameBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbolF
 
 
 /**
- * Checks if there is at least one possible move on the board (operating on tile data).
- * @param {HTMLElement} gameBoard
- * @param {number} BOARD_SIZE
+ * Checks if there is at least one possible move in a plain grid by swapping array entries.
+ * Accepts either string[][] or { symbol, special }[][] and never touches the DOM.
+ * @param {(string|{symbol: string, special?: string|null})[][]} grid
  * @returns {boolean}
  */
-export function hasPossibleMoves(gameBoard, BOARD_SIZE) {
-  const tileGrid = getTileGrid(gameBoard, BOARD_SIZE);
+export function hasPossibleMoves(grid) {
+  function specialOf(entry) {
+    return typeof entry === 'string' ? null : (entry?.special || null);
+  }
 
   function canActivatePair(tileA, tileB) {
-    if (!tileA?.symbol || !tileB?.symbol) {return false;}
-    if (tileA.special === SPECIAL_TYPES.COLOR_BOMB || tileB.special === SPECIAL_TYPES.COLOR_BOMB) {
+    if (!symbolOf(tileA) || !symbolOf(tileB)) { return false; }
+    const specialA = specialOf(tileA);
+    const specialB = specialOf(tileB);
+    if (specialA === SPECIAL_TYPES.COLOR_BOMB || specialB === SPECIAL_TYPES.COLOR_BOMB) {
       return true;
     }
-    return Boolean(tileA.special && tileB.special);
+    return Boolean(specialA && specialB);
   }
 
   function trySwapAndCheck(r1, c1, r2, c2) {
-    const tileA = tileGrid[r1]?.[c1];
-    const tileB = tileGrid[r2]?.[c2];
-    if (!tileA || !tileB) {return false;}
-    if (canActivatePair(tileA, tileB)) {return true;}
+    const tileA = grid[r1]?.[c1];
+    const tileB = grid[r2]?.[c2];
+    if (tileA === undefined || tileB === undefined || tileA === null || tileB === null) { return false; }
+    if (canActivatePair(tileA, tileB)) { return true; }
     // Swapping two identical symbols changes nothing, so it is not a move,
     // even when the tiles already sit in a ready-made line.
-    if (tileA.symbol === tileB.symbol) {return false;}
-    [tileGrid[r1][c1], tileGrid[r2][c2]] = [tileB, tileA];
+    if (symbolOf(tileA) === symbolOf(tileB)) { return false; }
+    [grid[r1][c1], grid[r2][c2]] = [tileB, tileA];
     // Only a match that includes one of the swapped tiles counts: a line
     // that was already on the board must not make every swap look valid.
-    const hasMatch = findMatchesInGrid(tileGrid).some(match =>
+    const hasMatch = findMatches(grid).some(match =>
       match.positions.some(({ row, col }) =>
         (row === r1 && col === c1) || (row === r2 && col === c2)));
-    [tileGrid[r1][c1], tileGrid[r2][c2]] = [tileA, tileB];
+    [grid[r1][c1], grid[r2][c2]] = [tileA, tileB];
     return hasMatch;
   }
 
-  for (let row = 0; row < tileGrid.length; row++) {
-    for (let col = 0; col < tileGrid[row].length; col++) {
-      if (col + 1 < tileGrid[row].length && trySwapAndCheck(row, col, row, col + 1)) {return true;}
-      if (row + 1 < tileGrid.length && trySwapAndCheck(row, col, row + 1, col)) {return true;}
+  for (let row = 0; row < grid.length; row++) {
+    const rowTiles = grid[row] || [];
+    for (let col = 0; col < rowTiles.length; col++) {
+      if (col + 1 < rowTiles.length && trySwapAndCheck(row, col, row, col + 1)) { return true; }
+      if (row + 1 < grid.length && trySwapAndCheck(row, col, row + 1, col)) { return true; }
     }
   }
   return false;
@@ -367,8 +385,9 @@ export function reshuffleBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbolFn, 
     }
     // Keep shuffling while the shuffle itself made a line of 3 or left the
     // board with no real move, so a reshuffled board starts clean.
-    hasMove = hasPossibleMovesFn(gameBoard, BOARD_SIZE);
-    hasReadyMatch = findMatchesInGrid(getTileGrid(gameBoard, BOARD_SIZE)).length > 0;
+    const tileGrid = readGrid(gameBoard, BOARD_SIZE);
+    hasMove = hasPossibleMovesFn(tileGrid);
+    hasReadyMatch = findMatches(tileGrid).length > 0;
   } while (hasReadyMatch || !hasMove);
   if (typeof wireUpCellEvents === 'function') {
     wireUpCellEvents();
