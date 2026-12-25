@@ -71,6 +71,26 @@ test('first-match unlocks only once', () => {
   expect(evaluateAchievements()).toEqual([]);
 });
 
+test('first-match unlocks for a match that is not a level objective', () => {
+  // Gameplay calls recordMatchInfo with the objective counts (all zero for a
+  // trumpet match, or in Zen mode) and recordMatchGroup for each real match.
+  recordMatchInfo({ violin: 0 });
+  recordMatchGroup(3);
+  expect(evaluateAchievements()).toContain('first-match');
+  expect(getUnlockedAchievements()).toContain('first-match');
+});
+
+test('a Zen match with an empty objective list unlocks first-match', () => {
+  recordMatchInfo({});
+  recordMatchGroup(3);
+  expect(evaluateAchievements()).toContain('first-match');
+});
+
+test('invalid match group sizes do not unlock first-match', () => {
+  for (const size of [0, -1, NaN, '3', null]) { recordMatchGroup(size); }
+  expect(evaluateAchievements()).not.toContain('first-match');
+});
+
 test('first-five-match unlocks only once', () => {
   recordMatchGroup(5);
   const newlyFive = evaluateAchievements();
