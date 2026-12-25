@@ -672,14 +672,11 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
     let spawnLandingCells = [];
 
     try {
-      if (fxDuration > 0) {
-        await wait(fxDuration);
-        removeSpecialFxOverlays(fxElements);
-        if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
-      }
-
       if (!reduceMotion) {
-        await wait(MATCH_CLEAR_DURATION_MS);
+        // Overlap the beam/burst with the tile fade so the board does not pause on empty gaps.
+        const clearWaitMs = Math.max(fxDuration, MATCH_CLEAR_DURATION_MS);
+        await wait(clearWaitMs);
+        removeSpecialFxOverlays(fxElements);
         if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
       }
 
