@@ -184,12 +184,9 @@
   color: #1e7d32;
 }
 
-.achievement-locked {
-  opacity: 0.6;
-}
-
+.achievement-locked,
 .achievement-locked .achievement-status {
-  color: #666;
+  color: #4b4b63;
 }
 
 #achievementToasts {

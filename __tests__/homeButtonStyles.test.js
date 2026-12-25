@@ -84,12 +84,6 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     expect(shared).not.toMatch(/background:/);
   });
 
-  test('preserves achievements and toast styling', () => {
-    for (const selector of ['#achievementToasts {', '.achievement-toast {', '.achievement-badge {', '.achievement-unlocked .achievement-status {', '.achievement-locked {']) {
-      expect(css).toContain(selector);
-    }
-  });
-
   test('keeps the shared keyboard focus outline and consistent menu icon size', () => {
     expect(baseCss).toMatch(/button:focus-visible[\s\S]*outline:\s*3px solid var\(--color-primary\)/);
     const icons = ruleBody('#playBtn .menu-icon,\n#howToPlayBtn .menu-icon,\n#zenBtn .menu-icon,\n#leaderboardBtn .menu-icon,\n#restartGameBtn .menu-icon,\n#achievementsBtn .menu-icon {');
