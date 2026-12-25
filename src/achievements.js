@@ -109,9 +109,12 @@ export function recordMatchInfo(matchedCounts) {
 
 // Called once for every actual match group with that group's size. Only the
 // largest real group counts, so accumulated objective totals or special
-// clears cannot fake a five-match.
+// clears cannot fake a five-match. Every real match group also counts for
+// "First Match", including matches that are not a level objective and Zen
+// matches (Zen has no objectives, so matchedCounts stays empty there).
 export function recordMatchGroup(size) {
-  if (typeof size !== 'number' || size <= 0) { return; }
+  if (!Number.isFinite(size) || size <= 0) { return; }
+  progress.firstMatch = true;
   if (size > progress.maxMatchSize) { progress.maxMatchSize = size; }
 }
 

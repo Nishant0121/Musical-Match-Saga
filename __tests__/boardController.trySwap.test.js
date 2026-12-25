@@ -67,7 +67,8 @@ import { autoSaveProgress } from '../src/gameController.js';
 import { trySwap, setBoardControllerDeps } from '../src/boardController.js';
 import { gameState, invalidateGameSession, setSelectedCell } from '../src/gameState.js';
 import { startTimer, stopTimer } from '../src/timer.js';
-import { saveGameProgress, STORAGE_KEY } from '../src/storage.js';
+import { saveGameProgress, STORAGE_KEY, ACHIEVEMENTS_STORAGE_KEY, getUnlockedAchievements } from '../src/storage.js';
+import { resetAchievementsProgress } from '../src/achievements.js';
 import { keepGoingModal, keepGoingKeepBtn, keepGoingDescription } from '../src/domElements.js';
 import { BOARD_SIZE, SWAP_DURATION_MS, MATCH_CLEAR_DURATION_MS, TILE_DROP_DURATION_MS } from '../src/constants.js';
 
@@ -199,6 +200,26 @@ describe('trySwap', () => {
     expect(autoSaveProgress).toHaveBeenCalled();
     expect(levelOutcomesMock.handleLevelWin).not.toHaveBeenCalled();
     expect(gameState.isResolving).toBe(false);
+  });
+
+  test('unlocks first-match for a match that is not a level objective', async () => {
+    localStorage.removeItem(ACHIEVEMENTS_STORAGE_KEY);
+    resetAchievementsProgress();
+    // Three trumpets: a real match, but the level asks for violins.
+    sourceCell.textContent = '🎺';
+    targetCell.textContent = '🎺';
+    const group = [sourceCell, targetCell, makeCell('🎺')];
+    boardMock.findMatches
+      .mockReturnValueOnce([group])
+      .mockReturnValueOnce([group])
+      .mockReturnValueOnce([]);
+
+    await trySwap(sourceCell, targetCell);
+
+    expect(gameState.objectivesLeft.violin).toBe(5);
+    expect(getUnlockedAchievements()).toContain('first-match');
+    localStorage.removeItem(ACHIEVEMENTS_STORAGE_KEY);
+    resetAchievementsProgress();
   });
 
   describe('keyboard focus after a move', () => {
@@ -503,6 +524,22 @@ describe('trySwap', () => {
       expect(gameState.levelComplete).toBe(false);
       expect(levelOutcomesMock.handleLevelLose).not.toHaveBeenCalled();
       expect(levelOutcomesMock.handleLevelWin).not.toHaveBeenCalled();
+    });
+
+    test('a zen match unlocks first-match even though Zen has no objectives', async () => {
+      localStorage.removeItem(ACHIEVEMENTS_STORAGE_KEY);
+      resetAchievementsProgress();
+      const group = [sourceCell, targetCell, makeCell('🎻')];
+      boardMock.findMatches
+        .mockReturnValueOnce([group])
+        .mockReturnValueOnce([group])
+        .mockReturnValueOnce([]);
+
+      await trySwap(sourceCell, targetCell);
+
+      expect(getUnlockedAchievements()).toContain('first-match');
+      localStorage.removeItem(ACHIEVEMENTS_STORAGE_KEY);
+      resetAchievementsProgress();
     });
 
     test('a swap that makes no match is reverted and costs nothing in zen mode', async () => {
