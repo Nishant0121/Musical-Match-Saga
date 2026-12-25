@@ -2,6 +2,7 @@
 // Add your tests here
 import {
   getSafeSymbol,
+  readGrid,
   findMatches,
   findMatchesInGrid,
   getSpecialForMatch,
@@ -24,15 +25,11 @@ import {
 } from '../src/constants.js';
 
 describe('board', () => {
-  test('findMatches identifies horizontal and vertical matches', () => {
-    const gameBoard = document.createElement('div');
-    for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
-      const cell = document.createElement('div');
-      cell.textContent = 'A';
-      gameBoard.appendChild(cell);
-    }
-    const matches = findMatches(gameBoard, BOARD_SIZE);
+  test('findMatches identifies horizontal and vertical matches on a plain string grid', () => {
+    const grid = Array.from({ length: BOARD_SIZE }, () => Array(BOARD_SIZE).fill('A'));
+    const matches = findMatches(grid);
     expect(matches.length).toBeGreaterThan(0);
+    expect(matches[0].positions[0]).toEqual({ row: 0, col: 0 });
   });
 
   test('dropAndRefill drops symbols and refills the board', () => {
@@ -48,27 +45,24 @@ describe('board', () => {
     }
   });
 
-  test('hasPossibleMoves returns true when moves are available', () => {
-    const gameBoard = document.createElement('div');
-    for (let row = 0; row < BOARD_SIZE; row++) {
-      for (let col = 0; col < BOARD_SIZE; col++) {
-        const cell = document.createElement('div');
-        cell.textContent = SYMBOLS[(row + col) % SYMBOLS.length];
-        gameBoard.appendChild(cell);
-      }
-    }
+  test('hasPossibleMoves returns true when moves are available on a plain string grid', () => {
+    const grid = Array.from({ length: BOARD_SIZE }, (_row, row) =>
+      Array.from({ length: BOARD_SIZE }, (_col, col) => SYMBOLS[(row + col) % SYMBOLS.length])
+    );
     // Swapping the 'B' at (0, 2) with the 'A' below it completes A A A.
-    gameBoard.children[0].textContent = 'A';
-    gameBoard.children[1].textContent = 'A';
-    gameBoard.children[2].textContent = 'B';
-    gameBoard.children[BOARD_SIZE + 2].textContent = 'A';
-    expect(hasPossibleMoves(gameBoard, BOARD_SIZE)).toBe(true);
+    grid[0][0] = 'A';
+    grid[0][1] = 'A';
+    grid[0][2] = 'B';
+    grid[1][2] = 'A';
+    const snapshot = grid.map(row => [...row]);
+    expect(hasPossibleMoves(grid)).toBe(true);
+    expect(grid).toEqual(snapshot);
   });
 
   test('generateGameBoard creates a board with no initial matches', () => {
     const gameBoard = document.createElement('div');
     generateGameBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol, hasPossibleMoves, () => {});
-    const matches = findMatches(gameBoard, BOARD_SIZE);
+    const matches = findMatches(readGrid(gameBoard, BOARD_SIZE));
     expect(matches.length).toBe(0);
   });
 
@@ -85,23 +79,36 @@ describe('board', () => {
     }
   });
 
-  test ('hasPossibleMoves returns false when no moves are available', () => {
+  test ('hasPossibleMoves returns false when no moves are available on a plain string grid', () => {
+    const grid = Array.from({ length: BOARD_SIZE }, (_row, row) =>
+      Array.from({ length: BOARD_SIZE }, (_col, col) => SYMBOLS[(row + col) % SYMBOLS.length])
+    );
+    const snapshot = grid.map(row => [...row]);
+    expect(hasPossibleMoves(grid)).toBe(false);
+    expect(grid).toEqual(snapshot);
+  });
+
+  test('readGrid bridges board DOM tiles to a 2D tile grid preserving specials', () => {
     const gameBoard = document.createElement('div');
-    for (let i = 0; i < BOARD_SIZE * BOARD_SIZE; i++) {
+    const tiles = [
+      createTile('🎻', SPECIAL_TYPES.ROW_CLEAR),
+      createTile('🎹'),
+      createTile('🥁'),
+      createTile('🎷')
+    ];
+    tiles.forEach((tile, idx) => {
       const cell = document.createElement('div');
-      cell.textContent = 'A';
+      cell.className = 'cell';
+      cell.dataset.row = Math.floor(idx / 2);
+      cell.dataset.col = idx % 2;
       gameBoard.appendChild(cell);
-    }
-    // Manually create a board with no possible moves
-    // Fill the board in a checkerboard pattern to avoid any possible matches or moves
-    for (let row = 0; row < BOARD_SIZE; row++) {
-      for (let col = 0; col < BOARD_SIZE; col++) {
-        const idx = row * BOARD_SIZE + col;
-        // Alternate symbols so no two adjacent are the same
-        gameBoard.children[idx].textContent = SYMBOLS[(row + col) % SYMBOLS.length];
-      }
-    }
-    expect(hasPossibleMoves(gameBoard, BOARD_SIZE)).toBe(false);
+      setTileData(cell, tile);
+    });
+
+    expect(readGrid(gameBoard)).toEqual([
+      [tiles[0], tiles[1]],
+      [tiles[2], tiles[3]]
+    ]);
   }); 
 
   test('board rendering and cell classes are correct after generateGameBoard', () => {
@@ -237,21 +244,22 @@ describe('reshuffleBoard', () => {
     const after = Array.from(gameBoard.children).map(getTileData);
     expect(after.filter(t => t.special === SPECIAL_TYPES.COLOR_BOMB)).toHaveLength(1);
     expect(after.filter(t => t.special === SPECIAL_TYPES.ROW_CLEAR)).toHaveLength(1);
-    expect(findMatches(gameBoard, 3)).toHaveLength(0);
-    expect(hasPossibleMoves(gameBoard, 3)).toBe(true);
+    const afterGrid = readGrid(gameBoard, 3);
+    expect(findMatches(afterGrid)).toHaveLength(0);
+    expect(hasPossibleMoves(afterGrid)).toBe(true);
   });
 
   test('hasPossibleMoves is false for a ready-made line with no real move', () => {
     // The A A A line is already made; swapping two of its identical tiles
     // changes nothing, and no other swap creates a match.
-    const gameBoard = buildBoard([
-      'A', 'A', 'A', 'B',
-      'C', 'D', 'E', 'C',
-      'D', 'E', 'C', 'D',
-      'E', 'C', 'D', 'E'
-    ]);
-    expect(findMatches(gameBoard, 4)).toHaveLength(1);
-    expect(hasPossibleMoves(gameBoard, 4)).toBe(false);
+    const grid = [
+      ['A', 'A', 'A', 'B'],
+      ['C', 'D', 'E', 'C'],
+      ['D', 'E', 'C', 'D'],
+      ['E', 'C', 'D', 'E']
+    ];
+    expect(findMatches(grid)).toHaveLength(1);
+    expect(hasPossibleMoves(grid)).toBe(false);
   });
 
   test('reshuffled board has no ready-made match and has a possible move', () => {
@@ -259,8 +267,9 @@ describe('reshuffleBoard', () => {
     generateGameBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol, hasPossibleMoves, () => {});
     for (let i = 0; i < 5; i++) {
       reshuffleBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol, hasPossibleMoves, () => {});
-      expect(findMatches(gameBoard, BOARD_SIZE)).toHaveLength(0);
-      expect(hasPossibleMoves(gameBoard, BOARD_SIZE)).toBe(true);
+      const grid = readGrid(gameBoard, BOARD_SIZE);
+      expect(findMatches(grid)).toHaveLength(0);
+      expect(hasPossibleMoves(grid)).toBe(true);
     }
   });
 
@@ -346,23 +355,29 @@ describe('tile data, match shapes, and special pieces', () => {
     return { board, size };
   }
 
-  test('findMatches returns length, direction, symbol, and cells for straight matches', () => {
-    const { board, size } = makeBoardFromGrid([
+  test('findMatches returns length, direction, symbol, and positions for straight matches', () => {
+    const grid = [
       ['🎻', '🎻', '🎻', '🎻', '🎹'],
       ['🎹', '🥁', '🎷', '🎺', '🎹'],
       ['🎺', '🥁', '🎵', '🎻', '🎹'],
       ['🎷', '🥁', '🎹', '🎺', '🎹'],
       ['🎵', '🥁', '🎷', '🎻', '🎹'],
-    ]);
+    ];
 
-    const matches = findMatches(board, size);
+    const matches = findMatches(grid);
     const horizontal = matches.find(m => m.direction === 'horizontal');
     const verticals = matches.filter(m => m.direction === 'vertical');
 
     expect(horizontal).toBeDefined();
     expect(horizontal.length).toBe(4);
     expect(horizontal.symbol).toBe('🎻');
-    expect(horizontal.cells).toHaveLength(4);
+    expect(horizontal.positions).toEqual([
+      { row: 0, col: 0 },
+      { row: 0, col: 1 },
+      { row: 0, col: 2 },
+      { row: 0, col: 3 },
+    ]);
+    expect(horizontal.cells).toBeUndefined();
     expect(getSpecialForMatch(horizontal)).toBe(SPECIAL_TYPES.ROW_CLEAR);
 
     expect(verticals).toHaveLength(2);
@@ -429,19 +444,19 @@ describe('tile data, match shapes, and special pieces', () => {
   });
 
   test('hasPossibleMoves returns true when a color-bomb or two specials are adjacent', () => {
-    const { board, size } = makeBoardFromGrid([
+    const bombGrid = [
       [createTile('🎻', SPECIAL_TYPES.COLOR_BOMB), createTile('🎹'), createTile('🥁')],
       [createTile('🎷'), createTile('🎺'), createTile('🎵')],
       [createTile('🎻'), createTile('🎹'), createTile('🥁')],
-    ]);
-    expect(hasPossibleMoves(board, size)).toBe(true);
+    ];
+    expect(hasPossibleMoves(bombGrid)).toBe(true);
 
-    const { board: pairBoard, size: pairSize } = makeBoardFromGrid([
+    const pairGrid = [
       [createTile('🎻', SPECIAL_TYPES.ROW_CLEAR), createTile('🎹', SPECIAL_TYPES.COL_CLEAR), createTile('🥁')],
       [createTile('🎷'), createTile('🎺'), createTile('🎵')],
       [createTile('🎻'), createTile('🎹'), createTile('🥁')],
-    ]);
-    expect(hasPossibleMoves(pairBoard, pairSize)).toBe(true);
+    ];
+    expect(hasPossibleMoves(pairGrid)).toBe(true);
   });
 
   test('reshuffleBoard preserves special pieces', () => {

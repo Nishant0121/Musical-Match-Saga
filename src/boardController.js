@@ -8,6 +8,7 @@ import {
   updateCellClass,
   getSafeSymbol,
   getCellGrid,
+  readGrid,
   getTileData,
   setTileData,
   createTile,
@@ -88,8 +89,15 @@ export function setBoardControllerDeps(deps) {
   matchesDisplay = deps.matchesDisplay;
 }
 
-function getGroupCells(group) {
-  return Array.isArray(group) ? group : (group?.cells || []);
+function getGroupCells(group, cellGrid = null) {
+  if (Array.isArray(group)) { return group; }
+  if (group?.cells) { return group.cells; }
+  if (group?.positions && cellGrid) {
+    return group.positions
+      .map(({ row, col }) => cellGrid[row]?.[col])
+      .filter(Boolean);
+  }
+  return [];
 }
 
 function getAllBoardCells() {
@@ -303,9 +311,10 @@ async function swapAndCheckMatch(sourceCell, targetCell, session = null) {
     updateCellClass(targetCell);
 
     if (!specialSwap) {
-      const matches = findMatches(gameBoard, BOARD_SIZE);
+      const cellGrid = getCellGrid(gameBoard, BOARD_SIZE);
+      const matches = findMatches(readGrid(gameBoard, BOARD_SIZE));
       const swappedInMatch = matches.some(group => {
-        const cells = getGroupCells(group);
+        const cells = getGroupCells(group, cellGrid);
         return cells.includes(sourceCell) || cells.includes(targetCell);
       });
       if (matches.length === 0 || !swappedInMatch) {
@@ -514,7 +523,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
   config.objectives.forEach(obj => { matchedCounts[obj.label] = 0; });
 
   let pendingSpecialSwap = Boolean(swapContext?.specialSwap);
-  let matches = pendingSpecialSwap ? [] : findMatches(gameBoard, BOARD_SIZE);
+  let matches = pendingSpecialSwap ? [] : findMatches(readGrid(gameBoard, BOARD_SIZE));
   let currentSwapContext = swapContext;
 
   while (pendingSpecialSwap || matches.length > 0) {
@@ -538,7 +547,7 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
       );
     } else {
       for (const group of matches) {
-        const cells = getGroupCells(group);
+        const cells = getGroupCells(group, cellGrid);
         gameState.matchCount = (gameState.matchCount || 0) + 1;
         recordMatchGroup(cells.length);
         const matchScore = scoreForMatch(cells.length);
@@ -718,8 +727,9 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
       boardEventHandlers.onActivate
     );
 
-    matches = findMatches(gameBoard, BOARD_SIZE);
-    if (matches.length === 0 && !hasPossibleMoves(gameBoard, BOARD_SIZE)) {
+    const grid = readGrid(gameBoard, BOARD_SIZE);
+    matches = findMatches(grid);
+    if (matches.length === 0 && !hasPossibleMoves(grid)) {
       const { reshuffleBoard } = await import('./board.js');
       if (gameState.levelComplete || isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
       reshuffleBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbol, hasPossibleMoves, () => wireUpCellEvents(
