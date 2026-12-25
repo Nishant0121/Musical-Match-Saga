@@ -381,13 +381,15 @@
 #congratsPlayAgainBtn,
 #otherTabUseThisBtn,
 #keepGoingKeepBtn,
+#zenSummaryContinueBtn,
 #cancelHomeBtn,
 #nextLevelHomeBtn,
 #cancelRestartBtn,
 #gameOverHomeBtn,
 #congratsHomeBtn,
 #zenSummaryHomeBtn,
-#otherTabGoHomeBtn {
+#otherTabGoHomeBtn,
+#keepGoingEndBtn {
   box-sizing: border-box;
   min-width: 120px;
   min-height: 48px;
