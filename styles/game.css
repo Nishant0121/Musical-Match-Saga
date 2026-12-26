@@ -590,6 +590,46 @@ body:has(.container.game-active) .site-footer {
 }
 
 /* =========================
+   SHUFFLE MESSAGE
+   ========================= */
+
+.shuffle-message {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  box-sizing: border-box;
+  padding: 12px 18px;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: #2d1b69;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.35;
+  text-align: center;
+  box-shadow: 0 8px 20px rgba(45, 27, 105, 0.35);
+  pointer-events: none;
+  z-index: 6;
+  animation: shuffleMessage 1.5s ease-out forwards;
+}
+
+@keyframes shuffleMessage {
+  0%   { opacity: 0; transform: translate(-50%, -50%) scale(0.9); }
+  10%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  90%  { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffle-message {
+    animation: none;
+  }
+}
+
+/* =========================
    HUD / TOP BAR
    ========================= */
 
