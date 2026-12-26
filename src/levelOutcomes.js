@@ -257,7 +257,7 @@ export function handleLevelLose(restartContainer, restartBtn, nextLevelBtn) {
     if (Number.isFinite(gameState.lives) && gameState.lives > 0) {
         gameState.lives--;
         if (livesDisplay) {
-            updateLivesDisplay(livesDisplay, gameState.lives);
+            updateLivesDisplay(livesDisplay, gameState.lives, { lost: true });
         }
     }
 

@@ -167,6 +167,42 @@ describe('UI functions', () => {
     updateLivesDisplay(updatedDisplay, 5);
     expect(startingDisplay.innerHTML).toBe(updatedDisplay.innerHTML);
   });
+
+  test('updateLivesDisplay does not add lives-lost when drawing initially or resetting', () => {
+    jest.useFakeTimers();
+    const livesDisplay = document.createElement('div');
+    livesDisplay.id = 'livesDisplay';
+
+    updateLivesDisplay(livesDisplay, 5);
+    jest.runAllTimers();
+    expect(livesDisplay.classList.contains('lives-lost')).toBe(false);
+
+    // Also cancels any pending loss frame when reset without { lost: true }.
+    updateLivesDisplay(livesDisplay, 4, { lost: true });
+    updateLivesDisplay(livesDisplay, 5);
+    jest.runAllTimers();
+    expect(livesDisplay.classList.contains('lives-lost')).toBe(false);
+  });
+
+  test('updateLivesDisplay removes and re-adds lives-lost on the next frame when a life is lost', () => {
+    jest.useFakeTimers();
+    const livesDisplay = document.createElement('div');
+    livesDisplay.id = 'livesDisplay';
+    livesDisplay.classList.add('lives-lost');
+
+    updateLivesDisplay(livesDisplay, 3, { lost: true });
+    expect(livesDisplay.classList.contains('lives-lost')).toBe(false);
+
+    jest.runAllTimers();
+    expect(livesDisplay.classList.contains('lives-lost')).toBe(true);
+  });
+
+  test('styles/game.css animates #livesDisplay.lives-lost and disables motion under reduced motion', () => {
+    const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'game.css'), 'utf8');
+    expect(css).toMatch(/#livesDisplay\.lives-lost\s*\{[^}]*animation:\s*livesLostFlash 500ms/);
+    expect(css).toMatch(/#livesDisplay\.lives-lost span\s*\{[^}]*animation:\s*livesHeartShake 500ms/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[^}]*#livesDisplay\.lives-lost,\s*#livesDisplay\.lives-lost span\s*\{[^}]*animation:\s*none !important/);
+  });
   
   test('updateMovesDisplay updates the moves display element correctly', () => {
     const movesDisplay = document.createElement('div');

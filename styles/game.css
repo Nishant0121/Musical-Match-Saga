@@ -709,6 +709,47 @@ body:has(.container.game-active) .site-footer {
   white-space: nowrap;
 }
 
+#livesDisplay.lives-lost {
+  animation: livesLostFlash 500ms ease-out;
+}
+
+#livesDisplay.lives-lost span {
+  display: inline-block;
+  transform-origin: center;
+  animation: livesHeartShake 500ms ease-out;
+}
+
+@keyframes livesLostFlash {
+  0%, 100% {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+  25%, 55% {
+    background: #c92a2a;
+    border-color: #ff8787;
+    color: #fff;
+  }
+}
+
+@keyframes livesHeartShake {
+  0%   { transform: scale(1) rotate(0deg); }
+  15%  { transform: scale(0.82) rotate(-14deg); }
+  30%  { transform: scale(1.1) rotate(12deg); }
+  45%  { transform: scale(0.86) rotate(-10deg); }
+  60%  { transform: scale(1.04) rotate(8deg); }
+  75%  { transform: scale(0.95) rotate(-4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #livesDisplay.lives-lost,
+  #livesDisplay.lives-lost span {
+    animation: none !important;
+    transform: none !important;
+  }
+}
+
 #totalScoreDisplay {
   font-size: 1rem;
   font-weight: 600;

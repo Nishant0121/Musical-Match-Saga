@@ -25,8 +25,31 @@ export function showMenuPage(heading, subtitle, menu, gameBoard, movesDisplay, s
   elementsToHide.forEach(el => el?.classList.add('hidden'));
 }
 
-export function updateLivesDisplay(livesDisplay, lives) {
+const LIVES_LOST_CLASS = 'lives-lost';
+const livesLostFrames = new WeakMap();
+
+export function updateLivesDisplay(livesDisplay, lives, { lost = false } = {}) {
+  if (!livesDisplay) { return; }
   livesDisplay.innerHTML = `<span aria-hidden="true">❤️</span> Lives: ${lives}`;
+
+  const pendingFrame = livesLostFrames.get(livesDisplay);
+  if (pendingFrame !== undefined && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
+    window.cancelAnimationFrame(pendingFrame);
+    livesLostFrames.delete(livesDisplay);
+  }
+
+  livesDisplay.classList?.remove(LIVES_LOST_CLASS);
+  if (!lost) { return; }
+
+  const addLossClass = () => {
+    livesLostFrames.delete(livesDisplay);
+    livesDisplay.classList?.add(LIVES_LOST_CLASS);
+  };
+  if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+    livesLostFrames.set(livesDisplay, window.requestAnimationFrame(addLossClass));
+  } else {
+    addLossClass();
+  }
 }
 
 export function updateMovesDisplay(movesDisplay, movesLeft) {

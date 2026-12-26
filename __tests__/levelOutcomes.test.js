@@ -487,6 +487,25 @@ describe('levelOutcomes', () => {
     document.body.removeChild(livesDisplay);
   });
 
+  test('handleLevelLose adds lives-lost to #livesDisplay on the next frame', () => {
+    jest.useFakeTimers();
+    gameState.lives = 2;
+
+    const livesDisplay = document.createElement('div');
+    livesDisplay.id = 'livesDisplay';
+    document.body.appendChild(livesDisplay);
+
+    try {
+      handleLevelLose(null, null, null);
+      jest.runAllTimers();
+      expect(livesDisplay.textContent).toBe('❤️ Lives: 1');
+      expect(livesDisplay.classList.contains('lives-lost')).toBe(true);
+    } finally {
+      document.body.removeChild(livesDisplay);
+      jest.useRealTimers();
+    }
+  });
+
   test('should not throw if nextLevelModal is not in the DOM', () => {
     // Ensure the modal is not in the DOM
     const existingModal = document.getElementById('nextLevelModal');
