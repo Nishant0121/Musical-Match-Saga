@@ -4,7 +4,7 @@ This project is being built in three stages. Each stage is tracked with a label,
 
 ## MVP1: a playable game
 
-The first stage is about getting a complete, playable memory matching game in the browser: the board, the cards, matching pairs, and a win state.
+The first stage is about getting a complete, playable match 3 puzzle game in the browser: the board, swapping tiles, matching three or more, and scoring.
 
 [See the MVP1 issues](https://github.com/hannahro15/Musical-Match-Saga/issues?q=is%3Aissue+label%3AMVP1)
 
