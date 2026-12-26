@@ -7,6 +7,8 @@ Thanks for wanting to help with Musical Match Saga! 🎵
 
 ## Finding something to work on
 
+The [roadmap](ROADMAP.md) explains the MVP1, MVP2 and MVP3 stages and links to the issues for each stage.
+
 - New to the project? Look for issues labelled [`good first issue`](https://github.com/hannahro15/Musical-Match-Saga/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22). They're small, self-contained tasks that are a good place to start.
 - Want something bigger? Issues labelled [`help wanted`](https://github.com/hannahro15/Musical-Match-Saga/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22) are ones I'd especially welcome help with. Some of them, like testing with a screen reader or on different phones, don't need any coding.
 - Each issue has a MoSCoW label (`Must Have`, `Should Have`, `Could Have`) showing how important it is.
