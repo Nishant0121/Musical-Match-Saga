@@ -39,6 +39,8 @@ Musical Match Saga is a free match-3 puzzle game with a musical twist, for deskt
 5. Lose all 5 and it's game over: you can play again from level 1 or go back to the home screen.
 6. Your progress is saved as you play. Press **Continue Your Adventure** on the home screen to carry on later.
 
+Zen mode removes the move and time limits for a relaxed game. Zen mode still unlocks achievements, and your best streak still counts.
+
 ### Controls
 
 - **Mouse:** drag a tile onto a neighbour, or click a tile and then click a neighbour.
