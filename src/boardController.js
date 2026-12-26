@@ -32,12 +32,13 @@ import {
   SPECIAL_LINE_FX_DURATION_MS,
   SPECIAL_BOMB_FX_DURATION_MS,
   SPECIAL_SPAWN_DURATION_MS,
+  SHUFFLE_MESSAGE_DURATION_MS,
   KEEP_GOING_MOVES
 } from './constants.js';
 import { wireUpCellEvents } from './events.js';
 import { boardEventHandlers } from './boardEventHandlers.js';
 import { autoSaveProgress } from './gameController.js';
-import { announce, prefersReducedMotion } from './utils.js';
+import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { recordSwap, recordMatchInfo, recordMatchGroup, recordChain, recordClearAll, evaluateAchievements } from './achievements.js';
 import { pauseTimerForModal } from './timer.js';
 import {
@@ -198,6 +199,7 @@ export async function trySwap(sourceCell, targetCell) {
   gameState.isResolving = true;
   const session = captureSwapSession();
   const wasZen = session.mode === 'zen';
+  let reshuffled = false;
 
   try {
     clearSelectedCell(gameBoard);
@@ -210,7 +212,10 @@ export async function trySwap(sourceCell, targetCell) {
       const result = await resolveAllMatchesAndDrop(swapResult, session);
       if (gameState.levelComplete || isStaleSwap(session)) { return; }
       const { scoreGained, matchedCounts, config } = result;
-      updateScoreAndObjectives(scoreGained, matchedCounts, config);
+      reshuffled = result.reshuffled;
+      // The shuffle message reads out the score too, so a separate score
+      // announcement can't replace it.
+      updateScoreAndObjectives(scoreGained, matchedCounts, config, { announceScore: !reshuffled });
       recordMatchInfo(matchedCounts);
       evaluateAchievements();
 
@@ -236,14 +241,18 @@ export async function trySwap(sourceCell, targetCell) {
     if (!wasZen && (gameState.movesLeft <= 0 || timedOut)) {
       if (!timedOut && !isKeepGoingUsed()) {
         gameState.modalWasRunning = pauseTimerForModal(gameState);
-        showKeepGoingModal();
+        showKeepGoingModal(reshuffled);
         return;
       }
       const { handleLevelLose } = await import('./levelOutcomes.js');
       if (gameState.levelComplete || isStaleSwap(session)) { return; }
 
       handleLevelLose(restartLevelModal, confirmRestartBtn, confirmNextLevelBtn);
+      return;
     }
+
+    // Only when play carries on: a win or a loss has its own dialog.
+    if (reshuffled) { showShuffleMessage(); }
   } finally {
     gameState.isResolving = false;
   }
@@ -512,11 +521,12 @@ function resolveSpecialSwapClears(sourceCell, targetCell, cellGrid, allCells) {
 /**
  * Resolves all matches, special piece activations, drops, combos, and reshuffles.
  * @param {{sourceCell: HTMLElement, targetCell: HTMLElement, specialSwap: boolean}} [swapContext]
- * @returns {Promise<{scoreGained: number, matchedCounts: Object, config: Object}>}
+ * @returns {Promise<{scoreGained: number, matchedCounts: Object, config: Object, reshuffled: boolean}>}
  */
 async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
   let scoreGained = 0;
   let chainCount = 0;
+  let reshuffled = false;
   // Zen has no objectives, so it borrows no level's targets.
   const config = (session ? session.mode === 'zen' : isZen()) ? { objectives: [] } : getLevelConfig(gameState.level);
   const matchedCounts = {};
@@ -737,10 +747,11 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
         boardEventHandlers.onTouchEnd,
         boardEventHandlers.onActivate
       ));
+      reshuffled = true;
       break;
     }
   }
-  return { scoreGained, matchedCounts, config };
+  return { scoreGained, matchedCounts, config, reshuffled };
 }
 
 
@@ -749,11 +760,12 @@ async function resolveAllMatchesAndDrop(swapContext = null, session = null) {
  * @param {number} scoreGained
  * @param {Object} matchedCounts
  * @param {Object} config
+ * @param {{announceScore?: boolean}} [options]
  */
-function updateScoreAndObjectives(scoreGained, matchedCounts, config) {
+function updateScoreAndObjectives(scoreGained, matchedCounts, config, { announceScore = true } = {}) {
   gameState.score += scoreGained;
   gameState.totalScore += scoreGained;
-  updateScoreDisplay(scoreDisplay, gameState.score);
+  updateScoreDisplay(scoreDisplay, gameState.score, { announceResult: announceScore });
   updateTotalScoreDisplay(totalScoreDisplay, gameState.totalScore);
   if (matchesDisplay) {
     matchesDisplay.textContent = `Matches: ${gameState.matchCount || 0}`;
@@ -855,6 +867,27 @@ function showScorePopup(points, cells, type = 'score', comboLevel = 1) {
 }
 
 
+/**
+ * Tells the player that the board was shuffled because no moves were left.
+ * The message sits over the board, lets taps through and removes itself.
+ */
+function showShuffleMessage() {
+  gameBoard.querySelector('.shuffle-message')?.remove();
+
+  const message = document.createElement('div');
+  message.className = 'shuffle-message';
+  message.setAttribute('aria-hidden', 'true');
+  message.textContent = 'No moves left. Shuffling the board!';
+  gameBoard.appendChild(message);
+
+  window.setTimeout(() => {
+    message.remove();
+  }, SHUFFLE_MESSAGE_DURATION_MS);
+
+  announce(`No moves left. The board has been shuffled. Score: ${formatScore(gameState.score)}.`);
+}
+
+
 function isKeepGoingUsed() {
   // The one-use-per-level flag lives in gameState, not in storage: reading
   // the store made the offer unlimited when storage is blocked and stale
@@ -863,12 +896,14 @@ function isKeepGoingUsed() {
 }
 
 
-function showKeepGoingModal() {
+function showKeepGoingModal(reshuffled = false) {
   if (keepGoingModal) {
+    // The dialog covers the board, so it says when the last move also shuffled it.
+    const shuffleText = reshuffled ? ' and the board has been shuffled' : '';
     keepGoingModal.classList.remove('hidden');
 
     if (keepGoingDescription) {
-      keepGoingDescription.textContent = `You've run out of moves. Keep going with +${KEEP_GOING_MOVES} moves or end the level?`;
+      keepGoingDescription.textContent = `You've run out of moves${shuffleText}. Keep going with +${KEEP_GOING_MOVES} moves or end the level?`;
     }
 
     if (keepGoingKeepBtn) {
@@ -877,7 +912,7 @@ function showKeepGoingModal() {
     }
 
     announce(
-      `You have run out of moves. Choose Keep Going with +${KEEP_GOING_MOVES} moves or End the Level.`
+      `You have run out of moves${shuffleText}. Choose Keep Going with +${KEEP_GOING_MOVES} moves or End the Level.`
     );
   }
 }

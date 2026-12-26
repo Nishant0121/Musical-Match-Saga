@@ -56,7 +56,8 @@ jest.mock('../src/domElements.js', () => {
   description.id = 'keepGoingDescription';
   modal.append(keepBtn, endBtn, description);
   globalThis.document.body.appendChild(modal);
-  return { ...actual, keepGoingModal: modal, keepGoingKeepBtn: keepBtn, keepGoingEndBtn: endBtn, keepGoingDescription: description };
+  const announcer = globalThis.document.createElement('div');
+  return { ...actual, srAnnouncer: announcer, keepGoingModal: modal, keepGoingKeepBtn: keepBtn, keepGoingEndBtn: endBtn, keepGoingDescription: description };
 });
 
 import * as boardMock from '../src/board.js';
@@ -69,8 +70,8 @@ import { gameState, invalidateGameSession, setSelectedCell } from '../src/gameSt
 import { startTimer, stopTimer } from '../src/timer.js';
 import { saveGameProgress, STORAGE_KEY, ACHIEVEMENTS_STORAGE_KEY, getUnlockedAchievements } from '../src/storage.js';
 import { resetAchievementsProgress } from '../src/achievements.js';
-import { keepGoingModal, keepGoingKeepBtn, keepGoingDescription } from '../src/domElements.js';
-import { BOARD_SIZE, SWAP_DURATION_MS, MATCH_CLEAR_DURATION_MS, TILE_DROP_DURATION_MS } from '../src/constants.js';
+import { keepGoingModal, keepGoingKeepBtn, keepGoingDescription, srAnnouncer } from '../src/domElements.js';
+import { BOARD_SIZE, SWAP_DURATION_MS, MATCH_CLEAR_DURATION_MS, TILE_DROP_DURATION_MS, SHUFFLE_MESSAGE_DURATION_MS } from '../src/constants.js';
 
 const LEVEL_CONFIG = {
   objectives: [{ symbol: '🎻', label: 'violin', count: 5 }],
@@ -391,6 +392,133 @@ describe('trySwap', () => {
 
     expect(boardMock.reshuffleBoard).toHaveBeenCalled();
     expect(gameState.isResolving).toBe(false);
+  });
+
+  describe('message when the board is shuffled (#698)', () => {
+    const MOVE_DURATION_MS = SWAP_DURATION_MS + MATCH_CLEAR_DURATION_MS + TILE_DROP_DURATION_MS;
+    const SHUFFLE_ANNOUNCEMENT = 'No moves left. The board has been shuffled.';
+    const getMessage = () => gameBoard.querySelector('.shuffle-message');
+    let announcements, observer;
+
+    beforeEach(() => {
+      jest.useFakeTimers();
+      boardMock.hasPossibleMoves.mockReturnValue(false);
+      keepGoingDescription.textContent = '';
+      srAnnouncer.textContent = '';
+      announcements = [];
+      observer = new MutationObserver(() => {
+        if (srAnnouncer.textContent) { announcements.push(srAnnouncer.textContent); }
+      });
+      observer.observe(srAnnouncer, { childList: true });
+    });
+
+    afterEach(() => {
+      observer.disconnect();
+      jest.useRealTimers();
+    });
+
+    async function playMatch() {
+      const group = [sourceCell, targetCell, makeCell('🎻')];
+      boardMock.findMatches
+        .mockReturnValueOnce([group])
+        .mockReturnValueOnce([group])
+        .mockReturnValueOnce([]);
+      trySwap(sourceCell, targetCell);
+      await jest.advanceTimersByTimeAsync(MOVE_DURATION_MS);
+    }
+
+    test.each(['levels', 'zen'])('shows the message over the board for a moment in %s mode', async mode => {
+      gameState.mode = mode;
+      await playMatch();
+
+      expect(boardMock.reshuffleBoard).toHaveBeenCalledTimes(1);
+      expect(getMessage().textContent).toBe('No moves left. Shuffling the board!');
+      expect(getMessage().getAttribute('aria-hidden')).toBe('true');
+      // The next move can start while the message is still showing.
+      expect(gameState.isResolving).toBe(false);
+
+      await jest.advanceTimersByTimeAsync(SHUFFLE_MESSAGE_DURATION_MS - 1);
+      expect(getMessage()).not.toBeNull();
+      await jest.advanceTimersByTimeAsync(1);
+      expect(getMessage()).toBeNull();
+    });
+
+    test.each(['levels', 'zen'])('announces the shuffle once in %s mode, with the score in the same message', async mode => {
+      gameState.mode = mode;
+      await playMatch();
+      await jest.advanceTimersByTimeAsync(3000);
+
+      expect(srAnnouncer.textContent).toBe(`${SHUFFLE_ANNOUNCEMENT} Score: 10.`);
+      expect(announcements.filter(text => text.includes('shuffled'))).toHaveLength(1);
+      expect(announcements).not.toContain('Score: 10');
+    });
+
+    test('a second shuffle replaces the first message and gets its full time', async () => {
+      await playMatch();
+      const first = getMessage();
+      await playMatch();
+
+      expect(getMessage()).not.toBe(first);
+      expect(gameBoard.querySelectorAll('.shuffle-message')).toHaveLength(1);
+      await jest.advanceTimersByTimeAsync(SHUFFLE_MESSAGE_DURATION_MS - 1);
+      expect(getMessage()).not.toBeNull();
+      await jest.advanceTimersByTimeAsync(1);
+      expect(getMessage()).toBeNull();
+    });
+
+    test('an ordinary move shows no message and still announces the score', async () => {
+      boardMock.hasPossibleMoves.mockReturnValue(true);
+      await playMatch();
+      expect(getMessage()).toBeNull();
+      await jest.advanceTimersByTimeAsync(3000);
+
+      expect(srAnnouncer.textContent).toBe('Score: 10');
+      expect(announcements.some(text => text.includes('shuffled'))).toBe(false);
+    });
+
+    test('says nothing about the shuffle when the move won the level', async () => {
+      levelsMock.getLevelConfig.mockReturnValue({
+        objectives: [{ symbol: '🎻', label: 'violin', count: 1 }],
+      });
+      await playMatch();
+      expect(boardMock.reshuffleBoard).toHaveBeenCalledTimes(1);
+      expect(getMessage()).toBeNull();
+      await jest.advanceTimersByTimeAsync(3000);
+
+      expect(levelOutcomesMock.handleLevelWin).toHaveBeenCalledTimes(1);
+      expect(getMessage()).toBeNull();
+      expect(announcements.some(text => text.includes('shuffled'))).toBe(false);
+    });
+
+    test('says nothing about the shuffle when the move lost the level', async () => {
+      gameState.keepGoingUsed = true;
+      gameState.movesLeft = 1;
+      await playMatch();
+      await jest.advanceTimersByTimeAsync(3000);
+
+      expect(levelOutcomesMock.handleLevelLose).toHaveBeenCalledTimes(1);
+      expect(getMessage()).toBeNull();
+      expect(announcements.some(text => text.includes('shuffled'))).toBe(false);
+    });
+
+    test('the Keep Going dialog mentions the shuffle when the last move caused one', async () => {
+      gameState.movesLeft = 1;
+      await playMatch();
+      await jest.advanceTimersByTimeAsync(3000);
+
+      expect(getMessage()).toBeNull();
+      expect(keepGoingDescription.textContent).toContain('and the board has been shuffled.');
+      expect(srAnnouncer.textContent).toContain('and the board has been shuffled.');
+    });
+
+    test('the Keep Going dialog does not mention a shuffle otherwise', async () => {
+      boardMock.hasPossibleMoves.mockReturnValue(true);
+      gameState.movesLeft = 1;
+      await playMatch();
+
+      expect(keepGoingDescription.textContent).toContain("You've run out of moves.");
+      expect(keepGoingDescription.textContent).not.toContain('shuffled');
+    });
   });
 
   describe('zen mode', () => {
