@@ -26,6 +26,7 @@ Musical Match Saga is a free match-3 puzzle game with a musical twist, for deskt
 7. [Contributing](#contributing)
 8. [License](#license)
 9. [Credits](#credits)
+10. [Roadmap](ROADMAP.md)
 
 ---
 
