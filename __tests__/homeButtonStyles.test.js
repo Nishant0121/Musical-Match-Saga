@@ -75,9 +75,9 @@ describe('home screen button styles (#325) and layout (#601)', () => {
 
     // The lilac gradient fills the window from body and cannot repeat
     // with a seam when the page scrolls (#583).
-    expect(homeLayout).toMatch(/body:has\(\.home-active\.container:not\(\.game-active\)\) \{[^}]*linear-gradient\(160deg, var\(--color-bg\), var\(--color-primary-tint\) 50%, var\(--color-primary-soft\)\)/);
+    expect(homeLayout).toMatch(/body:has\(\.home-active\.container:not\(\.game-active\)\) \{[^}]*background:\s*var\(--color-bg\)/);
     expect(homeLayout).toMatch(/background-repeat:\s*no-repeat/);
-    expect(homeLayout).toMatch(/background-color:\s*var\(--color-primary-soft\)/);
+    expect(homeLayout).toMatch(/background-color:\s*var\(--color-line\)/);
     expect(homeLayout).toMatch(/html\.game-page:has\(\.home-active\.container:not\(\.game-active\)\) \{[^}]*height:\s*auto;[^}]*min-height:\s*100%/);
   });
 

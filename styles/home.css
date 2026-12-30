@@ -320,7 +320,7 @@ h1 {
   /* Main buttons get a slightly brighter gradient on hover */
   #playBtn:hover,
   #continueBtn:hover {
-    background: linear-gradient(90deg, var(--color-primary-hover) 0%, var(--color-primary) 100%);
+    background: linear-gradient(90deg, var(--color-primary-dark) 0%, var(--color-primary) 100%);
     box-shadow: 0 8px 20px rgba(var(--color-primary-rgb), 0.4);
   }
 
@@ -692,7 +692,7 @@ h1 {
   text-align: center;
   font-size: 0.95rem;
   line-height: 1.4;
-  color: var(--color-danger);
+  color: var(--color-warning);
 }
 
 
@@ -707,8 +707,9 @@ h1 {
   margin: 0 auto;
   padding: 10px 16px;
   border-radius: 8px;
-  background: var(--color-danger);
-  color: var(--color-surface);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border: 1.5px solid var(--color-warning);
   text-align: center;
   font-size: 0.95rem;
   z-index: 1000;
@@ -768,9 +769,9 @@ html.game-page:has(.home-active.container:not(.game-active)) {
 }
 
 body:has(.home-active.container:not(.game-active)) {
-  background: linear-gradient(160deg, var(--color-bg), var(--color-primary-tint) 50%, var(--color-primary-soft));
+  background: var(--color-bg);
   background-repeat: no-repeat;
-  background-color: var(--color-primary-soft);
+  background-color: var(--color-line);
   height: auto;
   max-height: none;
   min-height: 100dvh;
