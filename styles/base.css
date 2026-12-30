@@ -3,8 +3,99 @@
      ========================= */
 
 :root {
+    /* Brand & interactive */
     --color-primary: #6c5ce7;
+    --color-primary-rgb: 108, 92, 231;
     --color-primary-dark: #5849c7;
+    --color-primary-dark-rgb: 88, 73, 199;
+    --color-primary-hover: #5c4cd6;
+    --color-primary-bright: #8656f0;
+    --color-primary-vivid: #6f3fe0;
+    --color-primary-deep: #2d1b69;
+    --color-primary-deep-rgb: 45, 27, 105;
+    --color-primary-soft: #e4dcf7;
+    --color-primary-border: #cfc4ff;
+    --color-primary-border-strong: #c5b7f4;
+    --color-primary-board-border: #b9a8e8;
+    --color-primary-outline: #8f72dd;
+    --color-primary-focus-ring: #d1c4e9;
+    --color-primary-tint: #ddd0f7;
+    --color-primary-badge-bg: #e6e0ff;
+    --color-primary-accent: #5a53a2;
+
+    /* Neutrals, backgrounds & surfaces */
+    --color-bg: #ede7fa;
+    --color-bg-game-top: #f6f6fa;
+    --color-bg-game-mid: #ede0ff;
+    --color-bg-game-bottom: #e8deff;
+    --color-bg-tint: #f1edff;
+    --color-bg-tint-alt: #f0edff;
+    --color-bg-soft: #f7f4ff;
+    --color-bg-hud: #f3f3fa;
+    --color-bg-hud-end: #e6eaff;
+    --color-bg-objectives: #eef1ff;
+    --color-bg-objectives-end: #e4e9ff;
+    --color-surface: #ffffff;
+    --color-surface-rgb: 255, 255, 255;
+    --color-border-neutral: #c9c9d9;
+    --color-border-muted: #8a8aa3;
+    --color-border-subtle: #e2dcf7;
+    --color-border-hud: #e0e0f7;
+    --color-border-hud-alt: #d0d0f0;
+    --color-border-objectives: #c8cff5;
+    --color-text: #222222;
+    --color-text-strong: #28243b;
+    --color-text-dialog: #2b2b45;
+    --color-text-body: #35354d;
+    --color-text-objectives: #2f335c;
+    --color-text-muted: #4b4b63;
+    --color-text-subtle: #625b73;
+    --color-text-footer: #4a4a4a;
+    --color-icon-close: #666666;
+    --color-icon-close-hover: #333333;
+
+    /* Shadows & tints */
+    --color-shadow-rgb: 0, 0, 0;
+    --color-shadow-indigo-rgb: 30, 30, 80;
+    --color-shadow-soft-rgb: 60, 60, 120;
+    --color-tint-magenta-rgb: 156, 92, 231;
+    --color-tint-blush-rgb: 255, 240, 255;
+
+    /* Semantic feedback */
+    --color-danger: #c92a2a;
+    --color-danger-rgb: 201, 42, 42;
+    --color-danger-light: #ff8787;
+    --color-success: #15803d;
+    --color-success-rgb: 21, 128, 61;
+    --color-success-text: #1e7d32;
+    --color-success-dark: #1b5e20;
+    --color-success-bg: #bbf7d0;
+    --color-success-done-bg: #d8f3dc;
+    --color-warning: #f6c453;
+    --color-warning-border: #e29a1f;
+    --color-warning-bg: #fff8e1;
+    --color-warning-dark: #b45309;
+    --color-warning-dark-rgb: 180, 83, 9;
+
+    /* Special piece & FX accents */
+    --color-fx-purple: #7c3aed;
+    --color-fx-purple-rgb: 124, 58, 237;
+    --color-fx-purple-dark: #5b21b6;
+    --color-fx-purple-bg: #ede9fe;
+    --color-fx-purple-glow-rgb: 168, 85, 247;
+    --color-fx-purple-soft-rgb: 167, 139, 250;
+    --color-fx-emerald: #059669;
+    --color-fx-emerald-rgb: 5, 150, 105;
+    --color-fx-emerald-dark: #047857;
+    --color-fx-emerald-deep: #065f46;
+    --color-fx-emerald-deep-rgb: 6, 95, 70;
+    --color-fx-emerald-bg: #d1fae5;
+    --color-fx-emerald-soft-rgb: 52, 211, 153;
+    --color-fx-amber-rgb: 245, 158, 11;
+    --color-fx-amber-light-rgb: 251, 191, 36;
+    --color-fx-amber-bg: #fef3c7;
+    --color-fx-gold-light: #fffbe6;
+    --color-fx-gold-mid: #fde68a;
 }
 
 /* 1. Global Box Sizing */
@@ -85,7 +176,7 @@ button, select, input {
 
 .site-footer {
     padding: 16px 8px;
-    color: #4a4a4a;
+    color: var(--color-text-footer);
     text-align: center;
 }
 
@@ -108,7 +199,7 @@ button:focus-visible,
 a:focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 2px;
-    box-shadow: 0 0 0 3px rgba(108, 92, 231, 0.2);
+    box-shadow: 0 0 0 3px rgba(var(--color-primary-rgb), 0.2);
     transition: outline 0.2s, box-shadow 0.2s;
 }
 

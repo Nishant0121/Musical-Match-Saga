@@ -39,7 +39,7 @@ describe('Windows high-contrast styles (#645)', () => {
     ];
     headers.forEach((header) => {
       const body = ruleBody(modalsCss, header);
-      expect(body).toMatch(/background-color:\s*#ffffff/);
+      expect(body).toMatch(/background-color:\s*(#ffffff|var\(--color-surface\))/);
       expect(body.indexOf('background-color')).toBeGreaterThan(body.indexOf('linear-gradient'));
     });
   });

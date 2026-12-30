@@ -44,7 +44,9 @@ describe('achievement styles', () => {
       }
     });
     // Name and description keep the readable colour from #687.
-    expect(ruleFor(css, '.achievement-locked,\n.achievement-locked .achievement-status')).toContain('#4b4b63');
+    expect(ruleFor(css, '.achievement-locked,\n.achievement-locked .achievement-status')).toContain('var(--color-text-muted)');
+    const baseCss = fs.readFileSync(path.resolve(stylesDir, 'base.css'), 'utf8');
+    expect(baseCss).toMatch(/--color-text-muted:\s*#4b4b63/i);
   });
 
   test('the badge icon is a circle and unlocked rows look stronger', () => {
