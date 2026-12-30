@@ -1,6 +1,11 @@
 // script.js - Application initialization and event binding
 
-import { setBoardControllerDeps } from './boardController.js';
+import {
+  setBoardControllerDeps,
+  resetHintTimer,
+  stopHintTimer,
+  setHintTrackingEnabled
+} from './boardController.js';
 import { showElement, hideElement, announce } from './utils.js';
 import { updateMovesDisplay } from './ui.js';
 import { gameState, isZenMode, setTouchStartCell } from './gameState.js';
@@ -390,13 +395,22 @@ function init() {
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {
+      stopHintTimer();
       if (levelInProgress() && pauseTimer(gameState)) { pausedByVisibility = true; }
       saveActiveGame();
     } else {
       if (pausedByVisibility && levelInProgress()) { resumeTimer(gameState); }
       pausedByVisibility = false;
+      if (levelInProgress()) { resetHintTimer(); }
     }
   });
+
+  setHintTrackingEnabled(true);
+  const handleHintInput = () => resetHintTimer();
+  document.addEventListener('pointerdown', handleHintInput, { capture: true, passive: true });
+  document.addEventListener('touchstart', handleHintInput, { capture: true, passive: true });
+  document.addEventListener('keydown', handleHintInput, { capture: true });
+  document.addEventListener('click', handleHintInput);
 
   window.addEventListener('pagehide', saveActiveGame);
 }

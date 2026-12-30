@@ -4,6 +4,7 @@ import { getLevelConfig } from './levels.js';
 import {
   findMatches,
   dropAndRefill,
+  findPossibleMove,
   hasPossibleMoves,
   updateCellClass,
   getSafeSymbol,
@@ -37,7 +38,8 @@ import {
   SPECIAL_SPAWN_DURATION_MS,
   SHUFFLE_MESSAGE_DURATION_MS,
   COMBO_WORD_DURATION_MS,
-  KEEP_GOING_MOVES
+  KEEP_GOING_MOVES,
+  HINT_IDLE_DELAY_MS
 } from './constants.js';
 import { wireUpCellEvents } from './events.js';
 import { boardEventHandlers } from './boardEventHandlers.js';
@@ -57,6 +59,82 @@ import {
 
 // These will be injected from script.js
 let gameBoard, movesDisplay, scoreDisplay, totalScoreDisplay, matchesDisplay, openConfirmHomeModal;
+let hintTimeoutId = null;
+let hintTrackingEnabled = false;
+
+function isAnyModalOpen() {
+  return Boolean(document.querySelector('.modal:not(.hidden), dialog[open], .tutorial-overlay'));
+}
+
+function canShowHint() {
+  if (!gameBoard || gameBoard.classList.contains('hidden')) { return false; }
+  const container = document.getElementById('game-board-container');
+  if (container && container.classList.contains('hidden')) { return false; }
+  if (gameState.isResolving || gameState.isTransitioning || gameState.levelComplete) { return false; }
+  if (!gameState.timerActive || gameState.timerPaused || gameState.modalTimerPaused) { return false; }
+  if (!isZenMode() && gameState.movesLeft <= 0) { return false; }
+  if (document.hidden || isAnyModalOpen()) { return false; }
+  return true;
+}
+
+function formatHintAnnouncement(fromCell, move) {
+  const { symbol } = getTileData(fromCell);
+  const instrument = (SYMBOL_TO_NAME[symbol] || 'tile').toLowerCase();
+  const row = move.from.row + 1;
+  const col = move.from.col + 1;
+  const dr = move.to.row - move.from.row;
+  const dc = move.to.col - move.from.col;
+  let direction = 'next to it';
+  if (dc === 1) { direction = 'to its right'; }
+  else if (dc === -1) { direction = 'to its left'; }
+  else if (dr === 1) { direction = 'below it'; }
+  else if (dr === -1) { direction = 'above it'; }
+  return `Hint: swap the ${instrument} in row ${row}, column ${col} with the tile ${direction}.`;
+}
+
+function clearHint() {
+  gameBoard?.querySelectorAll('.hint').forEach(el => el.classList.remove('hint'));
+}
+
+function stopHintTimer() {
+  if (hintTimeoutId !== null) {
+    clearTimeout(hintTimeoutId);
+    hintTimeoutId = null;
+  }
+  clearHint();
+}
+
+function showIdleHint() {
+  if (!canShowHint()) { return false; }
+  const grid = readGrid(gameBoard, BOARD_SIZE);
+  const move = findPossibleMove(grid);
+  if (!move) { return false; }
+  const cellGrid = getCellGrid(gameBoard, BOARD_SIZE);
+  const fromCell = cellGrid[move.from.row]?.[move.from.col];
+  const toCell = cellGrid[move.to.row]?.[move.to.col];
+  if (!fromCell || !toCell) { return false; }
+  clearHint();
+  fromCell.classList.add('hint');
+  toCell.classList.add('hint');
+  announce(formatHintAnnouncement(fromCell, move));
+  return true;
+}
+
+function resetHintTimer() {
+  stopHintTimer();
+  if (!canShowHint()) { return; }
+  hintTimeoutId = setTimeout(() => {
+    hintTimeoutId = null;
+    showIdleHint();
+  }, HINT_IDLE_DELAY_MS);
+}
+
+function setHintTrackingEnabled(enabled) {
+  hintTrackingEnabled = Boolean(enabled);
+  if (!hintTrackingEnabled) {
+    stopHintTimer();
+  }
+}
 
 // A swap captures the session it started in. Navigation (Home) or ending a
 // Zen session invalidates that session while the swap is still awaiting
@@ -188,6 +266,7 @@ export async function trySwap(sourceCell, targetCell) {
   let milestone = '';
 
   try {
+    stopHintTimer();
     clearSelectedCell(gameBoard);
 
     const swapResult = await swapAndCheckMatch(sourceCell, targetCell, session);
@@ -251,6 +330,9 @@ export async function trySwap(sourceCell, targetCell) {
     }
   } finally {
     gameState.isResolving = false;
+    if (hintTrackingEnabled) {
+      resetHintTimer();
+    }
     const stale = isStaleSwap(session);
     const endingZen = wasZen && gameState.zenEndPending && !stale;
     if (endingZen) {
@@ -1010,5 +1092,10 @@ export {
   checkWinCondition,
   showScorePopup,
   showComboWord,
-  showKeepGoingModal
+  showKeepGoingModal,
+  clearHint,
+  stopHintTimer,
+  showIdleHint,
+  resetHintTimer,
+  setHintTrackingEnabled
 };
