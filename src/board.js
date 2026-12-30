@@ -328,12 +328,13 @@ export function generateGameBoard(gameBoard, BOARD_SIZE, SYMBOLS, getSafeSymbolF
 
 
 /**
- * Checks if there is at least one possible move in a plain grid by swapping array entries.
+ * Finds one valid swap in a plain grid by swapping array entries.
  * Accepts either string[][] or { symbol, special }[][] and never touches the DOM.
+ * Leaves the grid unchanged before returning.
  * @param {(string|{symbol: string, special?: string|null})[][]} grid
- * @returns {boolean}
+ * @returns {{from: {row: number, col: number}, to: {row: number, col: number}}|null}
  */
-export function hasPossibleMoves(grid) {
+export function findPossibleMove(grid) {
   function specialOf(entry) {
     return typeof entry === 'string' ? null : (entry?.special || null);
   }
@@ -369,11 +370,25 @@ export function hasPossibleMoves(grid) {
   for (let row = 0; row < grid.length; row++) {
     const rowTiles = grid[row] || [];
     for (let col = 0; col < rowTiles.length; col++) {
-      if (col + 1 < rowTiles.length && trySwapAndCheck(row, col, row, col + 1)) { return true; }
-      if (row + 1 < grid.length && trySwapAndCheck(row, col, row + 1, col)) { return true; }
+      if (col + 1 < rowTiles.length && trySwapAndCheck(row, col, row, col + 1)) {
+        return { from: { row, col }, to: { row, col: col + 1 } };
+      }
+      if (row + 1 < grid.length && trySwapAndCheck(row, col, row + 1, col)) {
+        return { from: { row, col }, to: { row: row + 1, col } };
+      }
     }
   }
-  return false;
+  return null;
+}
+
+/**
+ * Checks if there is at least one possible move in a plain grid.
+ * Accepts either string[][] or { symbol, special }[][] and never touches the DOM.
+ * @param {(string|{symbol: string, special?: string|null})[][]} grid
+ * @returns {boolean}
+ */
+export function hasPossibleMoves(grid) {
+  return findPossibleMove(grid) !== null;
 }
 
 
