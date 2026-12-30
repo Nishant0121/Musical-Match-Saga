@@ -5,7 +5,8 @@ import { announce } from './utils.js';
 const ANNOUNCEMENT_POINTS = new Set([30, 10]);
 
 function hasOpenModal() {
-  return typeof document !== 'undefined' && document.querySelector('.modal:not(.hidden)') !== null;
+  return typeof document !== 'undefined' &&
+    document.querySelector('.modal:not(.hidden), dialog[open]') !== null;
 }
 
 export function startTimer(gameState, timerDisplay, handleLevelLose) {

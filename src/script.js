@@ -7,6 +7,7 @@ import {
   setHintTrackingEnabled
 } from './boardController.js';
 import { showElement, hideElement, announce } from './utils.js';
+import { openModal, closeModal } from './modal.js';
 import { updateMovesDisplay } from './ui.js';
 import { gameState, isZenMode, setTouchStartCell } from './gameState.js';
 import { pauseTimerForModal, resumeTimerAfterModal, pauseTimer, resumeTimer } from './timer.js';
@@ -43,9 +44,18 @@ import { KEEP_GOING_MOVES } from './constants.js';
    EVENT BINDING
 ----------------------------------- */
 
+let confirmHomeWasRunning = false;
+
+function closeConfirmHomeAndResume() {
+  const wasRunning = confirmHomeWasRunning;
+  confirmHomeWasRunning = false;
+  closeModal(dom.confirmHomeModal);
+  resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
+}
+
 function openConfirmHomeModal() {
   const confirmHomeModal = dom.confirmHomeModal;
-  confirmHomeModal.classList.remove('hidden');
+  if (!confirmHomeModal) { return; }
   const saveWorks = canSave();
   const inZenMode = gameState.mode === 'zen';
   const confirmHomeText = dom.confirmHomeText;
@@ -62,41 +72,17 @@ function openConfirmHomeModal() {
     confirmHomeBtn.textContent = !inZenMode && saveWorks ? 'Save and go home' : 'Go home';
   }
 
-  const wasRunning = pauseTimerForModal(gameState);
-  const closeConfirmHomeModal = dom.closeConfirmHomeModal;
-  if (closeConfirmHomeModal) { closeConfirmHomeModal.focus(); }
-
-  function cleanup() {
-    confirmHomeModal.classList.add('hidden');
-    confirmHomeBtn.removeEventListener('click', handleConfirm);
-    cancelHomeBtn.removeEventListener('click', handleCancel);
-    closeConfirmHomeModal.removeEventListener('click', handleClose);
-    closeConfirmHomeModal.removeEventListener('keydown', handleCloseKey);
-  }
-
-  function handleConfirm() {
-    cleanup();
-    goHome();
-  }
-  function handleCancel() {
-    cleanup();
-    resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
-  }
-  function handleClose() {
-    cleanup();
-    resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
-  }
-  function handleCloseKey(e) {
-    if (e.key === 'Enter' || e.key === ' ') {
-      handleClose();
+  confirmHomeWasRunning = pauseTimerForModal(gameState);
+  openModal(confirmHomeModal, {
+    initialFocus: dom.closeConfirmHomeModal,
+    returnFocus: dom.homeBtn,
+    dismissable: true,
+    onClose: () => {
+      const wasRunning = confirmHomeWasRunning;
+      confirmHomeWasRunning = false;
+      resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
     }
-  }
-
-  const cancelHomeBtn = dom.cancelHomeBtn;
-  confirmHomeBtn.addEventListener('click', handleConfirm);
-  cancelHomeBtn.addEventListener('click', handleCancel);
-  closeConfirmHomeModal.addEventListener('click', handleClose);
-  closeConfirmHomeModal.addEventListener('keydown', handleCloseKey);
+  });
 }
 
 function bindEvents() {
@@ -170,18 +156,39 @@ function bindEvents() {
     });
   }
 
+  // Confirm home modal events (bound once so repeated opens never leak listeners)
+  if (dom.confirmHomeBtn) {
+    dom.confirmHomeBtn.addEventListener('click', () => {
+      confirmHomeWasRunning = false;
+      closeModal(dom.confirmHomeModal, { restoreFocus: false });
+      goHome();
+    });
+  }
+  if (dom.cancelHomeBtn) {
+    dom.cancelHomeBtn.addEventListener('click', closeConfirmHomeAndResume);
+  }
+  if (dom.closeConfirmHomeModal) {
+    dom.closeConfirmHomeModal.addEventListener('click', closeConfirmHomeAndResume);
+    dom.closeConfirmHomeModal.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        closeConfirmHomeAndResume();
+      }
+    });
+  }
+
   // Restart modal events
   if (dom.confirmRestartBtn) {
     dom.confirmRestartBtn.addEventListener('click', restartLevel);
   }
   if (dom.cancelRestartBtn) {
     dom.cancelRestartBtn.addEventListener('click', () => {
-      hideElement(dom.restartLevelModal);
+      closeModal(dom.restartLevelModal, { returnFocus: dom.levelDisplay });
     });
   }
   if (dom.closeRestartModal) {
     dom.closeRestartModal.addEventListener('click', () => {
-      hideElement(dom.restartLevelModal);
+      closeModal(dom.restartLevelModal, { returnFocus: dom.levelDisplay });
     });
   }
 
@@ -198,19 +205,23 @@ function bindEvents() {
   // How to play modal events
   if (dom.howToPlayBtn) {
     dom.howToPlayBtn.addEventListener('click', () => {
-      showElement(dom.howToPlayModal);
+      openModal(dom.howToPlayModal, {
+        initialFocus: dom.closeHowToPlay,
+        returnFocus: dom.howToPlayBtn,
+        dismissable: true
+      });
     });
   }
   if (dom.closeHowToPlay) {
     dom.closeHowToPlay.addEventListener('click', () => {
-      hideElement(dom.howToPlayModal);
+      closeModal(dom.howToPlayModal);
     });
   }
   if (dom.howToPlayModal) {
     const tutorialLink = dom.playTutorialLink;
     if (tutorialLink) {
       tutorialLink.addEventListener('click', () => {
-        hideElement(dom.howToPlayModal);
+        closeModal(dom.howToPlayModal, { restoreFocus: false });
         replayTutorial();
       });
     }
@@ -219,13 +230,17 @@ function bindEvents() {
   // Achievements screen events
   if (dom.achievementsBtn) {
     dom.achievementsBtn.addEventListener('click', () => {
-      showElement(dom.achievementsModal);
       renderAchievementsScreen(dom.achievementsList);
+      openModal(dom.achievementsModal, {
+        initialFocus: dom.closeAchievementsBtn,
+        returnFocus: dom.achievementsBtn,
+        dismissable: true
+      });
     });
   }
   if (dom.closeAchievementsBtn) {
     dom.closeAchievementsBtn.addEventListener('click', () => {
-      hideElement(dom.achievementsModal);
+      closeModal(dom.achievementsModal);
     });
   }
 
@@ -235,11 +250,6 @@ function bindEvents() {
   }
   if (dom.closeLeaderboard) {
     dom.closeLeaderboard.addEventListener('click', hideLeaderboard);
-  }
-  if (dom.leaderboardModal) {
-    dom.leaderboardModal.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { hideLeaderboard(); }
-    });
   }
 
   // Game over modal events
@@ -267,13 +277,13 @@ function bindEvents() {
   // Congratulations modal events
   if (dom.congratsPlayAgainBtn) {
     dom.congratsPlayAgainBtn.addEventListener('click', () => {
-      hideElement(dom.congratsModal);
+      closeModal(dom.congratsModal, { restoreFocus: false });
       startGame();
     });
   }
   if (dom.congratsHomeBtn) {
     dom.congratsHomeBtn.addEventListener('click', () => {
-      hideElement(dom.congratsModal);
+      closeModal(dom.congratsModal, { restoreFocus: false });
       showMenu();
     });
   }
@@ -292,7 +302,7 @@ function bindEvents() {
       autoSaveProgress();
 
       const wasRunning = gameState.modalWasRunning;
-      hideElement(dom.keepGoingModal);
+      closeModal(dom.keepGoingModal, { returnFocus: dom.levelDisplay });
       gameState.modalWasRunning = false;
       resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
       announce(`${KEEP_GOING_MOVES} moves added. Keep playing.`);
@@ -311,7 +321,7 @@ function bindEvents() {
       if (gameState.levelComplete) { return; }
 
       handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
-      hideElement(dom.keepGoingModal);
+      closeModal(dom.keepGoingModal, { restoreFocus: false });
       resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
     });
   }

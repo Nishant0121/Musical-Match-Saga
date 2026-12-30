@@ -31,6 +31,7 @@ import { gameState, isZenMode, invalidateGameSession, setSelectedCell, resetGame
 import { handleLevelWin, handleLevelLose, restoreBestScoreAtStart } from './levelOutcomes.js';
 import { setGameBoardRef, boardEventHandlers } from './boardEventHandlers.js';
 import { startTimer, stopTimer, pauseTimerForModal } from './timer.js';
+import { openModal, closeModal } from './modal.js';
 import { showKeepGoingModal, checkWinCondition } from './boardController.js';
 import { recordGamePlayed } from './achievements.js';
 import { wireUpCellEvents } from './events.js';
@@ -190,14 +191,16 @@ export function renderLeaderboard() {
 // and screen-reader users land inside the dialog they opened.
 export function showLeaderboard() {
   renderLeaderboard();
-  showElement(dom.leaderboardModal);
-  dom.closeLeaderboard?.focus();
+  openModal(dom.leaderboardModal, {
+    initialFocus: dom.closeLeaderboard,
+    returnFocus: dom.leaderboardBtn,
+    dismissable: true
+  });
 }
 
 // Closes the leaderboard dialog and returns focus to the button that opened it.
 export function hideLeaderboard() {
-  hideElement(dom.leaderboardModal);
-  dom.leaderboardBtn?.focus();
+  closeModal(dom.leaderboardModal, { returnFocus: dom.leaderboardBtn });
 }
 
 // moveFocus is false when the menu is only being refreshed (page load, or a
@@ -225,13 +228,14 @@ export function showMenu({ moveFocus = true } = {}) {
   );
   
   // Close any dialog left open so a hidden level cannot start behind the menu.
-  hideElement(dom.nextLevelModal);
-  hideElement(dom.gameOverModal);
-  hideElement(dom.congratsModal);
-  hideElement(dom.confirmHomeModal);
-  hideElement(dom.leaderboardModal);
-  hideElement(dom.otherTabModal);
-  hideElement(dom.zenSummaryModal);
+  const restoreOnClose = !moveFocus;
+  closeModal(dom.nextLevelModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.gameOverModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.congratsModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.confirmHomeModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.leaderboardModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.otherTabModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.zenSummaryModal, { restoreFocus: restoreOnClose });
 
   // Keep the leaderboard table current for when it is next opened.
   renderLeaderboard();
@@ -445,13 +449,15 @@ export function handleSavedGameChangedElsewhere() {
   // tell these apart (key is null after clear()), so read the save itself.
   const message = setOtherTabModalState(Boolean(loadGameProgress()));
 
-  showElement(dom.otherTabModal);
-  dom.otherTabUseThisBtn?.focus();
+  openModal(dom.otherTabModal, {
+    initialFocus: dom.otherTabUseThisBtn,
+    dismissable: false
+  });
   announce(message);
 }
 
 export function useThisTab() {
-  hideElement(dom.otherTabModal);
+  closeModal(dom.otherTabModal);
   if (isZenMode()) {
     // Nothing to re-save and no countdown to resume in Zen mode.
     gameState.timerActive = true;
@@ -787,8 +793,16 @@ export function endZenSession() {
   dom.zenSummaryNewBest.classList.toggle('hidden', !isNewBest);
   dom.zenSummaryMatches.textContent = `Matches: ${gameState.matchCount || 0}`;
   dom.zenSummaryLongestCombo.textContent = `Longest combo: ${gameState.longestCombo || 0}`;
-  showElement(dom.zenSummaryModal);
-  dom.zenSummaryContinueBtn?.focus();
+  openModal(dom.zenSummaryModal, {
+    initialFocus: dom.zenSummaryContinueBtn,
+    returnFocus: dom.endZenSessionBtn,
+    dismissable: true,
+    onClose: () => {
+      if (isZenMode()) {
+        gameState.timerActive = true;
+      }
+    }
+  });
   const bestAnnouncement = isNewBest
     ? `New Zen best: ${formatScore(zenBest)}!`
     : `Zen best ${formatScore(zenBest)}.`;
@@ -797,11 +811,10 @@ export function endZenSession() {
 
 // Dismisses the Zen summary and carries on with the same session.
 export function hideZenSummary() {
-  hideElement(dom.zenSummaryModal);
   if (isZenMode()) {
     gameState.timerActive = true;
   }
-  dom.endZenSessionBtn?.focus();
+  closeModal(dom.zenSummaryModal, { returnFocus: dom.endZenSessionBtn });
 }
 
 export function continueGame() {
@@ -1058,11 +1071,13 @@ export function restartLevel() {
   if (isZenMode()) {
     // A Zen session has no level to restart; start a fresh Zen session.
     startZenMode();
-    hideElement(dom.restartLevelModal);
+    closeModal(dom.restartLevelModal, { restoreFocus: false });
+    focusLevelScreen();
     return;
   }
   startLevel(gameState.level, 'level');
-  hideElement(dom.restartLevelModal);
+  closeModal(dom.restartLevelModal, { restoreFocus: false });
+  focusLevelScreen();
 }
 
 export function nextLevel() {
@@ -1080,6 +1095,6 @@ export function nextLevel() {
   // completed used it.
   gameState.keepGoingUsed = false;
   startLevel(gameState.level + 1, 'level');
-  hideElement(dom.nextLevelModal);
+  closeModal(dom.nextLevelModal, { restoreFocus: false });
   focusLevelScreen();
 }
