@@ -24,6 +24,11 @@ export const LEVEL_BESTS_KEY = 'musicalMatchSaga.levelBests';
 // game or a damaged save cannot wipe it. It only needs to persist once.
 export const TUTORIAL_COMPLETED_KEY = 'musicalMatchSaga.tutorialCompleted';
 
+// Player statistics key - kept apart from the game save so counts survive
+// a new game or a damaged save (like the leaderboard and achievements).
+export const STATS_STORAGE_KEY = 'musicalMatchSaga.stats';
+export const STATS_VERSION = 1;
+
 function readStoreState() {
   let raw;
   try {
@@ -455,6 +460,60 @@ export function saveUnlockedAchievements(ids) {
     return true;
   } catch (e) {
     console.error('Error writing achievements to localStorage:', e);
+    return false;
+  }
+}
+
+export function createDefaultStats() {
+  return {
+    version: STATS_VERSION,
+    gamesPlayed: 0,
+    levelsWon: 0,
+    biggestCombo: 0,
+    tilesMatched: 0,
+    instruments: {}
+  };
+}
+
+function cleanStats(parsed) {
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return createDefaultStats();
+  }
+  const safeCount = (value) => (Number.isInteger(value) && value >= 0 ? value : 0);
+  const instruments = {};
+  if (parsed.instruments && typeof parsed.instruments === 'object' && !Array.isArray(parsed.instruments)) {
+    for (const symbol of SYMBOLS) {
+      const count = safeCount(parsed.instruments[symbol]);
+      if (count > 0) {
+        instruments[symbol] = count;
+      }
+    }
+  }
+  return {
+    version: STATS_VERSION,
+    gamesPlayed: safeCount(parsed.gamesPlayed),
+    levelsWon: safeCount(parsed.levelsWon),
+    biggestCombo: safeCount(parsed.biggestCombo),
+    tilesMatched: safeCount(parsed.tilesMatched),
+    instruments
+  };
+}
+
+export function loadStats() {
+  try {
+    const raw = localStorage.getItem(STATS_STORAGE_KEY);
+    if (!raw) { return createDefaultStats(); }
+    return cleanStats(JSON.parse(raw));
+  } catch {
+    return createDefaultStats();
+  }
+}
+
+export function saveStats(stats) {
+  try {
+    localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(cleanStats(stats)));
+    return true;
+  } catch {
     return false;
   }
 }

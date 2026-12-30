@@ -28,6 +28,11 @@ import {
   LEVEL_BESTS_KEY,
   getZenBestScore,
   saveZenBestScore,
+  STATS_STORAGE_KEY,
+  STATS_VERSION,
+  createDefaultStats,
+  loadStats,
+  saveStats,
   ZEN_BEST_KEY
 } from '../src/storage.js';
 
@@ -983,6 +988,53 @@ describe('storage.js', () => {
         expect(getLevelBest(1)).toBeNull();
       } finally {
         getSpy.mockRestore();
+      }
+    });
+  });
+
+  describe('player statistics', () => {
+    test('defaults to versioned zeroes when nothing is stored', () => {
+      expect(loadStats()).toEqual(createDefaultStats());
+      expect(loadStats().version).toBe(STATS_VERSION);
+    });
+
+    test('saves and loads counts apart from the game save', () => {
+      const sample = {
+        version: STATS_VERSION,
+        gamesPlayed: 4,
+        levelsWon: 9,
+        biggestCombo: 5,
+        tilesMatched: 120,
+        instruments: { '🎻': 50, '🎹': 70 }
+      };
+      expect(saveStats(sample)).toBe(true);
+      clearGameProgress();
+      expect(loadStats()).toEqual(sample);
+    });
+
+    test.each([
+      'not json',
+      '[]',
+      '"text"',
+      '{"gamesPlayed":-1,"levelsWon":2.5,"biggestCombo":"bad","tilesMatched":null,"instruments":{"bad":5,"🎻":-2}}'
+    ])('falls back safely when stored stats are damaged: %s', (raw) => {
+      localStorage.setItem(STATS_STORAGE_KEY, raw);
+      expect(loadStats()).toEqual(createDefaultStats());
+    });
+
+    test('returns defaults / false when localStorage is blocked', () => {
+      const getSpy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      const setSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      try {
+        expect(loadStats()).toEqual(createDefaultStats());
+        expect(saveStats({ gamesPlayed: 1 })).toBe(false);
+      } finally {
+        getSpy.mockRestore();
+        setSpy.mockRestore();
       }
     });
   });

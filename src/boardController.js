@@ -45,7 +45,16 @@ import { wireUpCellEvents } from './events.js';
 import { boardEventHandlers } from './boardEventHandlers.js';
 import { autoSaveProgress, endZenSession } from './gameController.js';
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
-import { recordSwap, recordMatchInfo, recordMatchGroup, recordChain, recordClearAll, evaluateAchievements } from './achievements.js';
+import {
+  recordSwap,
+  recordMatchInfo,
+  recordMatchGroup,
+  recordChain,
+  recordComboStat,
+  recordTilesMatched,
+  recordClearAll,
+  evaluateAchievements
+} from './achievements.js';
 import { pauseTimerForModal } from './timer.js';
 import {
   confirmNextLevelBtn,
@@ -647,6 +656,7 @@ async function resolveAllMatchesAndDrop(swapContext, session) {
     if (isStaleSwap(session)) { return { scoreGained, matchedCounts, config }; }
     chainCount++;
     recordChain(chainCount);
+    recordComboStat(chainCount);
     const cellGrid = getCellGrid(gameBoard, BOARD_SIZE);
     const allCells = getAllBoardCells();
     const spawnMap = new Map();
@@ -728,15 +738,20 @@ async function resolveAllMatchesAndDrop(swapContext, session) {
 
     // Mark cleared cells and count them toward objectives (newly spawned specials stay on the board).
     const clearedCellsList = [];
+    const clearedSymbolCounts = {};
     for (const cell of cellsToClear) {
       if (spawnMap.has(cell)) { continue; }
       clearedCellsList.push(cell);
       if (!reduceMotion) { cell.classList.add('matched'); }
       const { symbol } = getTileData(cell);
+      if (symbol) {
+        clearedSymbolCounts[symbol] = (clearedSymbolCounts[symbol] || 0) + 1;
+      }
       config.objectives.forEach(obj => {
         if (symbol === obj.symbol) { matchedCounts[obj.label]++; }
       });
     }
+    recordTilesMatched(clearedSymbolCounts);
 
     const totalWavePoints = waveMatchScore + specialBonus;
     if (totalWavePoints > 0) {

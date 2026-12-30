@@ -62,6 +62,7 @@ export const playTutorialLink = document.getElementById('playTutorialLink');
 export const achievementsBtn = document.getElementById('achievementsBtn');
 export const achievementsModal = document.getElementById('achievementsModal');
 export const achievementsList = document.getElementById('achievementsList');
+export const statsList = document.getElementById('statsList');
 export const closeAchievementsBtn = document.getElementById('closeAchievementsBtn');
 export const achievementToasts = document.getElementById('achievementToasts');
 
