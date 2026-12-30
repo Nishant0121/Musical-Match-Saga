@@ -574,7 +574,8 @@ describe('levelOutcomes', () => {
 
     handleLevelLose(restartContainer, restartBtn, nextLevelBtn);
 
-    expect(livesDisplay.textContent).toBe(`❤️ Lives: ${gameState.lives}`);
+    expect(livesDisplay.textContent.trim()).toBe(`Lives: ${gameState.lives}`);
+    expect(livesDisplay.querySelector('img')?.getAttribute('src')).toBe('images/icons/heart.svg');
 
     // Clean up
     document.body.removeChild(livesDisplay);
@@ -591,7 +592,8 @@ describe('levelOutcomes', () => {
     try {
       handleLevelLose(null, null, null);
       jest.runAllTimers();
-      expect(livesDisplay.textContent).toBe('❤️ Lives: 1');
+      expect(livesDisplay.textContent.trim()).toBe('Lives: 1');
+      expect(livesDisplay.querySelector('img')?.getAttribute('src')).toBe('images/icons/heart.svg');
       expect(livesDisplay.classList.contains('lives-lost')).toBe(true);
     } finally {
       document.body.removeChild(livesDisplay);

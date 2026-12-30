@@ -44,7 +44,8 @@ describe('UI functions', () => {
 
     updateObjectiveCounters(container, objectives, { objectivesLeft: { violin: 2 } });
 
-    expect(container.children[0].textContent).toBe('🎻: 2');
+    expect(container.children[0].textContent).toBe(': 2');
+    expect(container.children[0].querySelector('img')?.getAttribute('src')).toBe('images/instruments/violin.svg');
     expect(container.children[0].classList.contains('objective-counter-pulse')).toBe(false);
     expect(container.children[0].classList.contains('objective-counter-complete-pop')).toBe(false);
   });
@@ -86,10 +87,12 @@ describe('UI functions', () => {
     updateObjectiveCounters(container, objectives, { objectivesLeft: { violin: 0, piano: 2 } });
     const [violin, piano] = container.children;
     expect(violin.classList.contains('done')).toBe(true);
-    expect(violin.textContent).toBe('🎻: ✓');
+    expect(violin.textContent).toBe(': ✓');
+    expect(violin.querySelector('img')?.getAttribute('src')).toBe('images/instruments/violin.svg');
     expect(violin.getAttribute('aria-label')).toBe('Violin: done');
     expect(piano.classList.contains('done')).toBe(false);
-    expect(piano.textContent).toBe('🎹: 2');
+    expect(piano.textContent).toBe(': 2');
+    expect(piano.querySelector('img')?.getAttribute('src')).toBe('images/instruments/piano.svg');
     expect(piano.hasAttribute('aria-label')).toBe(false);
   });
 
@@ -105,7 +108,8 @@ describe('UI functions', () => {
     expect(violin.classList.contains('done')).toBe(true);
     expect(violin.classList.contains('objective-counter-complete-pop')).toBe(true);
     expect(violin.classList.contains('objective-counter-pulse')).toBe(false);
-    expect(violin.textContent).toBe('🎻: ✓');
+    expect(violin.textContent).toBe(': ✓');
+    expect(violin.querySelector('img')?.getAttribute('src')).toBe('images/instruments/violin.svg');
     expect(violin.getAttribute('aria-label')).toBe('Violin: done');
   });
 
@@ -130,7 +134,8 @@ describe('UI functions', () => {
     // A new level (or a restart) renders the counters again with a full count
     updateObjectiveCounters(container, objectives, { objectivesLeft: { violin: 5 } });
     expect(container.querySelector('.done')).toBeNull();
-    expect(container.children[0].textContent).toBe('🎻: 5');
+    expect(container.children[0].textContent).toBe(': 5');
+    expect(container.children[0].querySelector('img')?.getAttribute('src')).toBe('images/instruments/violin.svg');
   });
 
   test('updateObjectiveCounters uses obj.count as fallback if state key missing', () => {
@@ -148,14 +153,16 @@ describe('UI functions', () => {
   test('updateLivesDisplay updates the lives display text with the correct value', () => {
     const livesDisplay = document.createElement('div');
     updateLivesDisplay(livesDisplay, 3);
-    expect(livesDisplay.textContent).toBe('❤️ Lives: 3');
+    expect(livesDisplay.textContent.trim()).toBe('Lives: 3');
   });
 
-  test('updateLivesDisplay hides the heart from screen readers', () => {
+  test('updateLivesDisplay hides the heart SVG from screen readers', () => {
     const livesDisplay = document.createElement('div');
     updateLivesDisplay(livesDisplay, 3);
-    const heart = livesDisplay.querySelector('span[aria-hidden="true"]');
-    expect(heart.textContent).toBe('❤️');
+    const heart = livesDisplay.querySelector('span[aria-hidden="true"] img');
+    expect(heart).not.toBeNull();
+    expect(heart.getAttribute('src')).toBe('images/icons/heart.svg');
+    expect(heart.getAttribute('alt')).toBe('');
   });
 
   test('the lives counter in index.html starts with the markup updateLivesDisplay writes', () => {

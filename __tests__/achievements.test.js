@@ -11,6 +11,7 @@ jest.mock('../src/domElements.js', () => new Proxy({}, {
   }
 }));
 
+import { UI_EMOJI_TO_ICON } from '../src/constants.js';
 import {
   ACHIEVEMENTS,
   recordSwap,
@@ -207,7 +208,10 @@ test('achievements screen shows a badge icon and the status beside the name', ()
     const achievement = ACHIEVEMENTS.find((a) => a.id === item.dataset.id);
     const icon = item.querySelector('.achievement-icon');
     expect(icon).not.toBeNull();
-    expect(icon.textContent).toBe(achievement.icon);
+    const img = icon.querySelector('img.ui-icon');
+    expect(img).not.toBeNull();
+    expect(img.getAttribute('src')).toBe(UI_EMOJI_TO_ICON[achievement.icon]);
+    expect(img.getAttribute('alt')).toBe('');
     expect(icon.getAttribute('aria-hidden')).toBe('true');
 
     // Name and status share the header; the description sits below it.

@@ -688,6 +688,12 @@
   animation-duration: 1.25s;
 }
 
+.win-celebration-icon {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
 @keyframes winNoteFloat {
   0% {
     opacity: 0;

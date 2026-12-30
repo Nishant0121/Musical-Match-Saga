@@ -94,7 +94,7 @@ describe('home screen button styles (#325) and layout (#601)', () => {
 
   test('New Game is the last button in the menu and the description sits under the tagline', () => {
     expect(html).toMatch(
-      /<button id="restartGameBtn" class="home-menu-button hidden"><span class="menu-icon" aria-hidden="true">✨<\/span>New Game<\/button>/
+      /<button id="restartGameBtn" class="home-menu-button hidden"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images\/icons\/sparkles\.svg" alt=""><\/span>New Game<\/button>/
     );
     const menu = html.match(/<div class="menu">([\s\S]*?)<\/div>\s*<div class="timer-setting">/);
     expect(menu).not.toBeNull();

@@ -39,6 +39,41 @@ export const SYMBOL_TO_NAME = {
   '🎵': 'Musical Note'
 };
 
+export const SYMBOL_TO_ICON = {
+  '🎻': 'images/instruments/violin.svg',
+  '🎹': 'images/instruments/piano.svg',
+  '🎺': 'images/instruments/trumpet.svg',
+  '🥁': 'images/instruments/drum.svg',
+  '🎷': 'images/instruments/saxophone.svg',
+  '🎵': 'images/instruments/musicalnote.svg'
+};
+
+export const UI_EMOJI_TO_ICON = {
+  ...SYMBOL_TO_ICON,
+  '🎶': 'images/icons/notes.svg',
+  '🎮': 'images/icons/gamepad.svg',
+  '▶️': 'images/icons/play.svg',
+  '🧘': 'images/icons/zen.svg',
+  '📖': 'images/icons/book.svg',
+  '🏅': 'images/icons/medal.svg',
+  '🏆': 'images/icons/trophy.svg',
+  '✨': 'images/icons/sparkles.svg',
+  '❤️': 'images/icons/heart.svg',
+  '🏠': 'images/icons/home.svg',
+  '📱': 'images/icons/phone.svg',
+  '🎯': 'images/icons/target.svg',
+  '⏱️': 'images/icons/timer.svg',
+  '🎼': 'images/icons/score.svg',
+  '⚡': 'images/icons/bolt.svg',
+  '💡': 'images/icons/bulb.svg',
+  '👆': 'images/icons/point.svg',
+  '🖐️': 'images/icons/hand.svg',
+  '🔗': 'images/icons/chain.svg',
+  '💪': 'images/icons/strength.svg',
+  '🎉': 'images/icons/party.svg',
+  '⭐': 'images/icons/star.svg'
+};
+
 export const SPECIAL_TYPES = {
   ROW_CLEAR: 'row-clear',
   COL_CLEAR: 'col-clear',

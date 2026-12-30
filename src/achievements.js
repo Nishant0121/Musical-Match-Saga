@@ -1,6 +1,7 @@
 // achievements.js - Achievement definitions, unlock tracking and the
 // achievements screen rendering.
 import { LEVELS } from './levels.js';
+import { UI_EMOJI_TO_ICON } from './constants.js';
 import { getUnlockedAchievements, saveUnlockedAchievements } from './storage.js';
 import {
   achievementsList,
@@ -238,7 +239,16 @@ export function renderAchievementsScreen(listEl) {
     const icon = document.createElement('span');
     icon.className = 'achievement-icon';
     icon.setAttribute('aria-hidden', 'true');
-    icon.textContent = achievement.icon;
+    const iconSrc = UI_EMOJI_TO_ICON[achievement.icon];
+    if (iconSrc) {
+      const img = document.createElement('img');
+      img.className = 'ui-icon';
+      img.src = iconSrc;
+      img.alt = '';
+      icon.appendChild(img);
+    } else {
+      icon.textContent = achievement.icon;
+    }
 
     const name = document.createElement('span');
     name.className = 'achievement-name';
