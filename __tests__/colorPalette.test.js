@@ -9,7 +9,7 @@ function stripNonCode(css) {
   return css
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/url\("data:[^"]*"\)/g, 'url("DATA_URI")')
-    .replace(/:root\s*\{[^}]*\}/g, '');
+    .replace(/:root(?:\[[^\]]+\]|:not\([^)]+\))*\s*\{[^}]*\}/g, '');
 }
 
 describe('centralised CSS colour palette (#417)', () => {

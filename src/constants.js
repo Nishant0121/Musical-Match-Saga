@@ -16,6 +16,16 @@ export const TIMER_MODES = {
 };
 export const DEFAULT_TIMER_MODE = 'normal';
 
+// Theme choices (#85). 'system' follows prefers-color-scheme and
+// prefers-contrast automatically.
+export const THEMES = {
+  system: { label: 'System' },
+  light: { label: 'Light' },
+  dark: { label: 'Dark' },
+  'high-contrast': { label: 'High contrast' }
+};
+export const DEFAULT_THEME = 'system';
+
 // Generosity ranking of the timer settings, most generous last. A finished
 // game is recorded with the most generous setting used during its run.
 export const TIMER_MODE_GENEROSITY = { normal: 0, extra: 1, off: 2 };

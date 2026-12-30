@@ -18,7 +18,7 @@ describe('home screen button styles (#325) and layout (#601)', () => {
   test('only Play or Continue has a gradient background', () => {
     const main = ruleBody('#playBtn,\n#continueBtn {');
     expect(main).toMatch(/background:\s*linear-gradient/);
-    expect(main).toMatch(/color:\s*var\(--color-surface\)/);
+    expect(main).toMatch(/color:\s*var\(--color-on-primary\)/);
     expect(main).toMatch(/border:\s*none/);
 
     expect(ruleBody('\n.home-menu-button {')).not.toMatch(/linear-gradient/);
@@ -33,13 +33,13 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     expect(html).toContain('id="restartGameBtn" class="home-menu-button hidden"');
     const shared = ruleBody('\n.home-menu-button {');
     expect(shared).toMatch(/background:\s*var\(--color-primary\)/);
-    expect(shared).toMatch(/color:\s*var\(--color-surface\)/);
+    expect(shared).toMatch(/color:\s*var\(--color-on-primary\)/);
     expect(shared).toMatch(/border:\s*none/);
     expect(shared).toMatch(/border-radius:\s*16px/);
     expect(shared).toMatch(/font-size:\s*1rem/);
     expect(shared).toMatch(/min-height:\s*3\.25rem/);
     expect(shared).toMatch(/box-shadow:\s*0 3px 10px rgba\(var\(--color-primary-dark-rgb\), 0\.25\)/);
-    expect(ruleBody('\n  .home-menu-button:hover {')).toMatch(/background:\s*var\(--color-primary-dark\)/);
+    expect(ruleBody('\n  .home-menu-button:hover {')).toMatch(/background:\s*var\(--color-primary-hover\)/);
     // An id rule would beat the shared one and give a button its own look
     expect(css).not.toMatch(/#(?:zenBtn|howToPlayBtn|achievementsBtn|leaderboardBtn)\b[^{}]*\{[^}]*(?:background|color|padding|font-size|max-width):/);
     expect(css).not.toMatch(/#restartGameBtn\b[^{}]*\{[^}]*(?:background|color|border(?:-radius)?|box-shadow|font-size|max-width|text-decoration|width):/);

@@ -14,6 +14,7 @@
     content="How the Musical Match Saga web game handles your data: no accounts, no tracking, and saved progress that stays in your browser." />
   <link rel="canonical" href="https://hannahro15.github.io/Musical-Match-Saga/privacy.html" />
   <meta name="theme-color" content="#6c5ce7" />
+  <meta name="color-scheme" content="light dark" />
   <link rel="stylesheet" href="styles/base.css" />
   <link rel="stylesheet" href="styles/accessibility-privacy.css" />
 </head>
@@ -29,14 +30,14 @@
       <p>This policy describes how the Musical Match Saga web game (“this game”) handles information when you play it in
         your browser.</p>
       <p><strong>In short: the game has no accounts and no analytics, advertising or tracking code. Your progress, timer
-          setting, leaderboard, level best scores, best Zen score, achievements, player statistics and whether you've seen
-          the tutorial are saved in your browser's <code>localStorage</code> for this site and are not sent anywhere by
-          the game.</strong></p>
+          setting, theme choice, leaderboard, level best scores, best Zen score, achievements, player statistics and
+          whether you've seen the tutorial are saved in your browser's <code>localStorage</code> for this site and are
+          not sent anywhere by the game.</strong></p>
     </section>
   
   
     <h2>What is stored in your browser</h2>
-    <p>The game saves data under up to nine <code>localStorage</code> keys for this site:</p>
+    <p>The game saves data under up to ten <code>localStorage</code> keys for this site:</p>
     <ul>
       <li>
         <code>musicalMatchSaga</code> stores your saved game progress, including:
@@ -56,6 +57,9 @@
       </li>
       <li>
         <code>musicalMatchSaga.timerMode</code> stores your selected timer setting: Normal, Extra time or No timer.
+      </li>
+      <li>
+        <code>musicalMatchSaga.theme</code> stores your selected colour theme: System, Light, Dark or High contrast.
       </li>
       <li>
         <code>musicalMatchSaga.leaderboard</code> stores your best finished games for the local leaderboard (up to 10):
@@ -107,8 +111,8 @@
     <ul>
       <li>You can remove your saved progress at any time by clearing this site's data in your browser's settings. Your
         high score, highest level, any saved level, your level best scores, your best Zen score, your achievements,
-        your player statistics and your leaderboard will be lost, your timer setting will go back to Normal, and the
-        tutorial will show again.</li>
+        your player statistics and your leaderboard will be lost, your timer setting will go back to Normal, your theme
+        will go back to System, and the tutorial will show again.</li>
       <li>Data in <code>localStorage</code> stays on the device and browser you used, and is not shared between devices.
       </li>
     </ul>

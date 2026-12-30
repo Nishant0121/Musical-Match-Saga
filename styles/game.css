@@ -219,8 +219,8 @@ body:has(.container.game-active) .site-footer {
   width: 1.4em;
   height: 1.4em;
   border-radius: 50%;
-  background: var(--color-primary-deep);
-  color: var(--color-surface);
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
   font-size: clamp(10px, 2.5cqmin, 16px);
   font-weight: 700;
   line-height: 1.4em;
@@ -376,7 +376,7 @@ body:has(.container.game-active) .site-footer {
   width: 1.35em;
   height: 1.35em;
   border-radius: 50%;
-  color: var(--color-surface);
+  color: var(--color-on-primary);
   font-size: clamp(9px, 2.2cqmin, 14px);
   font-weight: 700;
   line-height: 1.35em;
@@ -391,8 +391,9 @@ body:has(.container.game-active) .site-footer {
 .cell-special-row-clear::before {
   content: "↔";
   content: "↔" / "";
-  background: var(--color-primary-deep);
-  border: 1.5px solid var(--color-surface);
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
+  border: 1.5px solid var(--color-inverse-text);
 }
 
 .cell-special-col-clear {
@@ -402,8 +403,9 @@ body:has(.container.game-active) .site-footer {
 .cell-special-col-clear::before {
   content: "↕";
   content: "↕" / "";
-  background: var(--color-success);
-  border: 1.5px solid var(--color-surface);
+  background: var(--color-badge-success-bg);
+  color: var(--color-badge-success-text);
+  border: 1.5px solid var(--color-badge-success-text);
 }
 
 .cell-special-color-bomb {
@@ -418,8 +420,9 @@ body:has(.container.game-active) .site-footer {
 .cell-special-color-bomb::before {
   content: "★";
   content: "★" / "";
-  background: var(--color-warning);
-  border: 1.5px solid var(--color-surface);
+  background: var(--color-badge-warning-bg);
+  color: var(--color-badge-warning-text);
+  border: 1.5px solid var(--color-badge-warning-text);
 }
 
 .cell.selected.cell-special {
@@ -596,6 +599,24 @@ body:has(.container.game-active) .site-footer {
   50%      { transform: scale(1.07); }
 }
 
+/* High-contrast theme (#85): stronger tile and board borders */
+@media (prefers-contrast: more) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .cell {
+    border-width: 2.5px;
+  }
+  :root:not([data-theme="light"]):not([data-theme="dark"]) #gameBoard {
+    border-width: 3px;
+  }
+}
+
+:root[data-theme="high-contrast"] .cell {
+  border-width: 2.5px;
+}
+
+:root[data-theme="high-contrast"] #gameBoard {
+  border-width: 3px;
+}
+
 /* Forced colours drop gradients and box shadows, but url() background images
    stay unless cleared, so remove them here to show a single crisp glyph and
    use system colours for selection outlines and borders. */
@@ -719,8 +740,8 @@ body:has(.container.game-active) .site-footer {
 .score-popup {
   position: absolute;
   transform: translate(-50%, -50%);
-  background: var(--color-success);
-  color: var(--color-surface);
+  background: var(--color-badge-success-bg);
+  color: var(--color-badge-success-text);
   font-size: 0.95rem;
   font-weight: 700;
   padding: 6px 10px;
@@ -732,7 +753,8 @@ body:has(.container.game-active) .site-footer {
 }
 
 .combo-popup {
-  background: var(--color-warning-dark);
+  background: var(--color-badge-warning-bg);
+  color: var(--color-badge-warning-text);
   box-shadow: 0 8px 20px rgba(var(--color-warning-dark-rgb), 0.3);
 }
 
@@ -797,10 +819,10 @@ body:has(.container.game-active) .site-footer {
   max-width: calc(100% - 24px);
   box-sizing: border-box;
   padding: 12px 18px;
-  border: 2px solid var(--color-surface);
+  border: 2px solid var(--color-inverse-text);
   border-radius: 14px;
-  background: var(--color-primary-deep);
-  color: var(--color-surface);
+  background: var(--color-inverse-bg);
+  color: var(--color-inverse-text);
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.35;
@@ -954,14 +976,14 @@ body:has(.container.game-active) .site-footer {
 
 @keyframes livesLostFlash {
   0%, 100% {
-    background: rgba(var(--color-surface-rgb), 0.12);
-    border-color: rgba(var(--color-surface-rgb), 0.22);
-    color: var(--color-surface);
+    background: rgba(var(--color-on-primary-rgb), 0.12);
+    border-color: rgba(var(--color-on-primary-rgb), 0.22);
+    color: var(--color-on-primary);
   }
   25%, 55% {
     background: var(--color-danger);
     border-color: var(--color-danger-light);
-    color: var(--color-surface);
+    color: var(--color-on-primary);
   }
 }
 
@@ -998,9 +1020,9 @@ body:has(.container.game-active) .site-footer {
 }
 
 .home-btn {
-  background: rgba(var(--color-surface-rgb), 0.08);
-  border: 1px solid rgba(var(--color-surface-rgb), 0.22);
-  color: white;
+  background: rgba(var(--color-on-primary-rgb), 0.08);
+  border: 1px solid rgba(var(--color-on-primary-rgb), 0.22);
+  color: var(--color-on-primary);
   padding: 8px 14px;
   font-size: 0.9rem;
   font-weight: 600;
@@ -1015,7 +1037,7 @@ body:has(.container.game-active) .site-footer {
 /* Hover — wrapped so a tap on a touch screen cannot leave the lift stuck on */
 @media (hover: hover) {
   .home-btn:hover {
-    background: rgba(var(--color-surface-rgb), 0.14);
+    background: rgba(var(--color-on-primary-rgb), 0.14);
     transform: translateY(-1px);
     box-shadow: 0 6px 14px rgba(var(--color-shadow-indigo-rgb), 0.18);
   }

@@ -19,6 +19,10 @@ import {
   isValidSaveExceptBoard,
   getTimerMode,
   saveTimerMode,
+  THEME_KEY,
+  isTheme,
+  getTheme,
+  saveTheme,
   getLeaderboard,
   addLeaderboardEntry,
   LEADERBOARD_KEY,
@@ -1032,6 +1036,45 @@ describe('storage.js', () => {
       try {
         expect(loadStats()).toEqual(createDefaultStats());
         expect(saveStats({ gamesPlayed: 1 })).toBe(false);
+      } finally {
+        getSpy.mockRestore();
+        setSpy.mockRestore();
+      }
+    });
+  });
+
+  describe('theme setting', () => {
+    test('defaults to system when nothing or invalid data is stored', () => {
+      expect(THEME_KEY).toBe('musicalMatchSaga.theme');
+      expect(getTheme()).toBe('system');
+      localStorage.setItem(THEME_KEY, 'sepia');
+      expect(getTheme()).toBe('system');
+      expect(isTheme('dark')).toBe(true);
+      expect(isTheme('high-contrast')).toBe(true);
+      expect(isTheme('sepia')).toBe(false);
+    });
+
+    test('saves valid themes, ignores invalid ones, and survives clearing game progress', () => {
+      expect(saveTheme('dark')).toBe(true);
+      expect(getTheme()).toBe('dark');
+      expect(saveTheme('high-contrast')).toBe(true);
+      expect(getTheme()).toBe('high-contrast');
+      expect(saveTheme('invalid')).toBe(false);
+      expect(getTheme()).toBe('high-contrast');
+      clearGameProgress();
+      expect(getTheme()).toBe('high-contrast');
+    });
+
+    test('falls back safely when localStorage is blocked', () => {
+      const getSpy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      const setSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        throw new Error('blocked');
+      });
+      try {
+        expect(getTheme()).toBe('system');
+        expect(saveTheme('dark')).toBe(false);
       } finally {
         getSpy.mockRestore();
         setSpy.mockRestore();
