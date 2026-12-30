@@ -134,6 +134,89 @@ describe('screen transitions', () => {
     expect(gameState.timerInterval).not.toBeNull();
   });
 
+  test('switching reduced motion on during the fade into a saved game starts the level once', () => {
+    const { loadGameProgress } = require('../src/storage.js');
+    loadGameProgress.mockReturnValue({
+      level: 1, lives: 3, score: 0, totalScore: 0, movesLeft: 8, timer: 20, timerMode: 'normal',
+      boardState: Array.from({ length: 7 }, () => Array(7).fill('🎻')),
+    });
+    let onChange;
+    window.matchMedia.mockReturnValue({
+      matches: false,
+      addEventListener: (_type, listener) => { onChange = listener; },
+      removeEventListener: jest.fn(),
+    });
+    controller.continueGame();
+    const screen = document.getElementById('game-board-container');
+    expect(screen.classList.contains('game-entering')).toBe(true);
+
+    // Reduced motion being switched off changes nothing.
+    onChange({ matches: false });
+    expect(gameState.isTransitioning).toBe(true);
+    expect(gameState.timerInterval).toBeNull();
+
+    onChange({ matches: true });
+    expect(screen.classList.contains('game-entering')).toBe(false);
+    expect(gameState.isTransitioning).toBe(false);
+
+    // A late second change must not start another countdown.
+    onChange({ matches: true });
+    jest.advanceTimersByTime(1000);
+    expect(gameState.timer).toBe(19);
+    expect(document.getElementById('timerDisplay').textContent).toContain('19');
+  });
+
+  test('another animation ending on the board does not start the level early', () => {
+    controller.startGame();
+    tiles().forEach(tile => finishAnimation(tile, 'somethingElse'));
+    expect(gameState.isTransitioning).toBe(true);
+    expect(gameState.timerInterval).toBeNull();
+  });
+
+  describe('a second press while the level is fading in', () => {
+    let board;
+    beforeEach(() => {
+      controller.startGame();
+      board = tiles();
+    });
+
+    // The same tiles are still on the board, and one countdown runs once they land.
+    function expectFirstLevelOnly() {
+      expect(tiles()).toEqual(board);
+      expect(document.getElementById('levelDisplay').textContent).toBe('Level 1');
+      expect(document.querySelector('.tutorial-overlay')).toBeNull();
+      expect(gameState.mode).toBe('levels');
+      const time = gameState.timer;
+      landTiles();
+      jest.advanceTimersByTime(1000);
+      expect(gameState.timer).toBe(time - 1);
+    }
+
+    test('of Play does not start a second game', () => {
+      expect(controller.startGame()).toBe(false);
+      expectFirstLevelOnly();
+    });
+
+    test('of Zen mode does not leave the level', () => {
+      expect(controller.startZenMode()).toBe(false);
+      expect(document.getElementById('matchesDisplay').classList.contains('hidden')).toBe(true);
+      expectFirstLevelOnly();
+    });
+
+    test('of the tutorial does not open it over the level', () => {
+      controller.replayTutorial();
+      expectFirstLevelOnly();
+    });
+
+    test('of Continue does not load the saved game again', () => {
+      const { loadGameProgress } = require('../src/storage.js');
+      loadGameProgress.mockClear();
+      controller.continueGame();
+      expect(loadGameProgress).not.toHaveBeenCalled();
+      expectFirstLevelOnly();
+    });
+  });
+
   test('the drop takes about half a second and only animates transform and opacity', () => {
     const css = readFileSync('styles/game.css', 'utf8');
     const { BOARD_SIZE, LEVEL_TILE_DROP_DURATION_MS, LEVEL_TILE_ROW_DELAY_MS } = require('../src/constants.js');

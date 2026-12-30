@@ -181,12 +181,8 @@ export function renderLeaderboard() {
     dom.leaderboardBody.appendChild(row);
   });
 
-  if (dom.leaderboardEmpty) {
-    dom.leaderboardEmpty.classList.toggle('hidden', entries.length > 0);
-  }
-  if (dom.leaderboardTable) {
-    dom.leaderboardTable.classList.toggle('hidden', entries.length === 0);
-  }
+  dom.leaderboardEmpty.classList.toggle('hidden', entries.length > 0);
+  dom.leaderboardTable.classList.toggle('hidden', entries.length === 0);
 }
 
 // Opens the leaderboard dialog with focus on its close button, so keyboard
@@ -270,26 +266,14 @@ export function showMenu({ moveFocus = true } = {}) {
   }
   if (savedProgress) {
     // If there's saved progress, show Continue and Restart, hide Play
-    if (dom.continueBtn) {
-      showElement(dom.continueBtn);
-    }
-    if (dom.restartGameBtn) {
-      showElement(dom.restartGameBtn);
-    }
-    if (dom.playBtn) {
-      hideElement(dom.playBtn);
-    }
+    showElement(dom.continueBtn);
+    showElement(dom.restartGameBtn);
+    hideElement(dom.playBtn);
   } else {
     // If no saved progress, show Play and hide Continue and Restart
-    if (dom.continueBtn) {
-      hideElement(dom.continueBtn);
-    }
-    if (dom.restartGameBtn) {
-      hideElement(dom.restartGameBtn);
-    }
-    if (dom.playBtn) {
-      showElement(dom.playBtn);
-    }
+    hideElement(dom.continueBtn);
+    hideElement(dom.restartGameBtn);
+    showElement(dom.playBtn);
   }
   
   // Warn if the browser is blocking storage
@@ -334,9 +318,7 @@ export function showGameUI() {
     hideElement(dom.livesDisplay);
     hideElement(dom.objectiveCounters);
     hideElement(dom.totalScoreDisplay);
-    if (dom.matchesDisplay) {
-      dom.matchesDisplay.textContent = `Matches: ${gameState.matchCount || 0}`;
-    }
+    dom.matchesDisplay.textContent = `Matches: ${gameState.matchCount || 0}`;
     showElement(dom.matchesDisplay);
     showElement(dom.endZenSessionBtn);
   } else {
@@ -401,10 +383,8 @@ const OTHER_TAB_ENDED_MESSAGE =
 function setOtherTabModalState(hasSavedGame) {
   const message = hasSavedGame ? OTHER_TAB_SAVED_MESSAGE : OTHER_TAB_ENDED_MESSAGE;
 
-  if (dom.otherTabMessage) {dom.otherTabMessage.textContent = message;}
-  if (dom.otherTabUseThisBtn) {
-    dom.otherTabUseThisBtn.textContent = hasSavedGame ? 'Keep this game' : 'Keep playing';
-  }
+  dom.otherTabMessage.textContent = message;
+  dom.otherTabUseThisBtn.textContent = hasSavedGame ? 'Keep this game' : 'Keep playing';
 
   if (hasSavedGame) {
     // The other tab still has a game to go back to.
@@ -654,9 +634,7 @@ function renderTutorialHud(config) {
     previewObjectivesLeft[objective.label] = objective.count;
   });
 
-  if (dom.levelDisplay) {
-    dom.levelDisplay.textContent = 'Level 1';
-  }
+  dom.levelDisplay.textContent = 'Level 1';
   updateTimerDisplay(dom.timerDisplay, previewTimer);
   if (timerMode === 'off') {
     hideElement(dom.timerDisplay);
@@ -773,12 +751,8 @@ export function startZenMode() {
   showGameUI();
 
   updateScoreDisplay(dom.scoreDisplay, gameState.score, { animate: false });
-  if (dom.matchesDisplay) {
-    dom.matchesDisplay.textContent = `Matches: ${gameState.matchCount}`;
-  }
-  if (dom.objectiveCounters) {
-    dom.objectiveCounters.innerHTML = '';
-  }
+  dom.matchesDisplay.textContent = `Matches: ${gameState.matchCount}`;
+  dom.objectiveCounters.innerHTML = '';
 
   generateBoard();
   focusLevelScreen();
@@ -805,21 +779,11 @@ export function endZenSession() {
   const zenBest = getZenBestScore();
   const isNewBest = saved && gameState.score > zenBestAtStart && gameState.score === zenBest;
 
-  if (dom.zenSummaryScore) {
-    dom.zenSummaryScore.textContent = `Score: ${formatScore(gameState.score)}`;
-  }
-  if (dom.zenSummaryBest) {
-    dom.zenSummaryBest.textContent = `Zen best: ${formatScore(zenBest)}`;
-  }
-  if (dom.zenSummaryNewBest) {
-    dom.zenSummaryNewBest.classList.toggle('hidden', !isNewBest);
-  }
-  if (dom.zenSummaryMatches) {
-    dom.zenSummaryMatches.textContent = `Matches: ${gameState.matchCount || 0}`;
-  }
-  if (dom.zenSummaryLongestCombo) {
-    dom.zenSummaryLongestCombo.textContent = `Longest combo: ${gameState.longestCombo || 0}`;
-  }
+  dom.zenSummaryScore.textContent = `Score: ${formatScore(gameState.score)}`;
+  dom.zenSummaryBest.textContent = `Zen best: ${formatScore(zenBest)}`;
+  dom.zenSummaryNewBest.classList.toggle('hidden', !isNewBest);
+  dom.zenSummaryMatches.textContent = `Matches: ${gameState.matchCount || 0}`;
+  dom.zenSummaryLongestCombo.textContent = `Longest combo: ${gameState.longestCombo || 0}`;
   showElement(dom.zenSummaryModal);
   dom.zenSummaryContinueBtn?.focus();
   const bestAnnouncement = isNewBest

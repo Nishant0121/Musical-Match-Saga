@@ -407,6 +407,10 @@ describe('match clear, drop, and chain animations', () => {
         modal.classList.add('hidden');
         const score = document.createElement('p');
         score.id = 'zenSummaryScore';
+        const best = document.createElement('p');
+        best.id = 'zenSummaryBest';
+        const newBest = document.createElement('p');
+        newBest.id = 'zenSummaryNewBest';
         const matches = document.createElement('p');
         matches.id = 'zenSummaryMatches';
         const longestCombo = document.createElement('p');
@@ -415,7 +419,7 @@ describe('match clear, drop, and chain animations', () => {
         continueBtn.id = 'zenSummaryContinueBtn';
         const endBtn = document.createElement('button');
         endBtn.id = 'endZenSessionBtn';
-        modal.append(score, matches, longestCombo, continueBtn);
+        modal.append(score, best, newBest, matches, longestCombo, continueBtn);
         document.body.append(modal, endBtn);
         return { modal, score, matches, longestCombo, endBtn };
     }

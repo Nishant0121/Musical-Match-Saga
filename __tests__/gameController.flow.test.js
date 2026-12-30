@@ -379,6 +379,22 @@ describe('gameController flow', () => {
     expect(gameState.timer).toBe(20);
   });
 
+  test.each([
+    ['missing', undefined],
+    ['unknown', 'turbo'],
+  ])('continuing a save with %s timer settings treats it as Normal', (_name, savedMode) => {
+    gameState.timerMode = 'extra';
+    storageMock.loadGameProgress.mockReturnValueOnce({
+      ...goodSave(), timer: 20, timerMode: savedMode, bestTimerMode: savedMode,
+    });
+    continueGame();
+    // The same half of the level's time is left, now on the Extra clock.
+    expect(gameState.timer).toBe(40);
+    expect(dom.timerDisplay.textContent).toBe('Time: 40s');
+    // Extra is the most generous setting used, so it goes on the Leaderboard.
+    expect(gameState.bestTimerMode).toBe('extra');
+  });
+
   test('only a level played with a setting counts towards the most generous mode', () => {
     setTimerMode('off');
     setTimerMode('extra');
@@ -1476,6 +1492,32 @@ describe('gameController flow', () => {
       }
     });
 
+    test('moves focus to Keep playing when the focused button disappears', () => {
+      dom.otherTabUseThisBtn = document.createElement('button');
+      dom.otherTabGoHomeBtn = document.createElement('button');
+      dom.otherTabModal.append(dom.otherTabMessage, dom.otherTabUseThisBtn, dom.otherTabGoHomeBtn);
+      document.body.append(dom.otherTabModal);
+      try {
+        dom.gameBoardContainer.classList.remove('hidden');
+        storageMock.loadGameProgress.mockReturnValue({ level: 1 });
+        handleSavedGameChangedElsewhere();
+        dom.otherTabGoHomeBtn.focus();
+
+        // The other tab saves again: both buttons stay, so focus stays too.
+        handleSavedGameChangedElsewhere();
+        expect(document.activeElement).toBe(dom.otherTabGoHomeBtn);
+
+        storageMock.loadGameProgress.mockReturnValue(null);
+        handleSavedGameChangedElsewhere();
+        expect(dom.otherTabGoHomeBtn.classList.contains('hidden')).toBe(true);
+        expect(document.activeElement).toBe(dom.otherTabUseThisBtn);
+        expect(dom.otherTabUseThisBtn.textContent).toBe('Keep playing');
+      } finally {
+        dom.otherTabModal.remove();
+        storageMock.loadGameProgress.mockReturnValue(null);
+      }
+    });
+
     test('Use this tab after a win re-saves the next level with its baseline in the same write', () => {
       gameState.levelComplete = true;
       gameState.levelEndSave = { level: 2, lives: 3, totalScore: 940, keepGoingUsed: false, bestScoreAtStart: 900 };
@@ -2075,6 +2117,20 @@ describe('gameController flow', () => {
     expect(gameState.movesLeft).toBe(mockLevels[0].moves);
     expect(gameState.timer).toBe(mockLevels[0].timer);
     expect(gameState.lives).toBe(INITIAL_LIVES);
+  });
+
+  test('the tutorial shows no timer when the setting is No timer', () => {
+    gameState.timerMode = 'off';
+    dom.timerDisplay.classList.remove('hidden');
+    storageMock.hasTutorialCompleted.mockReturnValueOnce(false);
+    try {
+      startGame();
+      expect(document.querySelector('.tutorial-overlay')).not.toBeNull();
+      expect(dom.levelDisplay.textContent).toBe('Level 1');
+      expect(dom.timerDisplay.classList.contains('hidden')).toBe(true);
+    } finally {
+      hideTutorialOverlay();
+    }
   });
 
   test('with storage blocked, only the first game shows the tutorial unless replayed', () => {
