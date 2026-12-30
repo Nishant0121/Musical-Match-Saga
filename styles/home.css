@@ -548,36 +548,10 @@ h1 {
 
   /* Desktop menu layout */
   .menu {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas:
-      "primary primary"
-      "zen zen"
-      "actions actions"
-      "leaderboard leaderboard"
-      "restart restart";
     align-items: stretch;
     gap: 16px;
     width: 100%;
     margin-top: 8px;
-  }
-
-  /* Play and Continue share the same full-width position */
-  #playBtn,
-  #continueBtn {
-    grid-area: primary;
-  }
-
-  #zenBtn {
-    grid-area: zen;
-  }
-
-  .home-actions {
-    grid-area: actions;
-  }
-
-  #leaderboardBtn {
-    grid-area: leaderboard;
   }
 
   /* Continue content */
@@ -587,10 +561,6 @@ h1 {
     gap: 4px;
   }
 
-  #restartGameBtn {
-    grid-area: restart;
-  }
- 
   .home-bottom {
     gap: 16px;
   }

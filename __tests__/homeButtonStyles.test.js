@@ -146,18 +146,20 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     const icons = ruleBody('\n.menu-icon {');
     expect(icons).toMatch(/font-size:\s*1\.3em/);
   });
-  test('positions Leaderboard below the action grid', () => {
-    const grid = html.match(/<div class="home-actions">([\s\S]*?)<\/div>\s*<button id="leaderboardBtn"/);
-    expect(grid).not.toBeNull();
-    expect(grid[1]).toContain('id="howToPlayBtn"');
-    expect(grid[1]).toContain('id="achievementsBtn"');
-    expect(grid[1]).not.toContain('leaderboardBtn');
+  test('positions Leaderboard below the How to play and Achievements row', () => {
+    const row = html.match(/<div class="home-actions">([\s\S]*?)<\/div>\s*<button id="leaderboardBtn"/);
+    expect(row).not.toBeNull();
+    expect(row[1]).toContain('id="howToPlayBtn"');
+    expect(row[1]).toContain('id="achievementsBtn"');
+    expect(row[1]).not.toContain('leaderboardBtn');
     expect(ruleBody('\n.home-menu-button {')).toMatch(/width:\s*100%/);
-    expect(css).toContain('grid-area: actions;');
-    expect(css).toContain('"actions actions"');
-    expect(css).toContain('"leaderboard leaderboard"');
-    expect(css).not.toMatch(/#(?:howToPlayBtn|achievementsBtn)\s*\{\s*grid-area:/);
+  });
 
+  test('lays the home menu out as one column, with no leftover grid rules', () => {
+    const menu = ruleBody('\n.home-active.container:not(.game-active) .menu {');
+    expect(menu).toMatch(/display:\s*flex/);
+    expect(menu).toMatch(/flex-direction:\s*column/);
+    expect(css).not.toMatch(/grid-area|grid-template-areas/);
   });
 
   test('styles the Level timer label and dropdown to match the home buttons', () => {
