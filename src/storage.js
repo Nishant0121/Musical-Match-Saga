@@ -1,6 +1,6 @@
 // storage.js - localStorage utilities for game data persistence
 import { LEVELS } from './levels.js';
-import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY, SPECIAL_TYPES } from './constants.js';
+import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY, THEMES, DEFAULT_THEME, SPECIAL_TYPES } from './constants.js';
 
 export const STORAGE_KEY = 'musicalMatchSaga';
 export const BACKUP_KEY = 'musicalMatchSaga.backup';
@@ -10,6 +10,7 @@ export const SAVE_VERSION = 2;
 // Kept apart from the game save so it survives a new game and doesn't
 // trigger the "changed in another tab" warning.
 const TIMER_MODE_KEY = 'musicalMatchSaga.timerMode';
+export const THEME_KEY = 'musicalMatchSaga.theme';
 // The leaderboard is also kept apart from the game save, so starting a new
 // game or a damaged save cannot wipe it. It holds only finished games.
 export const LEADERBOARD_KEY = 'musicalMatchSaga.leaderboard';
@@ -369,6 +370,29 @@ export function saveTimerMode(mode) {
   if (!isTimerMode(mode)) {return false;}
   try {
     localStorage.setItem(TIMER_MODE_KEY, mode);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isTheme(theme) {
+  return Object.prototype.hasOwnProperty.call(THEMES, theme);
+}
+
+export function getTheme() {
+  try {
+    const theme = localStorage.getItem(THEME_KEY);
+    return isTheme(theme) ? theme : DEFAULT_THEME;
+  } catch {
+    return DEFAULT_THEME;
+  }
+}
+
+export function saveTheme(theme) {
+  if (!isTheme(theme)) {return false;}
+  try {
+    localStorage.setItem(THEME_KEY, theme);
     return true;
   } catch {
     return false;

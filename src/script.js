@@ -34,10 +34,10 @@ import {
   autoSaveProgress,
   saveZenBest
 } from './gameController.js';
-import { STORAGE_KEY, getTimerMode, canSave, saveGameProgress, loadGameProgress } from './storage.js';
+import { STORAGE_KEY, getTimerMode, isTheme, getTheme, saveTheme, canSave, saveGameProgress, loadGameProgress } from './storage.js';
 import { reportSaveFailureOnce } from './saveFailureNotice.js';
 import { recordKeepGoing, evaluateAchievements, renderAchievementsScreen } from './achievements.js';
-import { KEEP_GOING_MOVES } from './constants.js';
+import { KEEP_GOING_MOVES, DEFAULT_THEME } from './constants.js';
 
 
 /* -----------------------------------
@@ -338,6 +338,16 @@ function bindEvents() {
    INITIALIZATION
 ----------------------------------- */
 
+function applyTheme(theme) {
+  const validTheme = isTheme(theme) ? theme : DEFAULT_THEME;
+  if (validTheme === DEFAULT_THEME) {
+    delete document.documentElement.dataset.theme;
+  } else {
+    document.documentElement.dataset.theme = validTheme;
+  }
+  return validTheme;
+}
+
 function init() {
   setBoardControllerDeps({
     gameBoard: dom.gameBoard,
@@ -360,6 +370,16 @@ function init() {
   if (dom.timerModeSelect) {
     dom.timerModeSelect.value = gameState.timerMode;
     dom.timerModeSelect.addEventListener('change', () => setTimerMode(dom.timerModeSelect.value));
+  }
+
+  // Theme setting (separate from the saved game)
+  const initialTheme = applyTheme(getTheme());
+  if (dom.themeSelect) {
+    dom.themeSelect.value = initialTheme;
+    dom.themeSelect.addEventListener('change', () => {
+      const nextTheme = applyTheme(dom.themeSelect.value);
+      saveTheme(nextTheme);
+    });
   }
 
   showMenu({ moveFocus: false });

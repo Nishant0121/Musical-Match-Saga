@@ -358,6 +358,27 @@ describe('script.js entry point', () => {
     expect(gc.setTimerMode).toHaveBeenCalledWith('extra');
   });
 
+  test('changing the theme applies data-theme and saves it, removing it for system', () => {
+    const select = byId('themeSelect');
+    expect(select.value).toBe('system');
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+
+    select.value = 'dark';
+    select.dispatchEvent(new Event('change'));
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('musicalMatchSaga.theme')).toBe('dark');
+
+    select.value = 'high-contrast';
+    select.dispatchEvent(new Event('change'));
+    expect(document.documentElement.dataset.theme).toBe('high-contrast');
+    expect(localStorage.getItem('musicalMatchSaga.theme')).toBe('high-contrast');
+
+    select.value = 'system';
+    select.dispatchEvent(new Event('change'));
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+    expect(localStorage.getItem('musicalMatchSaga.theme')).toBe('system');
+  });
+
   test('Home goes straight home when the board is not showing', () => {
     byId('homeBtn').click();
 

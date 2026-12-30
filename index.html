@@ -58,7 +58,7 @@
     <link rel="modulepreload" href="src/utils.js">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#6c5ce7">
-    <meta name="color-scheme" content="light">
+    <meta name="color-scheme" content="light dark">
     <title>Musical Match Saga – Free Music Match-3 Puzzle Game</title>
     <script type="application/ld+json">
     {
@@ -139,6 +139,15 @@
                     <option value="normal">Normal</option>
                     <option value="extra">Extra time (x2)</option>
                     <option value="off">No timer</option>
+                </select>
+            </div>
+            <div class="timer-setting theme-setting">
+                <label for="themeSelect">Theme</label>
+                <select id="themeSelect">
+                    <option value="system">System</option>
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="high-contrast">High contrast</option>
                 </select>
             </div>
             <p id="storageNotice" class="storage-notice hidden" role="status">Your browser is blocking storage, so your
