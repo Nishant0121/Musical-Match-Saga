@@ -18,7 +18,7 @@ describe('home screen button styles (#325) and layout (#601)', () => {
   test('only Play or Continue has a gradient background', () => {
     const main = ruleBody('#playBtn,\n#continueBtn {');
     expect(main).toMatch(/background:\s*linear-gradient/);
-    expect(main).toMatch(/color:\s*#fff/);
+    expect(main).toMatch(/color:\s*var\(--color-surface\)/);
     expect(main).toMatch(/border:\s*none/);
 
     expect(ruleBody('\n.home-menu-button {')).not.toMatch(/linear-gradient/);
@@ -33,12 +33,12 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     expect(html).toContain('id="restartGameBtn" class="home-menu-button hidden"');
     const shared = ruleBody('\n.home-menu-button {');
     expect(shared).toMatch(/background:\s*var\(--color-primary\)/);
-    expect(shared).toMatch(/color:\s*#fff/);
+    expect(shared).toMatch(/color:\s*var\(--color-surface\)/);
     expect(shared).toMatch(/border:\s*none/);
     expect(shared).toMatch(/border-radius:\s*16px/);
     expect(shared).toMatch(/font-size:\s*1rem/);
     expect(shared).toMatch(/min-height:\s*3\.25rem/);
-    expect(shared).toMatch(/box-shadow:\s*0 3px 10px rgba\(88, 73, 199, 0\.25\)/);
+    expect(shared).toMatch(/box-shadow:\s*0 3px 10px rgba\(var\(--color-primary-dark-rgb\), 0\.25\)/);
     expect(ruleBody('\n  .home-menu-button:hover {')).toMatch(/background:\s*var\(--color-primary-dark\)/);
     // An id rule would beat the shared one and give a button its own look
     expect(css).not.toMatch(/#(?:zenBtn|howToPlayBtn|achievementsBtn|leaderboardBtn)\b[^{}]*\{[^}]*(?:background|color|padding|font-size|max-width):/);
@@ -75,9 +75,9 @@ describe('home screen button styles (#325) and layout (#601)', () => {
 
     // The lilac gradient fills the window from body and cannot repeat
     // with a seam when the page scrolls (#583).
-    expect(homeLayout).toMatch(/body:has\(\.home-active\.container:not\(\.game-active\)\) \{[^}]*linear-gradient\(160deg, #ede7fa, #ddd0f7 50%, #e4dcf7\)/);
+    expect(homeLayout).toMatch(/body:has\(\.home-active\.container:not\(\.game-active\)\) \{[^}]*linear-gradient\(160deg, var\(--color-bg\), var\(--color-primary-tint\) 50%, var\(--color-primary-soft\)\)/);
     expect(homeLayout).toMatch(/background-repeat:\s*no-repeat/);
-    expect(homeLayout).toMatch(/background-color:\s*#e4dcf7/);
+    expect(homeLayout).toMatch(/background-color:\s*var\(--color-primary-soft\)/);
     expect(homeLayout).toMatch(/html\.game-page:has\(\.home-active\.container:not\(\.game-active\)\) \{[^}]*height:\s*auto;[^}]*min-height:\s*100%/);
   });
 
@@ -125,7 +125,7 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     const description = ruleBody('.home-description {');
     expect(description).toMatch(/font-size:\s*0\.9rem/);
     expect(description).toMatch(/font-style:\s*italic/);
-    expect(description).toMatch(/color:\s*#4b4b63/i);
+    expect(description).toMatch(/color:\s*var\(--color-text-muted\)/i);
   });
 
   test('keeps stat pills and a visible focus ring', () => {
@@ -176,7 +176,7 @@ describe('home screen button styles (#325) and layout (#601)', () => {
 
     const select = ruleBody('.timer-setting select {');
     expect(select).toMatch(/appearance:\s*none/);
-    expect(select).toMatch(/background-color:\s*#fff/);
+    expect(select).toMatch(/background-color:\s*var\(--color-surface\)/);
     expect(select).toMatch(/border:\s*2px solid var\(--color-primary\)/);
     expect(select).toMatch(/border-radius:\s*12px/);
     expect(select).toMatch(/color:\s*var\(--color-primary-dark\)/);

@@ -70,6 +70,14 @@ The game is plain HTML, CSS and JavaScript, so there's no build step. You'll nee
 
 The game is already deployed at [hannahro15.github.io/Musical-Match-Saga](https://hannahro15.github.io/Musical-Match-Saga/), so you don't need to deploy anything. Your changes go live automatically once I've merged them.
 
+### Colour palette
+
+All shared colours are defined once in `:root` in `styles/base.css` (board and tile colours live in `:root` in `styles/game.css`).
+
+- Use `var(--color-*)` or `rgba(var(--color-*-rgb), <alpha>)` instead of hard-coded hex or `rgba()` values.
+- When changing `--color-primary`, also update `<meta name="theme-color">` in `index.html`, `privacy.html`, and `accessibility.html`, plus the URL-encoded chevron (`%23...`) inside `.timer-setting select` in `styles/home.css`.
+- Always load `styles/base.css` before `styles/accessibility-privacy.css` so shared pages reuse the same variables without redefining `:root`.
+
 ## Helping without coding
 
 Some issues, like testing with a screen reader or on different phones, need testing rather than code. For those, you don't need a pull request. Post what you found as a comment on the issue:

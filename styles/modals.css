@@ -16,7 +16,7 @@
   height: 100dvh;
   min-height: 100dvh;
   overflow-y: auto;
-  background-color: rgba(0,0,0,0.4);
+  background-color: rgba(var(--color-shadow-rgb), 0.4);
   align-items: flex-start;
   justify-content: center;
   padding-top: max(12px, env(safe-area-inset-top));
@@ -28,15 +28,15 @@
 }
 
 .modal-content {
-  background: linear-gradient(180deg, #ffffff 0%, #f0edff 100%);
-  background-color: #ffffff;
-  border: 2px solid #cfc4ff;
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-tint-alt) 100%);
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-primary-border);
   margin: auto;
   padding: 32px 24px 24px 24px;
   border-radius: 16px;
   width: 90vw;
   max-width: min(452px, 100%);
-  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 24px rgba(var(--color-shadow-rgb), 0.2);
   position: relative;
   text-align: left;
   box-sizing: border-box;
@@ -81,7 +81,7 @@
 }
 
 .close {
-  color: #666;
+  color: var(--color-icon-close);
   position: sticky;
   top: 4px;
   margin: -28px -20px -16px auto;
@@ -95,7 +95,7 @@
   font-weight: bold;
   cursor: pointer;
   transition: color 0.2s, transform 0.12s;
-  background-color: #ffffff;
+  background-color: var(--color-surface);
   border: none;
   border-radius: 50%;
   padding: 0;
@@ -105,7 +105,7 @@
 
 .close:hover,
 .close:focus {
-  color: #333;
+  color: var(--color-icon-close-hover);
   text-decoration: none;
   cursor: pointer;
 }
@@ -126,9 +126,9 @@
 
 #howToPlayModal .modal-content {
   max-width: 560px;
-  border: 2px solid #cfc4ff;
-  background: linear-gradient(180deg, #ffffff 0%, #f7f4ff 100%);
-  background-color: #ffffff;
+  border: 2px solid var(--color-primary-border);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-soft) 100%);
+  background-color: var(--color-surface);
 }
 
 #howToPlayModal h2 {
@@ -139,7 +139,7 @@
 
 .how-to-play-intro {
   text-align: center;
-  color: #4b4b63;
+  color: var(--color-text-muted);
   line-height: 1.6;
   margin: 0 16px 22px;
 }
@@ -147,7 +147,7 @@
 .how-to-play-list {
   margin: 0;
   padding: 0 8px 0 28px;
-  color: #35354d;
+  color: var(--color-text-body);
   line-height: 1.7;
 }
 
@@ -179,7 +179,7 @@
 .how-to-play-footer {
   text-align: center;
   font-weight: 600;
-  color: #5a53a2;
+  color: var(--color-primary-accent);
   margin: 20px 0 0;
 }
 
@@ -190,9 +190,9 @@
 #achievementsModal .modal-content,
 #leaderboardModal .modal-content {
   max-width: 560px;
-  border: 2px solid #cfc4ff;
-  background: linear-gradient(180deg, #ffffff 0%, #f7f4ff 100%);
-  background-color: #ffffff;
+  border: 2px solid var(--color-primary-border);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-soft) 100%);
+  background-color: var(--color-surface);
 }
 
 #leaderboardModal h2,
@@ -235,20 +235,20 @@
   flex-direction: column;
   gap: 2px;
   padding: 8px 10px;
-  border: 1px solid #c9c9d9;
+  border: 1px solid var(--color-border-neutral);
   border-radius: 8px;
-  background: #ffffff;
+  background: var(--color-surface);
 }
 
 .stat-label {
   font-size: 0.8rem;
-  color: #4b4b63;
+  color: var(--color-text-muted);
 }
 
 .stat-value {
   font-size: 1rem;
   font-weight: 700;
-  color: #2b2b45;
+  color: var(--color-text-dialog);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -272,7 +272,7 @@
   gap: 12px;
   padding: 10px 12px;
   margin: 0 0 8px;
-  border: 2px solid #c9c9d9;
+  border: 2px solid var(--color-border-neutral);
   border-radius: 8px;
 }
 
@@ -283,9 +283,9 @@
   height: 2.5rem;
   display: grid;
   place-items: center;
-  border: 2px solid #8a8aa3;
+  border: 2px solid var(--color-border-muted);
   border-radius: 50%;
-  background: #ffffff;
+  background: var(--color-surface);
   font-size: 1.25rem;
   line-height: 1;
 }
@@ -328,12 +328,12 @@
 }
 
 .achievement-unlocked .achievement-icon {
-  background: #e6e0ff;
+  background: var(--color-primary-badge-bg);
   border-color: var(--color-primary-dark);
 }
 
 .achievement-unlocked .achievement-status {
-  color: #1e7d32;
+  color: var(--color-success-text);
 }
 
 /* Locked: only the icon is faded. Name and description keep the
@@ -344,7 +344,7 @@
 
 .achievement-locked,
 .achievement-locked .achievement-status {
-  color: #4b4b63;
+  color: var(--color-text-muted);
 }
 
 #achievementToasts {
@@ -364,8 +364,8 @@
   max-width: min(420px, 100%);
   padding: 10px 16px;
   border-radius: 8px;
-  background: #2b2b45;
-  color: #fff;
+  background: var(--color-text-dialog);
+  color: var(--color-surface);
   font-size: 0.95rem;
   text-align: center;
   opacity: 0;
@@ -381,7 +381,7 @@
 
 .leaderboard-intro {
   text-align: center;
-  color: #4b4b63;
+  color: var(--color-text-muted);
   line-height: 1.6;
 }
 
@@ -393,14 +393,14 @@
 .leaderboard-table {
   width: 100%;
   border-collapse: collapse;
-  color: #35354d;
+  color: var(--color-text-body);
 }
 
 .leaderboard-table th,
 .leaderboard-table td {
   padding: 8px 6px;
   text-align: left;
-  border-bottom: 1px solid #e2dcf7;
+  border-bottom: 1px solid var(--color-border-subtle);
 }
 
 .leaderboard-table th {
@@ -450,7 +450,7 @@
 }
 
 #confirmRestartGameDialog::backdrop {
-  background-color: rgba(0, 0, 0, 0.4);
+  background-color: rgba(var(--color-shadow-rgb), 0.4);
 }
 
 #confirmRestartGameDialog[open]::backdrop {
@@ -474,7 +474,7 @@
 
 #startAgainBtn {
   background-color: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface);
 }
 
 /* =========================
@@ -482,15 +482,15 @@
    ========================= */
 
 #keepGoingModal .modal-content {
-  background: linear-gradient(180deg, #ffffff 0%, #f0edff 100%);
-  background-color: #ffffff;
-  border: 2px solid #cfc4ff;
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-tint-alt) 100%);
+  background-color: var(--color-surface);
+  border: 2px solid var(--color-primary-border);
   margin: auto;
   padding: 32px 24px 24px 24px;
   border-radius: 16px;
   width: 90vw;
   max-width: min(452px, 100%);
-  box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  box-shadow: 0 4px 24px rgba(var(--color-shadow-rgb), 0.2);
   position: relative;
   text-align: center;
   box-sizing: border-box;
@@ -594,7 +594,7 @@
 #keepGoingKeepBtn,
 .tutorial-step-action {
   background: var(--color-primary);
-  color: #fff;
+  color: var(--color-surface);
 }
 
 /* Hover — wrapped so a tap on a touch screen cannot leave the lift stuck on */
@@ -639,8 +639,8 @@
   #otherTabGoHomeBtn:hover,
   #keepGoingEndBtn:hover,
   .tutorial-step-skip:hover {
-    background: #f0edff;
-    border-color: #8f72dd;
+    background: var(--color-bg-tint-alt);
+    border-color: var(--color-primary-outline);
     color: var(--color-primary-dark);
     transform: translateY(-2px);
   }
@@ -655,7 +655,7 @@
 #otherTabGoHomeBtn:focus-visible,
 #keepGoingEndBtn:focus-visible,
 .tutorial-step-skip:focus-visible {
-  box-shadow: 0 0 0 3px #d1c4e9;
+  box-shadow: 0 0 0 3px var(--color-primary-focus-ring);
 }
 
 /* Phones: keep the two buttons side by side, main button first, sharing the
@@ -806,7 +806,7 @@
 .tutorial-step-desc {
   margin: 0 0 10px;
   line-height: 1.4;
-  color: #35354d;
+  color: var(--color-text-body);
   font-size: 0.95rem;
 }
 
@@ -814,7 +814,7 @@
   margin: 0 0 12px;
   font-size: 0.85rem;
   line-height: 1.35;
-  color: #4b4b63;
+  color: var(--color-text-muted);
 }
 
 .tutorial-step .tutorial-close {
@@ -827,15 +827,15 @@
 .tutorial-highlight {
   position: relative;
   z-index: 1;
-  outline: 3px solid #2d1b69;
+  outline: 3px solid var(--color-primary-deep);
   outline-offset: 2px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--color-surface);
 }
 
 #score-moves-wrapper .tutorial-highlight {
-  outline-color: #fff;
+  outline-color: var(--color-surface);
   outline-offset: 0;
-  box-shadow: 0 0 0 5px #2d1b69;
+  box-shadow: 0 0 0 5px var(--color-primary-deep);
 }
 
 @media (max-width: 480px) {
