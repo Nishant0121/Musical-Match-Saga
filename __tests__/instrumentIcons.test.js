@@ -53,11 +53,12 @@ describe('custom SVG instrument icons (#73)', () => {
     expect(badgeRule[1]).not.toMatch(/font-size:\s*[\d.]+em/);
   });
 
-  test('restores readable glyphs in forced-colors mode when background images are stripped', () => {
+  test('clears url() background images and restores readable glyphs in forced-colors mode', () => {
     const forcedColors = gameCss.match(/@media \(forced-colors: active\)\s*\{((?:[^{}]*\{[^}]*\})*[^{}]*)\}/);
     expect(forcedColors).not.toBeNull();
-    expect(forcedColors[1]).toMatch(/\.cell-violin,[\s\S]*\.cell-musicalnote\s*\{[^}]*color:\s*CanvasText/);
-    expect(forcedColors[1]).toMatch(/\.cell-violin,[\s\S]*\.cell-musicalnote\s*\{[^}]*font-size:\s*clamp\(/);
+    expect(forcedColors[1]).toMatch(/\.cell-violin,[\s\S]*\.cell-musicalnote,[\s\S]*\.cell-special-color-bomb\s*\{[^}]*background-image:\s*none/);
+    expect(forcedColors[1]).toMatch(/\.cell-violin,[\s\S]*\.cell-musicalnote,[\s\S]*\.cell-special-color-bomb\s*\{[^}]*color:\s*CanvasText/);
+    expect(forcedColors[1]).toMatch(/\.cell-violin,[\s\S]*\.cell-musicalnote,[\s\S]*\.cell-special-color-bomb\s*\{[^}]*font-size:\s*clamp\(/);
   });
 
   test('keeps symbol IDs in tile data and accessible instrument names in aria-label', () => {
