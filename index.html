@@ -96,9 +96,9 @@
         <div class="home-top">
             <div class="title-wrapper">
                 <h1 tabindex="-1">
-                    <span class="title-note" aria-hidden="true">🎵</span>
+                    <span class="title-note" aria-hidden="true"><img class="ui-icon" src="images/instruments/musicalnote.svg" alt=""></span>
                     <span class="title-text">Musical Match Saga</span>
-                    <span class="title-note" aria-hidden="true">🎶</span>
+                    <span class="title-note" aria-hidden="true"><img class="ui-icon" src="images/icons/notes.svg" alt=""></span>
                 </h1>
                 <p class="subtitle">Start your musical match-three adventure!</p>
                 <p class="home-description">
@@ -117,21 +117,21 @@
                 <div id="highestLevelDisplay" class="highest-level" aria-live="polite">Highest Level: 0</div>
             </div>
             <div class="menu">
-                <button id="playBtn"><span class="menu-icon" aria-hidden="true">🎮</span>Play Game</button>
+                <button id="playBtn"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/gamepad.svg" alt=""></span>Play Game</button>
                 <button id="continueBtn" class="hidden">
                     <span class="continue-main">
-                        <span class="continue-icon" aria-hidden="true">▶️</span>
+                        <span class="continue-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/play.svg" alt=""></span>
                         <span>Continue Your Adventure</span>
                     </span>
                     <span id="continueDetail" class="continue-detail"></span>
                 </button>
-                <button id="zenBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true">🧘</span>Zen mode</button>
+                <button id="zenBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/zen.svg" alt=""></span>Zen mode</button>
                 <div class="home-actions">
-                    <button id="howToPlayBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true">📖</span>How to Play</button>
-                    <button id="achievementsBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true">🏅</span>Achievements</button>
+                    <button id="howToPlayBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/book.svg" alt=""></span>How to Play</button>
+                    <button id="achievementsBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/medal.svg" alt=""></span>Achievements</button>
                 </div>
-                <button id="leaderboardBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true">🏆</span>Leaderboard</button>
-                <button id="restartGameBtn" class="home-menu-button hidden"><span class="menu-icon" aria-hidden="true">✨</span>New Game</button>
+                <button id="leaderboardBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/trophy.svg" alt=""></span>Leaderboard</button>
+                <button id="restartGameBtn" class="home-menu-button hidden"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/sparkles.svg" alt=""></span>New Game</button>
             </div>
             <div class="timer-setting">
                 <label for="timerModeSelect">Level timer</label>
@@ -151,8 +151,8 @@
                 <div class="top-bar-inner">
                     <div class="top-bar-custom">
                         <h2 id="levelDisplay" class="hidden level-center" tabindex="-1" aria-live="polite">Level 1</h2>
-                        <div id="livesDisplay" aria-live="polite"><span aria-hidden="true">❤️</span> Lives: 5</div>
-                        <button id="homeBtn" class="hidden home-btn"><span aria-hidden="true">🏠</span> Home</button>
+                        <div id="livesDisplay" aria-live="polite"><span aria-hidden="true"><img class="ui-icon" src="images/icons/heart.svg" alt=""></span> Lives: 5</div>
+                        <button id="homeBtn" class="hidden home-btn"><span aria-hidden="true"><img class="ui-icon" src="images/icons/home.svg" alt=""></span> Home</button>
                     </div>
                     <div id="objective-counters" role="group" aria-label="Objectives"></div>
                     <div class="moves-score-timer-row">
@@ -265,42 +265,42 @@
         <div id="howToPlayModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howToPlay">
             <div class="modal-content how-to-play-content">
                 <button id="closeHowToPlay" class="close" aria-label="Close">&times;</button>
-                <h2 id="howToPlay">How to Play <span aria-hidden="true">🎵</span></h2>
+                <h2 id="howToPlay">How to Play <span aria-hidden="true"><img class="ui-icon" src="images/instruments/musicalnote.svg" alt=""></span></h2>
                 <p class="how-to-play-intro">Match musical symbols, hit your objectives, and score as highly as you can
                     before time or moves run out.</p>
                 <ul class="how-to-play-list">
-                    <li><strong><span aria-hidden="true">🎮</span> Swap adjacent tiles</strong> to make a match of 3 or
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/gamepad.svg" alt=""></span> Swap adjacent tiles</strong> to make a match of 3 or
                         more.</li>
-                    <li><strong><span aria-hidden="true">📱</span> Tap a tile, then tap an adjacent one</strong> to swap
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/phone.svg" alt=""></span> Tap a tile, then tap an adjacent one</strong> to swap
                         them — or swipe a tile in the direction you want it to move.</li>
-                    <li><strong><span aria-hidden="true">🎯</span> Complete the level objectives</strong> shown above
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/target.svg" alt=""></span> Complete the level objectives</strong> shown above
                         the board before you run out of moves or time.</li>
-                    <li><strong><span aria-hidden="true">⏱️</span> Need more time?</strong> Use the Level timer setting
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/timer.svg" alt=""></span> Need more time?</strong> Use the Level timer setting
                         on the home screen to double the time or turn the timer off. With no timer, a level is only lost
                         by running out of moves, and there is no time bonus.</li>
-                    <li><strong><span aria-hidden="true">⏱️</span> The Level timer setting doesn't change
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/timer.svg" alt=""></span> The Level timer setting doesn't change
                             scoring.</strong> Time left earns the same bonus share on Normal and Extra time, so pick the
                         timer that suits you.</li>
-                    <li><strong><span aria-hidden="true">🧘</span> Zen mode</strong> has no timer, moves, lives or
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/zen.svg" alt=""></span> Zen mode</strong> has no timer, moves, lives or
                         objectives. Just match at your own pace, then choose End session to see your score, matches and
                         longest combo. Zen mode does not affect your levels, lives or Best Score.</li>
-                    <li><strong><span aria-hidden="true">🎼</span> Each level is different</strong> and may ask you to
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/score.svg" alt=""></span> Each level is different</strong> and may ask you to
                         collect specific instruments.</li>
-                    <li><strong><span aria-hidden="true">🏆</span> Bigger matches score more</strong>, and combos or
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/trophy.svg" alt=""></span> Bigger matches score more</strong>, and combos or
                         chain reactions give bonus points.</li>
-                    <li><strong><span aria-hidden="true">⚡</span> Special pieces:</strong> Match 4 in a straight line to
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/bolt.svg" alt=""></span> Special pieces:</strong> Match 4 in a straight line to
                         create a <strong>line-clear</strong> piece (↔ or ↕) that clears its whole row or column when
                         matched. Match 5 in a straight line to create a <strong>clear-all</strong> piece (★) — swap it
                         with any tile to clear every matching instrument on the board, or swap two special pieces
                         together!</li>
-                    <li><strong><span aria-hidden="true">💡</span> Plan carefully</strong> and use your moves wisely to
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/bulb.svg" alt=""></span> Plan carefully</strong> and use your moves wisely to
                         build your best score.</li>
                 </ul>
                 <p class="how-to-play-tutorial">
                     <button type="button" id="playTutorialLink" class="how-to-play-tutorial-link">Play the tutorial</button>
                 </p>
                 <p class="how-to-play-footer">Good luck and have fun building your best score! <span
-                        aria-hidden="true">✨</span></p>
+                        aria-hidden="true"><img class="ui-icon" src="images/icons/sparkles.svg" alt=""></span></p>
             </div>
         </div>
 

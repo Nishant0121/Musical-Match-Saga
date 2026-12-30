@@ -5,7 +5,7 @@ import { getHighScore, saveHighScore, saveHighestLevel, addLeaderboardEntry, sav
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { reportSaveFailureOnce, clearProgressOrReport, saveLevelStartOrReport } from './saveFailureNotice.js';
 import { stopTimer } from './timer.js';
-import { BOARD_SIZE, MOVE_BONUS, TIME_BONUS, TIMER_MODES, WIN_WAVE_DURATION_MS, WIN_WAVE_COLUMN_DELAY_MS, LEVEL_LOSE_PAUSE_MS, REDUCED_MOTION_RESULT_PAUSE_MS, RESULT_SKIP_GRACE_MS } from './constants.js';
+import { BOARD_SIZE, MOVE_BONUS, TIME_BONUS, TIMER_MODES, WIN_WAVE_DURATION_MS, WIN_WAVE_COLUMN_DELAY_MS, LEVEL_LOSE_PAUSE_MS, REDUCED_MOTION_RESULT_PAUSE_MS, RESULT_SKIP_GRACE_MS, UI_EMOJI_TO_ICON } from './constants.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, evaluateAchievements } from './achievements.js';
 import {
@@ -126,7 +126,16 @@ function launchWinCelebration(isFinalLevel) {
     symbols.forEach((symbol, index) => {
         const note = document.createElement('span');
         note.className = 'win-celebration-note';
-        note.textContent = symbol;
+        const iconSrc = UI_EMOJI_TO_ICON[symbol];
+        if (iconSrc) {
+            const img = document.createElement('img');
+            img.className = 'win-celebration-icon';
+            img.src = iconSrc;
+            img.alt = '';
+            note.appendChild(img);
+        } else {
+            note.textContent = symbol;
+        }
         const spread = symbols.length > 1 ? index / (symbols.length - 1) : 0.5;
         const leftPct = (isFinalLevel ? 12 : 20) + spread * (isFinalLevel ? 76 : 60);
         const driftPx = (index % 2 === 0 ? -1 : 1) * (14 + (index % 3) * 10);

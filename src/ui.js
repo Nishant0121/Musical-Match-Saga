@@ -1,4 +1,5 @@
 import { announce, formatScore, formatTime, prefersReducedMotion } from './utils.js';
+import { SYMBOL_TO_ICON } from './constants.js';
 import {
   gameBoardContainer,
   scoreMovesWrapper,
@@ -30,7 +31,7 @@ const livesLostFrames = new WeakMap();
 
 export function updateLivesDisplay(livesDisplay, lives, { lost = false } = {}) {
   if (!livesDisplay) { return; }
-  livesDisplay.innerHTML = `<span aria-hidden="true">❤️</span> Lives: ${lives}`;
+  livesDisplay.innerHTML = `<span aria-hidden="true"><img class="ui-icon" src="images/icons/heart.svg" alt=""></span> Lives: ${lives}`;
 
   const pendingFrame = livesLostFrames.get(livesDisplay);
   if (pendingFrame !== undefined && typeof window !== 'undefined' && typeof window.cancelAnimationFrame === 'function') {
@@ -161,16 +162,21 @@ export function updateObjectiveCounters(objectiveCountersContainer, objectives, 
       const decreased = animateChanges && Number.isFinite(previousValue) && left < previousValue;
       const classes = [];
 
+      const iconSrc = SYMBOL_TO_ICON[obj.symbol];
+      const symbolHtml = iconSrc
+        ? `<img class="ui-icon objective-icon" src="${iconSrc}" alt="" aria-hidden="true">`
+        : obj.symbol;
+
       if (left <= 0) {
         classes.push('done');
         if (decreased && previousValue > 0) { classes.push('objective-counter-complete-pop'); }
         const name = obj.label.charAt(0).toUpperCase() + obj.label.slice(1);
-        return `<span class="${classes.join(' ')}" data-value="${left}" role="img" aria-label="${name}: done"><span class="objective-symbol">${obj.symbol}</span>: ✓</span>`;
+        return `<span class="${classes.join(' ')}" data-value="${left}" role="img" aria-label="${name}: done"><span class="objective-symbol">${symbolHtml}</span>: ✓</span>`;
       }
 
       if (decreased) { classes.push('objective-counter-pulse'); }
       const classAttribute = classes.length ? ` class="${classes.join(' ')}"` : '';
-      return `<span${classAttribute} data-value="${left}">${obj.symbol}: ${left}</span>`;
+      return `<span${classAttribute} data-value="${left}"><span class="objective-symbol">${symbolHtml}</span>: ${left}</span>`;
     })
     .join('');
 }
