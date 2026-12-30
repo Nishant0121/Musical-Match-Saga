@@ -28,7 +28,7 @@
 }
 
 .modal-content {
-  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-tint-alt) 100%);
+  background: var(--color-surface);
   background-color: var(--color-surface);
   border: 2px solid var(--color-primary-border);
   margin: auto;
@@ -127,13 +127,13 @@
 #howToPlayModal .modal-content {
   max-width: 560px;
   border: 2px solid var(--color-primary-border);
-  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-soft) 100%);
+  background: var(--color-surface);
   background-color: var(--color-surface);
 }
 
 #howToPlayModal h2 {
   text-align: center;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
   margin-bottom: 12px;
 }
 
@@ -191,14 +191,14 @@
 #leaderboardModal .modal-content {
   max-width: 560px;
   border: 2px solid var(--color-primary-border);
-  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-soft) 100%);
+  background: var(--color-surface);
   background-color: var(--color-surface);
 }
 
 #leaderboardModal h2,
 #achievementsModal h2 {
   text-align: center;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
   margin-bottom: 12px;
 }
 
@@ -459,7 +459,7 @@
 
 #confirmRestartGameDialog h2 {
   margin-bottom: 12px;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
 #confirmRestartGameDialog p {
@@ -482,7 +482,7 @@
    ========================= */
 
 #keepGoingModal .modal-content {
-  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-bg-tint-alt) 100%);
+  background: var(--color-surface);
   background-color: var(--color-surface);
   border: 2px solid var(--color-primary-border);
   margin: auto;
@@ -514,7 +514,7 @@
   margin-top: 0;
   margin-bottom: 12px;
   text-align: center;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
 }
 
 #zenSummaryModal p {
@@ -523,22 +523,22 @@
   text-align: center;
 }
 
-#nextLevelModal h2 { margin-bottom: 12px; color: var(--color-primary); }
+#nextLevelModal h2 { margin-bottom: 12px; color: var(--color-primary-dark); }
 #nextLevelModal p { margin-bottom: 24px; }
 
-#restartLevelModal h2 { margin-bottom: 12px; color: var(--color-primary); }
+#restartLevelModal h2 { margin-bottom: 12px; color: var(--color-primary-dark); }
 #restartLevelModal p { margin-bottom: 24px; }
 
-#gameOverModal h2 { margin-bottom: 12px; color: var(--color-primary); }
+#gameOverModal h2 { margin-bottom: 12px; color: var(--color-primary-dark); }
 #gameOverModal p { margin-bottom: 24px; }
 
-#congratsModal h2 { margin-bottom: 12px; color: var(--color-primary); }
+#congratsModal h2 { margin-bottom: 12px; color: var(--color-primary-dark); }
 #congratsModal p { margin-bottom: 16px; }
 
-#otherTabModal h2 { margin-bottom: 12px; color: var(--color-primary); }
+#otherTabModal h2 { margin-bottom: 12px; color: var(--color-primary-dark); }
 #otherTabModal p { margin-bottom: 24px; }
 
-#keepGoingModal h2 { margin-bottom: 12px; color: var(--color-primary); }
+#keepGoingModal h2 { margin-bottom: 12px; color: var(--color-primary-dark); }
 
 /* =========================
    MODAL BUTTONS
@@ -799,7 +799,7 @@
 .tutorial-step-title {
   margin: 0 0 8px;
   padding-inline: 40px;
-  color: var(--color-primary);
+  color: var(--color-primary-dark);
   line-height: 1.25;
 }
 

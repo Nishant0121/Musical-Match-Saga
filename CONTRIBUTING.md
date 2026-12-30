@@ -74,7 +74,25 @@ The game is already deployed at [hannahro15.github.io/Musical-Match-Saga](https:
 
 All shared colours are defined once in `:root` in `styles/base.css` (board and tile colours live in `:root` in `styles/game.css`).
 
+| Variable | Value | Used for |
+| --- | --- | --- |
+| `--color-bg` | `linear-gradient(160deg, #ede7fa 0%, #ddd0f7 50%, #e4dcf7 100%)` | Lilac page background |
+| `--color-surface` | `#ffffff` | Cards, dialogs, stat pills (plain white) |
+| `--color-surface-soft` | `#f7f4ff` | Rows inside cards |
+| `--color-line` | `#e4dcf7` | Hairline decorative borders |
+| `--color-primary` | `#6c5ce7` | Filled buttons with white text (4.9:1) |
+| `--color-primary-dark` | `#5849c7` | Purple text, headings, links (6.6:1 on white, 4.5:1+ on lilac), hover fill, focus ring |
+| `--color-header` | `linear-gradient(135deg, #5849c7 0%, #6f3fe0 100%)` | Game header band |
+| `--color-primary-soft` | `#f0edff` | Objectives pill, unlocked chips, soft highlights |
+| `--color-primary-line` | `#8f72dd` | Decorative 2px borders |
+| `--color-text` | `#2d1b69` | Body text and stat values (14.3:1 on white, 9.8:1+ on lilac) |
+| `--color-text-muted` | `#4b4b63` | Tagline, labels, footer (5.8:1+) |
+| `--color-success-bg` / `--color-success` | `#dff5ea` / `#1f6b4a` | Win accents, column-clear badge |
+| `--color-warning-bg` / `--color-warning` | `#ffe2cc` / `#8a3f0f` | Warnings, low-time/low-moves, invalid swap, colour-bomb badge |
+| `--color-zen-bg` | `linear-gradient(170deg, #f1faf4, #e2f4ea)` | Zen mode background |
+
 - Use `var(--color-*)` or `rgba(var(--color-*-rgb), <alpha>)` instead of hard-coded hex or `rgba()` values.
+- Avoid `#6c5ce7` as text on lilac (3.3–4.0:1); use `--color-primary-dark` instead.
 - When changing `--color-primary`, also update `<meta name="theme-color">` in `index.html`, `privacy.html`, and `accessibility.html`, plus the URL-encoded chevron (`%23...`) inside `.timer-setting select` in `styles/home.css`.
 - Always load `styles/base.css` before `styles/accessibility-privacy.css` so shared pages reuse the same variables without redefining `:root`.
 
