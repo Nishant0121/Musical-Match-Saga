@@ -10,6 +10,8 @@ jest.mock('../src/storage.js', () => ({
   loadGameProgress: jest.fn(() => null),
   clearGameProgress: jest.fn(),
   saveGameProgress: jest.fn(),
+  loadStats: jest.fn(jest.requireActual('../src/storage.js').loadStats),
+  saveStats: jest.fn(() => true),
   saveLevelStart: jest.fn(() => true),
   saveTimerMode: jest.fn(() => true),
   getLeaderboard: jest.fn(() => []),
