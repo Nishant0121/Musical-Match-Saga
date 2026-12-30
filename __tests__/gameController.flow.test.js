@@ -2083,6 +2083,24 @@ describe('gameController flow', () => {
       expect(dom.leaderboardModal.classList.contains('hidden')).toBe(true);
       expect(document.activeElement).toBe(dom.leaderboardBtn);
     });
+
+    test('Escape and showMenu({ moveFocus: false }) close Leaderboard and return focus to its button', () => {
+      dom.leaderboardModal.appendChild(dom.closeLeaderboard);
+      document.body.append(dom.leaderboardBtn, dom.leaderboardModal);
+      dom.leaderboardBtn.focus();
+
+      showLeaderboard();
+      expect(document.activeElement).toBe(dom.closeLeaderboard);
+
+      dom.leaderboardModal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(dom.leaderboardModal.classList.contains('hidden')).toBe(true);
+      expect(document.activeElement).toBe(dom.leaderboardBtn);
+
+      showLeaderboard();
+      showMenu({ moveFocus: false });
+      expect(dom.leaderboardModal.classList.contains('hidden')).toBe(true);
+      expect(document.activeElement).toBe(dom.leaderboardBtn);
+    });
   });
 
   test('does not consume moves, time, or lives while the tutorial is shown and populates level-1 preview HUD', () => {

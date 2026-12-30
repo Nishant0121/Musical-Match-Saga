@@ -253,22 +253,12 @@ describe('script.js entry point', () => {
     expect(gc.startGame).not.toHaveBeenCalled();
   });
 
-  test('Leaderboard button opens its dialog, and close and Escape hide it', () => {
+  test('Leaderboard button opens its dialog and close hides it (Esc is handled by modal.js)', () => {
     byId('leaderboardBtn').click();
     expect(gc.showLeaderboard).toHaveBeenCalledTimes(1);
 
     byId('closeLeaderboard').click();
     expect(gc.hideLeaderboard).toHaveBeenCalledTimes(1);
-
-    byId('leaderboardModal').dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })
-    );
-    expect(gc.hideLeaderboard).toHaveBeenCalledTimes(2);
-
-    byId('leaderboardModal').dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
-    );
-    expect(gc.hideLeaderboard).toHaveBeenCalledTimes(2);
   });
 
   test('restart modal buttons restart the level or hide the modal', () => {

@@ -5,6 +5,7 @@ import { getHighScore, saveHighScore, saveHighestLevel, addLeaderboardEntry, sav
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { reportSaveFailureOnce, clearProgressOrReport, saveLevelStartOrReport } from './saveFailureNotice.js';
 import { stopTimer } from './timer.js';
+import { openModal } from './modal.js';
 import { BOARD_SIZE, MOVE_BONUS, TIME_BONUS, TIMER_MODES, WIN_WAVE_DURATION_MS, WIN_WAVE_COLUMN_DELAY_MS, LEVEL_LOSE_PAUSE_MS, REDUCED_MOTION_RESULT_PAUSE_MS, RESULT_SKIP_GRACE_MS, UI_EMOJI_TO_ICON } from './constants.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, evaluateAchievements } from './achievements.js';
@@ -293,7 +294,9 @@ export async function handleLevelWin({ celebrate = false } = {}) {
             }
             toggleNewBest(congratsNewBest, isNewBest);
             showLeaderboardRank(congratsLeaderboardRank, rank);
-            if (congratsModal) { congratsModal.classList.remove('hidden'); }
+            if (congratsModal) {
+                openModal(congratsModal, { dismissable: false });
+            }
             launchWinCelebration(true);
             announce(isNewBest
                 ? `Congratulations! You completed all levels. New best score: ${formatScore(finalScore)}!`
@@ -331,7 +334,9 @@ export async function handleLevelWin({ celebrate = false } = {}) {
             levelBest.classList.remove('hidden');
         }
         toggleNewBest(newLevelBest, levelBestResult.isNewBest);
-        if (nextLevelModal) { nextLevelModal.classList.remove('hidden'); }
+        if (nextLevelModal) {
+            openModal(nextLevelModal, { initialFocus: confirmNextLevelBtn, dismissable: false });
+        }
         if (confirmNextLevelBtn) { confirmNextLevelBtn.classList.remove('hidden'); }
         launchWinCelebration(false);
         announce(`Level ${level} complete! Score: ${formatScore(score)}.${levelBestResult.isNewBest ? ' New level best!' : ''} Ready for the next challenge.`);
@@ -390,7 +395,7 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
             toggleNewBest(gameOverNewBest, isNewBest);
             showLeaderboardRank(gameOverLeaderboardRank, rank);
             if (gameOverModal) {
-                gameOverModal.classList.remove('hidden');
+                openModal(gameOverModal, { dismissable: false });
             }
             announce(isNewBest
                 ? `Game over on level ${level}. New best score: ${formatScore(finalScore)}!`
@@ -413,14 +418,14 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
     const lives = gameState.lives;
     await showResult(() => {
         // Toggle UI elements for restart
-        if (restartContainer) {
-            restartContainer.classList.remove('hidden');
-        }
         if (restartBtn) {
             restartBtn.classList.remove('hidden');
         }
         if (nextLevelBtn) {
             nextLevelBtn.classList.add('hidden');
+        }
+        if (restartContainer) {
+            openModal(restartContainer, { initialFocus: restartBtn, dismissable: false });
         }
         announce(`Level failed. You have ${lives} ${lives === 1 ? 'life' : 'lives'} remaining.`);
     }, { pause });

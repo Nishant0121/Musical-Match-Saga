@@ -47,6 +47,7 @@ import { autoSaveProgress, endZenSession } from './gameController.js';
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { recordSwap, recordMatchInfo, recordMatchGroup, recordChain, recordClearAll, evaluateAchievements } from './achievements.js';
 import { pauseTimerForModal } from './timer.js';
+import { openModal } from './modal.js';
 import {
   confirmNextLevelBtn,
   confirmRestartBtn,
@@ -1067,7 +1068,6 @@ function showKeepGoingModal(reshuffled = false) {
   if (keepGoingModal) {
     // The dialog covers the board, so it says when the last move also shuffled it.
     const shuffleText = reshuffled ? ' and the board has been shuffled' : '';
-    keepGoingModal.classList.remove('hidden');
 
     if (keepGoingDescription) {
       keepGoingDescription.textContent = `You've run out of moves${shuffleText}. Keep going with +${KEEP_GOING_MOVES} moves or end the level?`;
@@ -1075,8 +1075,12 @@ function showKeepGoingModal(reshuffled = false) {
 
     if (keepGoingKeepBtn) {
       keepGoingKeepBtn.textContent = `Keep Going (+${KEEP_GOING_MOVES} moves)`;
-      keepGoingKeepBtn.focus();
     }
+
+    openModal(keepGoingModal, {
+      initialFocus: keepGoingKeepBtn,
+      dismissable: false
+    });
 
     announce(
       `You have run out of moves${shuffleText}. Choose Keep Going with +${KEEP_GOING_MOVES} moves or End the Level.`
