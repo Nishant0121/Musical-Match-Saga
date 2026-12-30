@@ -211,6 +211,55 @@
    ACHIEVEMENTS MODAL
    ========================= */
 
+.stats-section {
+  margin: 0 0 18px;
+}
+
+.stats-section h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+  color: var(--color-primary-dark);
+}
+
+.stats-grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid #c9c9d9;
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.stat-label {
+  font-size: 0.8rem;
+  color: #4b4b63;
+}
+
+.stat-value {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #2b2b45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 #achievementsList {
   list-style: none;
   padding: 0;
@@ -894,8 +943,19 @@
 
   /* Achievement rows and badge circles keep a visible edge. */
   .achievement-badge,
-  .achievement-icon {
+  .achievement-icon,
+  .stat-item {
     border-color: CanvasText;
+  }
+
+  .stat-item {
+    background: Canvas;
+    color: CanvasText;
+  }
+
+  .stat-label,
+  .stat-value {
+    color: CanvasText;
   }
 
   .achievement-unlocked .achievement-icon {

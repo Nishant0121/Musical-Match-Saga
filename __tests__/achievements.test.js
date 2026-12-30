@@ -5,6 +5,7 @@ jest.mock('../src/domElements.js', () => new Proxy({}, {
   get(_target, property) {
     const ids = {
       achievementsList: 'achievementsList',
+      statsList: 'statsList',
       achievementToasts: 'achievementToasts'
     };
     return ids[property] ? globalThis.document.getElementById(ids[property]) : undefined;
@@ -23,14 +24,23 @@ import {
   recordLevelWin,
   evaluateAchievements,
   resetAchievementsProgress,
-  renderAchievementsScreen
+  renderAchievementsScreen,
+  getStats,
+  resetStatsCache,
+  recordGamePlayed,
+  recordLevelWonStat,
+  recordComboStat,
+  recordTilesMatched,
+  getFavouriteInstrument,
+  renderStatsSection
 } from '../src/achievements.js';
-import { getUnlockedAchievements, saveUnlockedAchievements } from '../src/storage.js';
+import { getUnlockedAchievements, saveUnlockedAchievements, loadStats } from '../src/storage.js';
 import { LEVELS } from '../src/levels.js';
 
 beforeEach(() => {
   localStorage.clear();
   resetAchievementsProgress();
+  resetStatsCache();
 });
 
 test('the list has at least eight achievements, each with id, name, icon, description and check', () => {
@@ -233,4 +243,72 @@ test('achievements screen shows a badge icon and the status beside the name', ()
   const lockedStatus = locked.querySelector('.achievement-header .achievement-status');
   expect(lockedStatus.textContent).toBe('Locked');
   expect(lockedStatus.querySelector('.achievement-tick')).toBeNull();
+});
+
+describe('player statistics', () => {
+  test('counts games played, levels won, biggest combo, tiles matched, and favourite instrument', () => {
+    recordGamePlayed();
+    recordGamePlayed();
+    recordLevelWonStat();
+    recordComboStat(2);
+    recordComboStat(4);
+    recordComboStat(3); // lower than 4, must not overwrite
+    recordTilesMatched({ '🎻': 5, '🎹': 8 });
+    recordTilesMatched({ '🎻': 6 });
+
+    expect(getStats()).toEqual(expect.objectContaining({
+      gamesPlayed: 2,
+      levelsWon: 1,
+      biggestCombo: 4,
+      tilesMatched: 19,
+      instruments: { '🎻': 11, '🎹': 8 }
+    }));
+    expect(getFavouriteInstrument()).toEqual({
+      symbol: '🎻',
+      name: 'Violin',
+      count: 11
+    });
+    expect(loadStats().tilesMatched).toBe(19);
+  });
+
+  test('continues counting in memory when localStorage is blocked', () => {
+    const setSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('blocked');
+    });
+    try {
+      recordGamePlayed();
+      recordLevelWonStat();
+      recordComboStat(3);
+      recordTilesMatched({ '🎺': 4 });
+      expect(getStats()).toEqual(expect.objectContaining({
+        gamesPlayed: 1,
+        levelsWon: 1,
+        biggestCombo: 3,
+        tilesMatched: 4
+      }));
+    } finally {
+      setSpy.mockRestore();
+    }
+  });
+
+  test('renderStatsSection displays plain-text stats and favourite instrument icon + name', () => {
+    const list = document.createElement('ul');
+    renderStatsSection(list);
+    expect(list.textContent).toContain('None yet');
+
+    recordGamePlayed();
+    recordLevelWonStat();
+    recordComboStat(5);
+    recordTilesMatched({ '🥁': 7, '🎷': 2 });
+    renderStatsSection(list);
+
+    const text = list.textContent;
+    expect(text).toContain('Games played1');
+    expect(text).toContain('Levels won1');
+    expect(text).toContain('Biggest combo5');
+    expect(text).toContain('Tiles matched9');
+    expect(text).toContain('Favourite instrument');
+    expect(text).toContain('Drum');
+    expect(list.querySelector('img.ui-icon')?.getAttribute('src')).toBe('images/instruments/drum.svg');
+  });
 });

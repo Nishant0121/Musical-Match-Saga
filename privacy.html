@@ -22,21 +22,21 @@
   <main>
     <header>
       <h1>Privacy Policy</h1>
-      <p>Last updated: 28 December 2026</p>
+      <p>Last updated: 30 December 2026</p>
     </header>
   
     <section>
       <p>This policy describes how the Musical Match Saga web game (“this game”) handles information when you play it in
         your browser.</p>
       <p><strong>In short: the game has no accounts and no analytics, advertising or tracking code. Your progress, timer
-          setting, leaderboard, level best scores, best Zen score, achievements and whether you've seen the tutorial are
-          saved in your browser's <code>localStorage</code> for this site and are not sent anywhere by the
-          game.</strong></p>
+          setting, leaderboard, level best scores, best Zen score, achievements, player statistics and whether you've seen
+          the tutorial are saved in your browser's <code>localStorage</code> for this site and are not sent anywhere by
+          the game.</strong></p>
     </section>
   
   
     <h2>What is stored in your browser</h2>
-    <p>The game saves data under up to eight <code>localStorage</code> keys for this site:</p>
+    <p>The game saves data under up to nine <code>localStorage</code> keys for this site:</p>
     <ul>
       <li>
         <code>musicalMatchSaga</code> stores your saved game progress, including:
@@ -74,6 +74,12 @@
         <code>musicalMatchSaga.achievements</code> stores which achievements you've unlocked.
       </li>
       <li>
+        <code>musicalMatchSaga.stats</code> stores your overall player statistics: games played, levels won, biggest
+        combo, total tiles matched, and how many times each instrument was matched (to show your favourite instrument),
+        along with a version number. It is kept separate from your saved game, so starting a new game does not remove
+        it.
+      </li>
+      <li>
         <code>musicalMatchSaga.tutorialCompleted</code> remembers that you've seen the tutorial, so it isn't shown again.
       </li>
     </ul>
@@ -100,8 +106,9 @@
     <h2>Your choices</h2>
     <ul>
       <li>You can remove your saved progress at any time by clearing this site's data in your browser's settings. Your
-        high score, highest level, any saved level, your level best scores, your best Zen score, your achievements and
-        your leaderboard will be lost, your timer setting will go back to Normal, and the tutorial will show again.</li>
+        high score, highest level, any saved level, your level best scores, your best Zen score, your achievements,
+        your player statistics and your leaderboard will be lost, your timer setting will go back to Normal, and the
+        tutorial will show again.</li>
       <li>Data in <code>localStorage</code> stays on the device and browser you used, and is not shared between devices.
       </li>
     </ul>

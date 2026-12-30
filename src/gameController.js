@@ -32,6 +32,7 @@ import { handleLevelWin, handleLevelLose, restoreBestScoreAtStart } from './leve
 import { setGameBoardRef, boardEventHandlers } from './boardEventHandlers.js';
 import { startTimer, stopTimer, pauseTimerForModal } from './timer.js';
 import { showKeepGoingModal, checkWinCondition } from './boardController.js';
+import { recordGamePlayed } from './achievements.js';
 import { wireUpCellEvents } from './events.js';
 import { showElement, hideElement, announce, formatScore } from './utils.js';
 import { reportSaveFailureOnce, showNotice, clearProgressOrReport, saveLevelStartOrReport } from './saveFailureNotice.js';
@@ -668,6 +669,7 @@ export function startGame() {
   otherTabChangePending = false;
 
   resetGame();
+  recordGamePlayed();
   const cleared = clearProgressOrReport(); // Clear any saved progress when starting new game
   showGameUI();
 
@@ -747,6 +749,7 @@ export function startZenMode() {
   setSelectedCell(null);
 
   resetZenState();
+  recordGamePlayed();
   zenBestAtStart = getZenBestScore();
   showGameUI();
 

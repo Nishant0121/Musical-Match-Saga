@@ -1,10 +1,12 @@
 // achievements.js - Achievement definitions, unlock tracking and the
 // achievements screen rendering.
 import { LEVELS } from './levels.js';
-import { UI_EMOJI_TO_ICON } from './constants.js';
-import { getUnlockedAchievements, saveUnlockedAchievements } from './storage.js';
+import { SYMBOLS, SYMBOL_TO_NAME, SYMBOL_TO_ICON, UI_EMOJI_TO_ICON } from './constants.js';
+import { getUnlockedAchievements, saveUnlockedAchievements, loadStats, saveStats } from './storage.js';
+import { formatScore } from './utils.js';
 import {
   achievementsList,
+  statsList,
   achievementToasts
 } from './domElements.js';
 
@@ -225,7 +227,137 @@ function showUnlockToast(achievement) {
 // or unlocked state beside the name) into the given element, or
 // #achievementsList. The icon and tick are decorative: screen readers hear
 // the name, description and Locked/Unlocked word.
+// Live player statistics cached in memory so counts still update during the
+// current visit even if localStorage is blocked.
+let liveStats = null;
+
+function ensureStats() {
+  if (liveStats === null) {
+    liveStats = loadStats();
+  }
+  return liveStats;
+}
+
+export function getStats() {
+  const stats = ensureStats();
+  return {
+    ...stats,
+    instruments: { ...stats.instruments }
+  };
+}
+
+export function resetStatsCache() {
+  liveStats = null;
+}
+
+export function recordGamePlayed() {
+  const stats = ensureStats();
+  stats.gamesPlayed += 1;
+  saveStats(stats);
+}
+
+export function recordLevelWonStat() {
+  const stats = ensureStats();
+  stats.levelsWon += 1;
+  saveStats(stats);
+}
+
+export function recordComboStat(chainCount) {
+  if (!Number.isInteger(chainCount) || chainCount <= 0) { return; }
+  const stats = ensureStats();
+  if (chainCount > stats.biggestCombo) {
+    stats.biggestCombo = chainCount;
+    saveStats(stats);
+  }
+}
+
+export function recordTilesMatched(symbolCounts) {
+  if (!symbolCounts || typeof symbolCounts !== 'object') { return; }
+  const stats = ensureStats();
+  let changed = false;
+  for (const symbol of SYMBOLS) {
+    const count = symbolCounts[symbol];
+    if (Number.isInteger(count) && count > 0) {
+      stats.instruments[symbol] = (stats.instruments[symbol] || 0) + count;
+      stats.tilesMatched += count;
+      changed = true;
+    }
+  }
+  if (changed) {
+    saveStats(stats);
+  }
+}
+
+export function getFavouriteInstrument(stats = ensureStats()) {
+  let bestSymbol = null;
+  let bestCount = 0;
+  for (const symbol of SYMBOLS) {
+    const count = stats?.instruments?.[symbol] || 0;
+    if (count > bestCount) {
+      bestCount = count;
+      bestSymbol = symbol;
+    }
+  }
+  if (!bestSymbol) { return null; }
+  return {
+    symbol: bestSymbol,
+    name: SYMBOL_TO_NAME[bestSymbol] || bestSymbol,
+    count: bestCount
+  };
+}
+
+export function renderStatsSection(listEl) {
+  const el = listEl || statsList;
+  if (!el || typeof document === 'undefined') { return; }
+  const stats = getStats();
+  const favourite = getFavouriteInstrument(stats);
+
+  const items = [
+    { label: 'Games played', value: formatScore(stats.gamesPlayed) },
+    { label: 'Levels won', value: formatScore(stats.levelsWon) },
+    { label: 'Biggest combo', value: formatScore(stats.biggestCombo) },
+    { label: 'Tiles matched', value: formatScore(stats.tilesMatched) },
+    { label: 'Favourite instrument', favourite }
+  ];
+
+  el.innerHTML = '';
+  for (const entry of items) {
+    const item = document.createElement('li');
+    item.className = 'stat-item';
+
+    const label = document.createElement('span');
+    label.className = 'stat-label';
+    label.textContent = entry.label;
+
+    const value = document.createElement('span');
+    value.className = 'stat-value';
+    if ('favourite' in entry) {
+      if (entry.favourite) {
+        const iconSrc = SYMBOL_TO_ICON[entry.favourite.symbol];
+        if (iconSrc) {
+          const img = document.createElement('img');
+          img.className = 'ui-icon';
+          img.src = iconSrc;
+          img.alt = '';
+          img.setAttribute('aria-hidden', 'true');
+          value.appendChild(img);
+          value.appendChild(document.createTextNode(' '));
+        }
+        value.appendChild(document.createTextNode(entry.favourite.name));
+      } else {
+        value.textContent = 'None yet';
+      }
+    } else {
+      value.textContent = entry.value;
+    }
+
+    item.append(label, value);
+    el.appendChild(item);
+  }
+}
+
 export function renderAchievementsScreen(listEl) {
+  renderStatsSection();
   const el = listEl || achievementsList;
   if (!el || typeof document === 'undefined') { return; }
   const unlocked = getUnlockedAchievements();

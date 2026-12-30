@@ -7,7 +7,7 @@ import { reportSaveFailureOnce, clearProgressOrReport, saveLevelStartOrReport } 
 import { stopTimer } from './timer.js';
 import { BOARD_SIZE, MOVE_BONUS, TIME_BONUS, TIMER_MODES, WIN_WAVE_DURATION_MS, WIN_WAVE_COLUMN_DELAY_MS, LEVEL_LOSE_PAUSE_MS, REDUCED_MOTION_RESULT_PAUSE_MS, RESULT_SKIP_GRACE_MS, UI_EMOJI_TO_ICON } from './constants.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
-import { recordLevelWin, evaluateAchievements } from './achievements.js';
+import { recordLevelWin, recordLevelWonStat, evaluateAchievements } from './achievements.js';
 import {
     confirmNextLevelBtn,
     congratsFinalScore,
@@ -262,6 +262,7 @@ export async function handleLevelWin({ celebrate = false } = {}) {
     stopTimer(gameState);
     const isFinalLevel = gameState.level >= LEVELS.length;
     recordLevelWin(gameState.level, gameState.movesLeft);
+    recordLevelWonStat();
     evaluateAchievements();
     applyWinBonus();
     // gameState.totalScore is already kept live in sync with each

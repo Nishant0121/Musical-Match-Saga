@@ -38,6 +38,8 @@ jest.mock('../src/storage.js', () => ({
   saveLevelBest: jest.fn((_level, score) => ({ best: score, isNewBest: false, saved: true })),
   getUnlockedAchievements: jest.fn(() => []),
   saveUnlockedAchievements: jest.fn(() => true),
+  loadStats: jest.fn(() => ({ version: 1, gamesPlayed: 0, levelsWon: 0, biggestCombo: 0, tilesMatched: 0, instruments: {} })),
+  saveStats: jest.fn(() => true),
   canSave: jest.fn(() => true),
   hasTutorialCompleted: jest.fn(() => true),
   markTutorialCompleted: jest.fn(),
