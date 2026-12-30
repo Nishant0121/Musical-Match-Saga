@@ -138,3 +138,5 @@ export const WIN_WAVE_COLUMN_DELAY_MS = 120;
 export const LEVEL_LOSE_PAUSE_MS = 800;
 export const REDUCED_MOTION_RESULT_PAUSE_MS = 500;
 export const RESULT_SKIP_GRACE_MS = 300;
+// How long a player can stay idle during a level before a valid swap is highlighted.
+export const HINT_IDLE_DELAY_MS = 5000;
