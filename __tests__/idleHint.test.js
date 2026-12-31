@@ -252,6 +252,16 @@ describe('idle hint', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\)\s*\{[\s\S]*\.cell\.hint\s*\{[^}]*animation:\s*none !important[\s\S]*outline:/);
   });
 
+  test('starts the idle hint timer when a level starts', () => {
+    const source = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'gameController.js'), 'utf8');
+    expect(source).toMatch(/function startCountdownWhenReady\(\) \{\s*resetHintTimer\(\);/);
+  });
+
+  test('stops the idle hint when the clock runs out', () => {
+    const source = fs.readFileSync(path.resolve(__dirname, '..', 'src', 'gameController.js'), 'utf8');
+    expect(source).toMatch(/stopHintTimer\(\);\s*handleLevelLose\(dom\.restartLevelModal/);
+  });
+
   test('mentions idle hints in How to Play', () => {
     const html = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
     expect(html).toMatch(/Need a hint\?/);
