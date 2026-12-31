@@ -32,7 +32,7 @@ import { handleLevelWin, handleLevelLose, restoreBestScoreAtStart } from './leve
 import { setGameBoardRef, boardEventHandlers } from './boardEventHandlers.js';
 import { startTimer, stopTimer, pauseTimerForModal } from './timer.js';
 import { openModal, closeModal } from './modal.js';
-import { showKeepGoingModal, checkWinCondition } from './boardController.js';
+import { showKeepGoingModal, checkWinCondition, resetHintTimer, stopHintTimer } from './boardController.js';
 import { recordGamePlayed } from './achievements.js';
 import { wireUpCellEvents } from './events.js';
 import { showElement, hideElement, announce, formatScore } from './utils.js';
@@ -119,6 +119,7 @@ function playLevelTransition(transition, onReady) {
 }
 
 function startCountdownWhenReady() {
+  resetHintTimer();
   if (isZenMode() || !gameState.timerActive || gameState.levelComplete || gameState.timerMode === 'off') {return;}
   // Visibility can pause a level even before its countdown interval exists.
   const wasPaused = gameState.timerPaused;
@@ -497,7 +498,10 @@ export function restartTimerForLevel() {
   startTimer(
     gameState,
     dom.timerDisplay,
-    () => handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn, { pause: true })
+    () => {
+      stopHintTimer();
+      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn, { pause: true });
+    }
   );
 }
 
