@@ -372,7 +372,8 @@ function init() {
     dom.timerModeSelect.addEventListener('change', () => setTimerMode(dom.timerModeSelect.value));
   }
 
-  // Theme setting (separate from the saved game)
+  // applyTheme.js has already set the saved theme before the first paint.
+  // Keep the selector in sync and apply subsequent changes.
   const initialTheme = applyTheme(getTheme());
   if (dom.themeSelect) {
     dom.themeSelect.value = initialTheme;
