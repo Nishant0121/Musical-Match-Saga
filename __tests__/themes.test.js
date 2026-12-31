@@ -132,3 +132,58 @@ describe('dark and high-contrast themes (#85)', () => {
     expect(privacyHtml).toContain('musicalMatchSaga.theme');
   });
 });
+
+
+describe('apply saved theme before the page is drawn (#840)', () => {
+  function applySavedTheme() {
+    jest.isolateModules(() => { require('../src/applyTheme.js'); });
+  }
+
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+  });
+
+  test.each(['light', 'dark', 'high-contrast'])('applies the saved %s theme', (theme) => {
+    localStorage.setItem('musicalMatchSaga.theme', theme);
+    applySavedTheme();
+    expect(document.documentElement.dataset.theme).toBe(theme);
+  });
+
+  test.each(['system', 'unknown', null])('does nothing for the saved value %s', (theme) => {
+    if (theme !== null) {localStorage.setItem('musicalMatchSaga.theme', theme);}
+    applySavedTheme();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  test('does nothing when local storage is blocked', () => {
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Access denied', 'SecurityError');
+    });
+    expect(applySavedTheme).not.toThrow();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
+  });
+
+  test.each(['index.html', 'privacy.html', 'accessibility.html', '404.html'])(
+    '%s loads the plain script before stylesheets', (page) => {
+      const html = fs.readFileSync(path.join(rootDir, page), 'utf8');
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      const src = page === '404.html' ? '/Musical-Match-Saga/src/applyTheme.js' : 'src/applyTheme.js';
+      const script = doc.head.querySelector(`script[src="${src}"]`);
+      expect(script).not.toBeNull();
+      expect(script.hasAttribute('defer')).toBe(false);
+      expect(script.hasAttribute('async')).toBe(false);
+      expect(script.getAttribute('type')).not.toBe('module');
+      const headElements = Array.from(doc.head.children);
+      expect(headElements.indexOf(script)).toBeLessThan(
+        headElements.indexOf(doc.head.querySelector('link[rel="stylesheet"]'))
+      );
+    }
+  );
+});
