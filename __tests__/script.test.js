@@ -49,6 +49,7 @@ jest.mock('../src/gameController.js', () => ({
   hideLevelMap: jest.fn(),
   returnToLevelMap: jest.fn(),
   setTimerMode: jest.fn(),
+  setPendingTimerMode: jest.fn(),
   useThisTab: jest.fn(),
   leaveForOtherTab: jest.fn(),
   restartTimerForLevel: jest.fn(),
@@ -408,11 +409,27 @@ describe('script.js entry point', () => {
     expect(localStorage.getItem('musicalMatchSaga.theme')).toBe('system');
   });
 
-  test('storage events for timerMode and theme sync radio buttons and state across tabs (#235)', () => {
+  test('storage events for timerMode and theme sync radio buttons and defer timer changes during an active level (#235)', () => {
+    // On the home screen, timerMode applies straight away.
+    byId('game-board-container').classList.add('hidden');
+    gameState.timerMode = 'normal';
     localStorage.setItem('musicalMatchSaga.timerMode', 'off');
     window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.timerMode' }));
     expect(gameState.timerMode).toBe('off');
+    expect(gc.setPendingTimerMode).toHaveBeenCalledWith(null);
     expect(document.querySelector('input[name="timerMode"]:checked')?.value).toBe('off');
+
+    // During an active level, keep the active level's timerMode unchanged and defer until next level.
+    gc.setPendingTimerMode.mockClear();
+    gameState.timerMode = 'normal';
+    gameState.levelComplete = false;
+    byId('game-board-container').classList.remove('hidden');
+    localStorage.setItem('musicalMatchSaga.timerMode', 'extra');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.timerMode' }));
+    expect(gameState.timerMode).toBe('normal');
+    expect(gc.setPendingTimerMode).toHaveBeenCalledWith('extra');
+    expect(document.querySelector('input[name="timerMode"]:checked')?.value).toBe('extra');
+    byId('game-board-container').classList.add('hidden');
 
     localStorage.setItem('musicalMatchSaga.theme', 'dark');
     window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.theme' }));
@@ -427,7 +444,7 @@ describe('script.js entry point', () => {
   });
 
   test('opening Settings checks the saved timer and theme options (#235)', () => {
-    gameState.timerMode = 'extra';
+    localStorage.setItem('musicalMatchSaga.timerMode', 'extra');
     localStorage.setItem('musicalMatchSaga.theme', 'high-contrast');
 
     byId('settingsBtn').click();
@@ -435,8 +452,9 @@ describe('script.js entry point', () => {
     expect(document.querySelector('input[name="theme"]:checked')?.value).toBe('high-contrast');
 
     byId('closeSettings').click();
-    gameState.timerMode = 'normal';
+    localStorage.removeItem('musicalMatchSaga.timerMode');
     localStorage.removeItem('musicalMatchSaga.theme');
+    gameState.timerMode = 'normal';
     window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.theme' }));
   });
 

@@ -31,6 +31,7 @@ import {
   hideLevelMap,
   returnToLevelMap,
   setTimerMode,
+  setPendingTimerMode,
   useThisTab,
   leaveForOtherTab,
   restartTimerForLevel,
@@ -391,7 +392,7 @@ function syncRadioGroup(radios, value) {
 }
 
 function syncSettingsRadios() {
-  syncRadioGroup(dom.timerModeRadios, gameState.timerMode);
+  syncRadioGroup(dom.timerModeRadios, getTimerMode());
   syncRadioGroup(dom.themeRadios, getTheme());
 }
 
@@ -451,8 +452,13 @@ function init() {
   window.addEventListener('storage', (event) => {
     if (event.key === TIMER_MODE_KEY || event.key === null) {
       const nextTimerMode = getTimerMode();
-      gameState.timerMode = nextTimerMode;
       syncRadioGroup(dom.timerModeRadios, nextTimerMode);
+      if (levelInProgress()) {
+        setPendingTimerMode(nextTimerMode);
+      } else {
+        setPendingTimerMode(null);
+        gameState.timerMode = nextTimerMode;
+      }
     }
     if (event.key === THEME_KEY || event.key === null) {
       const nextTheme = applyTheme(getTheme());

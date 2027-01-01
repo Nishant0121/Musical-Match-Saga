@@ -336,6 +336,7 @@ export function showMenu({ moveFocus = true } = {}) {
   if (gameState.isTransitioning) {gameState.timerActive = false;}
   cancelLevelTransition();
   cancelMascotWalk();
+  applyPendingTimerMode();
   hideElement(dom.levelMapScreen);
   gameState.zenEndPending = false;
   gameState.homePending = false;
@@ -526,6 +527,18 @@ export function goHome() {
 
 let timerWasActive = false;
 let otherTabChangePending = false;
+let pendingTimerMode = null;
+
+export function setPendingTimerMode(mode) {
+  pendingTimerMode = isTimerMode(mode) ? mode : null;
+}
+
+function applyPendingTimerMode() {
+  if (pendingTimerMode !== null && isTimerMode(pendingTimerMode)) {
+    gameState.timerMode = pendingTimerMode;
+    pendingTimerMode = null;
+  }
+}
 
 const OTHER_TAB_SAVED_MESSAGE =
   'Your game was saved in another tab. Which game do you want to keep?';
@@ -686,6 +699,7 @@ function scaleRemainingTime(timer, fromMode, toMode) {
 // Choosing a preference on the home screen doesn't mean it was played.
 export function setTimerMode(mode) {
   if (!isTimerMode(mode)) {return;}
+  pendingTimerMode = null;
   gameState.timerMode = mode;
   saveTimerMode(mode);
 }
@@ -1183,6 +1197,7 @@ export function startLevel(levelNumber, transition = null, { preserveMode = fals
 
   cancelLevelTransition();
   stopTimer(gameState);
+  applyPendingTimerMode();
   const keepReplayMode = preserveMode && isReplayMode();
   gameState.mode = keepReplayMode ? 'replay' : 'levels';
   gameState.timerPaused = false;
