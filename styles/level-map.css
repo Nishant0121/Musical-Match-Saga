@@ -29,6 +29,7 @@
   padding: 0;
 }
 
+.container.level-map-active .home-corner-actions,
 .container.level-map-active .home-top .subtitle,
 .container.level-map-active .home-top .home-description,
 .container.level-map-active .home-bottom {

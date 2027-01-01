@@ -114,6 +114,7 @@ body:has(.container.game-active) .site-footer {
    layout so the .sr-only h1 keeps a place in the accessibility tree (a
    display:none ancestor hides it from screen readers too, see #414); hide
    its remaining content instead. */
+.container.game-active .home-corner-actions,
 .container.game-active .home-bottom {
   display: none;
 }

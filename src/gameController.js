@@ -362,6 +362,7 @@ export function showMenu({ moveFocus = true } = {}) {
   closeModal(dom.gameOverModal, { restoreFocus: restoreOnClose });
   closeModal(dom.congratsModal, { restoreFocus: restoreOnClose });
   closeModal(dom.confirmHomeModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.settingsModal, { restoreFocus: restoreOnClose });
   closeModal(dom.leaderboardModal, { restoreFocus: restoreOnClose });
   closeModal(dom.otherTabModal, { restoreFocus: restoreOnClose });
   closeModal(dom.zenSummaryModal, { restoreFocus: restoreOnClose });

@@ -61,6 +61,11 @@ export const levelScore = document.getElementById('levelScore');
 export const levelBest = document.getElementById('levelBest');
 export const newLevelBest = document.getElementById('newLevelBest');
 
+// Settings modal
+export const settingsBtn = document.getElementById('settingsBtn');
+export const settingsModal = document.getElementById('settingsModal');
+export const closeSettings = document.getElementById('closeSettings');
+
 // How to play modal
 export const howToPlayModal = document.getElementById('howToPlayModal');
 export const closeHowToPlay = document.getElementById('closeHowToPlay');

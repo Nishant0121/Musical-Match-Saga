@@ -121,6 +121,30 @@
 }
 
 /* =========================
+   SETTINGS MODAL (#660)
+   ========================= */
+
+#settingsModal .modal-content {
+  max-width: 440px;
+  border: 2px solid var(--color-primary-border);
+  background: var(--color-surface);
+  background-color: var(--color-surface);
+}
+
+#settingsModal h2 {
+  text-align: center;
+  color: var(--color-primary-dark);
+  margin-bottom: 12px;
+}
+
+.settings-placeholder {
+  text-align: center;
+  color: var(--color-text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* =========================
    HOW TO PLAY MODAL
    ========================= */
 
