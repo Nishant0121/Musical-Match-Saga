@@ -25,8 +25,8 @@ export const gameBoardContainer = document.getElementById('game-board-container'
 export const movesDisplay = document.getElementById('movesDisplay');
 export const scoreDisplay = document.getElementById('scoreDisplay');
 export const timerDisplay = document.getElementById('timerDisplay');
-export const timerModeSelect = document.getElementById('timerModeSelect');
-export const themeSelect = document.getElementById('themeSelect');
+export const timerModeRadios = Array.from(document.querySelectorAll('input[name="timerMode"]'));
+export const themeRadios = Array.from(document.querySelectorAll('input[name="theme"]'));
 export const livesDisplay = document.getElementById('livesDisplay');
 export const levelDisplay = document.getElementById('levelDisplay');
 export const totalScoreDisplay = document.getElementById('totalScoreDisplay');

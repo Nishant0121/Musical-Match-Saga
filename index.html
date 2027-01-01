@@ -149,23 +149,6 @@
                 <button id="levelMapBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/map.svg" alt=""></span>Level map</button>
                 <button id="restartGameBtn" class="home-menu-button hidden"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/sparkles.svg" alt=""></span>New Game</button>
             </div>
-            <div class="timer-setting">
-                <label for="timerModeSelect">Level timer</label>
-                <select id="timerModeSelect">
-                    <option value="normal">Normal</option>
-                    <option value="extra">Extra time (x2)</option>
-                    <option value="off">No timer</option>
-                </select>
-            </div>
-            <div class="timer-setting theme-setting">
-                <label for="themeSelect">Theme</label>
-                <select id="themeSelect">
-                    <option value="system">System</option>
-                    <option value="light">Light</option>
-                    <option value="dark">Dark</option>
-                    <option value="high-contrast">High contrast</option>
-                </select>
-            </div>
             <p id="storageNotice" class="storage-notice hidden" role="status">Your browser is blocking storage, so your
                 progress and best score won't be saved.</p>
         </div>
@@ -312,7 +295,58 @@
             <div class="modal-content settings-content">
                 <button id="closeSettings" class="close" aria-label="Close">&times;</button>
                 <h2 id="settingsTitle">Settings</h2>
-                <p class="settings-placeholder">Settings are coming soon.</p>
+                <fieldset class="settings-group" id="timerModeFieldset">
+                    <legend>Level timer</legend>
+                    <label class="settings-option">
+                        <input type="radio" name="timerMode" value="normal" id="timerModeNormal">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Normal</span>
+                            <span class="settings-option-desc">The standard time for each level</span>
+                        </span>
+                    </label>
+                    <label class="settings-option">
+                        <input type="radio" name="timerMode" value="extra" id="timerModeExtra">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Extra time (x2)</span>
+                            <span class="settings-option-desc">Twice as long on every timed level</span>
+                        </span>
+                    </label>
+                    <label class="settings-option">
+                        <input type="radio" name="timerMode" value="off" id="timerModeOff">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">No timer</span>
+                            <span class="settings-option-desc">Levels only end when you run out of moves</span>
+                        </span>
+                    </label>
+                    <p class="settings-note">Changes apply from the next level.</p>
+                </fieldset>
+                <fieldset class="settings-group" id="themeFieldset">
+                    <legend>Theme</legend>
+                    <label class="settings-option">
+                        <input type="radio" name="theme" value="system" id="themeSystem">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">System</span>
+                        </span>
+                    </label>
+                    <label class="settings-option">
+                        <input type="radio" name="theme" value="light" id="themeLight">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Light</span>
+                        </span>
+                    </label>
+                    <label class="settings-option">
+                        <input type="radio" name="theme" value="dark" id="themeDark">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Dark</span>
+                        </span>
+                    </label>
+                    <label class="settings-option">
+                        <input type="radio" name="theme" value="high-contrast" id="themeHighContrast">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">High contrast</span>
+                        </span>
+                    </label>
+                </fieldset>
             </div>
         </div>
 
@@ -330,9 +364,7 @@
                         them — or swipe a tile in the direction you want it to move.</li>
                     <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/target.svg" alt=""></span> Complete the level objectives</strong> shown above
                         the board before you run out of moves or time.</li>
-                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/timer.svg" alt=""></span> Need more time?</strong> Use the Level timer setting
-                        on the home screen to double the time or turn the timer off. With no timer, a level is only lost
-                        by running out of moves, and there is no time bonus.</li>
+                    <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/timer.svg" alt=""></span> Need more time?</strong> Open Settings to choose Extra time (x2) or turn the timer off. Changes apply from the next level. With no timer, a level is only lost by running out of moves, and there is no time bonus.</li>
                     <li><strong><span aria-hidden="true"><img class="ui-icon" src="images/icons/timer.svg" alt=""></span> The Level timer setting doesn't change
                             scoring.</strong> Time left earns the same bonus share on Normal and Extra time, so pick the
                         timer that suits you.</li>

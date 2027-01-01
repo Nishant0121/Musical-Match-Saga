@@ -121,27 +121,106 @@
 }
 
 /* =========================
-   SETTINGS MODAL (#660)
+   SETTINGS MODAL (#660, #235)
    ========================= */
 
 #settingsModal .modal-content {
-  max-width: 440px;
+  max-width: 460px;
   border: 2px solid var(--color-primary-border);
   background: var(--color-surface);
   background-color: var(--color-surface);
+  text-align: left;
 }
 
 #settingsModal h2 {
   text-align: center;
   color: var(--color-primary-dark);
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
-.settings-placeholder {
-  text-align: center;
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  border: none;
+  min-width: 0;
+}
+
+.settings-group:last-child {
+  margin-bottom: 0;
+}
+
+.settings-group legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+
+.settings-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-surface-soft);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.settings-option:has(input:checked) {
+  border-color: var(--color-primary-dark);
+  background: var(--color-primary-soft);
+}
+
+.settings-option:has(input:focus-visible) {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: 2px;
+}
+
+.settings-option input[type="radio"] {
+  margin: 2px 0 0;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.settings-option input[type="radio"]:focus-visible {
+  outline: none;
+}
+
+.settings-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.settings-option-label {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.25;
+}
+
+.settings-option-desc {
+  font-size: 0.88rem;
   color: var(--color-text-muted);
-  margin: 0;
-  line-height: 1.5;
+  line-height: 1.35;
+}
+
+.settings-note {
+  margin: 2px 0 0;
+  font-size: 0.86rem;
+  color: var(--color-text-muted);
 }
 
 /* =========================
@@ -989,6 +1068,20 @@
   .tutorial-highlight,
   #score-moves-wrapper .tutorial-highlight {
     outline-color: Highlight;
+  }
+
+  .settings-option {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid ButtonText;
+  }
+
+  .settings-option:has(input:checked) {
+    border-color: Highlight;
+  }
+
+  .settings-option:has(input:focus-visible) {
+    outline: 3px solid Highlight;
   }
 }
 
