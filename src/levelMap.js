@@ -339,8 +339,9 @@ export function animateMascotWalk({ mascot, points, fromLevel, toLevel, trackWid
   activeWalkRaf = requestAnimationFrame(step);
 }
 
-export function scrollToCurrentLevel(viewport, currentNode, reducedMotion) {
-  if (reducedMotion || !viewport || !currentNode) { return; }
+// The scroll is instant, so it also runs when reduced motion is on.
+export function scrollToCurrentLevel(viewport, currentNode) {
+  if (!viewport || !currentNode) { return; }
   if (typeof currentNode.scrollIntoView === 'function') {
     currentNode.scrollIntoView({ block: 'center', behavior: 'auto' });
   }
@@ -499,7 +500,7 @@ export function renderLevelMap(
     reducedMotion
   });
 
-  scrollToCurrentLevel(viewport, currentNode, reducedMotion);
+  scrollToCurrentLevel(viewport, currentNode);
 
   // Arrow keys move focus between interactive level buttons on the map (#72).
   if (!list.dataset.arrowNavBound) {

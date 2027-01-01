@@ -206,7 +206,7 @@ describe('levelMap.js (#517)', () => {
       expect(dom.track.querySelector('.level-map-mascot--celebrating')).not.toBeNull();
     });
 
-    test('walks forward when previousLevel < currentLevel, and skips movement/scroll under reduced motion', () => {
+    test('walks forward when previousLevel < currentLevel, and opens at the current level without walking under reduced motion', () => {
       const dom = createMapDom();
       const scrollSpy = jest.fn();
       Element.prototype.scrollIntoView = scrollSpy;
@@ -230,7 +230,9 @@ describe('levelMap.js (#517)', () => {
       renderLevelMap(dom, progress, { previousLevel: 2, reducedMotion: true });
       const staticMascot = dom.track.querySelector('.level-map-mascot');
       expect(staticMascot.classList.contains('is-walking')).toBe(false);
-      expect(scrollSpy).not.toHaveBeenCalled();
+      expect(scrollSpy).toHaveBeenCalledTimes(1);
+      expect(scrollSpy.mock.contexts[0]).toBe(dom.list.querySelector('[data-level="3"]'));
+      expect(scrollSpy).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
       expect(rafCallbacks).toHaveLength(0);
     });
   });
