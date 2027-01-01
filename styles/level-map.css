@@ -25,6 +25,10 @@
 }
 
 /* Keep the sr-only h1 in the accessibility tree while hiding home copy (#414). */
+.container.level-map-active .home-top {
+  padding: 0;
+}
+
 .container.level-map-active .home-top .subtitle,
 .container.level-map-active .home-top .home-description,
 .container.level-map-active .home-bottom {

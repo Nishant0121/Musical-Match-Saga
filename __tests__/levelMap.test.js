@@ -153,6 +153,43 @@ describe('levelMap.js (#517)', () => {
       expect(onSelectCurrent).toHaveBeenCalledWith(4);
     });
 
+    test('marks previously completed levels as won when a new saved game is below highestLevel', () => {
+      const dom = createMapDom();
+      const progress = computeLevelMapProgress({
+        highestLevel: 5,
+        savedProgress: { level: 2 },
+        totalLevels: LEVELS.length
+      });
+      renderLevelMap(dom, progress, { reducedMotion: true });
+
+      expect(dom.list.querySelector('[data-level="1"]').dataset.state).toBe('won');
+      expect(dom.list.querySelector('[data-level="2"]').dataset.state).toBe('current');
+      expect(dom.list.querySelector('[data-level="3"]').dataset.state).toBe('won');
+      expect(dom.list.querySelector('[data-level="4"]').dataset.state).toBe('won');
+      expect(dom.list.querySelector('[data-level="5"]').dataset.state).toBe('won');
+      expect(dom.list.querySelector('[data-level="6"]').dataset.state).toBe('locked');
+    });
+
+    test('keeps the final celebration circle non-interactive even when onSelectCurrent is provided', () => {
+      const dom = createMapDom();
+      const onSelectCurrent = jest.fn();
+      const progress = computeLevelMapProgress({
+        highestLevel: LEVELS.length,
+        savedProgress: null,
+        totalLevels: LEVELS.length
+      });
+      renderLevelMap(dom, progress, { reducedMotion: true, onSelectCurrent });
+
+      const lastNode = dom.list.querySelector(`[data-level="${LEVELS.length}"]`);
+      expect(lastNode.dataset.celebrating).toBe('true');
+      expect(dom.list.querySelectorAll('button, a, [tabindex]')).toHaveLength(0);
+    });
+
+    test('resets home-top padding while the level map is active', () => {
+      const css = fs.readFileSync(path.resolve(__dirname, '..', 'styles', 'level-map.css'), 'utf8');
+      expect(css).toMatch(/\.container\.level-map-active\s+\.home-top\s*\{[^}]*padding:\s*0\s*;/);
+    });
+
     test('shows celebration state on the final circle when all levels are complete', () => {
       const dom = createMapDom();
       const progress = computeLevelMapProgress({

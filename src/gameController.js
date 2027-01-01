@@ -239,13 +239,16 @@ export function showLevelMap() {
 // Opens the player's current level when clicked on the level map.
 export function openCurrentLevelFromMap(levelNumber) {
   if (gameState.isTransitioning) {return;}
+  const savedProgress = loadGameProgress();
+  // Never restart the final level from the completed-map celebration screen.
+  if (!savedProgress && getHighestLevel() >= LEVELS.length) {return;}
+
   cancelMascotWalk();
   if (dom.levelMapScreen) {
     hideElement(dom.levelMapScreen);
   }
   dom.container?.classList.remove('level-map-active');
 
-  const savedProgress = loadGameProgress();
   if (savedProgress && savedProgress.level === levelNumber) {
     continueGame();
     return;

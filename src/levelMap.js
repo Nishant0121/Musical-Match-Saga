@@ -348,7 +348,7 @@ export function scrollToCurrentLevel(viewport, currentNode, reducedMotion) {
 export function renderLevelMap({ track, list, summary, viewport }, progress, { previousLevel = null, reducedMotion = false, onSelectCurrent = null } = {}) {
   if (!track || !list) { return null; }
 
-  const { currentLevel, allComplete, totalLevels } = progress;
+  const { currentLevel, completedCount, allComplete, totalLevels } = progress;
   const trackWidth = MAP_TRACK_WIDTH;
   const trackHeight = MAP_TOP_PADDING + (totalLevels - 1) * MAP_STEP_HEIGHT + MAP_BOTTOM_PADDING;
 
@@ -374,7 +374,7 @@ export function renderLevelMap({ track, list, summary, viewport }, progress, { p
 
   for (let level = 1; level <= totalLevels; level++) {
     const isCurrent = level === currentLevel;
-    const isWon = allComplete || level < currentLevel;
+    const isWon = allComplete || level <= completedCount;
     const state = isCurrent ? 'current' : isWon ? 'won' : 'locked';
 
     const li = document.createElement('li');
@@ -390,7 +390,8 @@ export function renderLevelMap({ track, list, summary, viewport }, progress, { p
     }
     positionElementPercent(li, points[level - 1], trackWidth, trackHeight);
 
-    const isInteractive = isCurrent && typeof onSelectCurrent === 'function';
+    // Keep the final celebration circle non-interactive so clicking it cannot restart the last level.
+    const isInteractive = isCurrent && !allComplete && typeof onSelectCurrent === 'function';
     const circle = document.createElement(isInteractive ? 'button' : 'div');
     circle.className = 'level-map-circle';
     if (isInteractive) {
@@ -398,8 +399,8 @@ export function renderLevelMap({ track, list, summary, viewport }, progress, { p
       circle.classList.add('level-map-circle--interactive');
       circle.setAttribute(
         'aria-label',
-        allComplete
-          ? `Level ${level}, complete, all levels complete. Play level ${level}`
+        isWon
+          ? `Level ${level}, current level, previously complete. Play level ${level}`
           : `Level ${level}, current level. Play level ${level}`
       );
       circle.addEventListener('click', () => onSelectCurrent(level));
