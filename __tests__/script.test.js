@@ -50,6 +50,7 @@ jest.mock('../src/gameController.js', () => ({
   returnToLevelMap: jest.fn(),
   setTimerMode: jest.fn(),
   setPendingTimerMode: jest.fn(),
+  getEffectiveTimerMode: jest.fn(() => 'normal'),
   useThisTab: jest.fn(),
   leaveForOtherTab: jest.fn(),
   restartTimerForLevel: jest.fn(),
@@ -456,6 +457,49 @@ describe('script.js entry point', () => {
     localStorage.removeItem('musicalMatchSaga.theme');
     gameState.timerMode = 'normal';
     window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.theme' }));
+  });
+
+  test('opening Settings keeps in-use timer and theme selected when storage is blocked (#859)', () => {
+    canSave.mockReturnValue(false);
+    gc.setTimerMode.mockImplementation((mode) => {
+      gameState.timerMode = mode;
+    });
+    gc.getEffectiveTimerMode.mockImplementation(() => gameState.timerMode);
+    const getSpy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    const setSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+
+    try {
+      byId('settingsBtn').click();
+
+      const noTimer = byId('timerModeOff');
+      noTimer.checked = true;
+      noTimer.dispatchEvent(new Event('change', { bubbles: true }));
+
+      const darkTheme = byId('themeDark');
+      darkTheme.checked = true;
+      darkTheme.dispatchEvent(new Event('change', { bubbles: true }));
+
+      byId('closeSettings').click();
+      byId('settingsBtn').click();
+
+      expect(document.querySelector('input[name="timerMode"]:checked')?.value).toBe('off');
+      expect(document.querySelector('input[name="theme"]:checked')?.value).toBe('dark');
+      byId('closeSettings').click();
+    } finally {
+      canSave.mockReturnValue(true);
+      gc.setTimerMode.mockReset();
+      gc.getEffectiveTimerMode.mockImplementation(() => 'normal');
+      getSpy.mockRestore();
+      setSpy.mockRestore();
+      gameState.timerMode = 'normal';
+      delete document.documentElement.dataset.theme;
+      localStorage.removeItem('musicalMatchSaga.timerMode');
+      localStorage.removeItem('musicalMatchSaga.theme');
+    }
   });
 
   test('Level map button, Home button and Escape are wired to show/hide the map', () => {

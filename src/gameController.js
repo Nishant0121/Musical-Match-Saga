@@ -533,6 +533,10 @@ export function setPendingTimerMode(mode) {
   pendingTimerMode = isTimerMode(mode) ? mode : null;
 }
 
+export function getEffectiveTimerMode() {
+  return pendingTimerMode ?? gameState.timerMode;
+}
+
 function applyPendingTimerMode() {
   if (pendingTimerMode !== null && isTimerMode(pendingTimerMode)) {
     gameState.timerMode = pendingTimerMode;

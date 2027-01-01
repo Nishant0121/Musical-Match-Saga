@@ -32,6 +32,7 @@ import {
   returnToLevelMap,
   setTimerMode,
   setPendingTimerMode,
+  getEffectiveTimerMode,
   useThisTab,
   leaveForOtherTab,
   restartTimerForLevel,
@@ -392,8 +393,11 @@ function syncRadioGroup(radios, value) {
 }
 
 function syncSettingsRadios() {
-  syncRadioGroup(dom.timerModeRadios, getTimerMode());
-  syncRadioGroup(dom.themeRadios, getTheme());
+  const timerMode = canSave() ? getTimerMode() : getEffectiveTimerMode();
+  const pageTheme = document.documentElement.dataset.theme;
+  const theme = canSave() ? getTheme() : (isTheme(pageTheme) ? pageTheme : DEFAULT_THEME);
+  syncRadioGroup(dom.timerModeRadios, timerMode);
+  syncRadioGroup(dom.themeRadios, theme);
 }
 
 function applyTheme(theme) {
