@@ -51,6 +51,7 @@
     <link rel="modulepreload" href="src/interaction.js">
     <link rel="modulepreload" href="src/levelMap.js">
     <link rel="modulepreload" href="src/levelOutcomes.js">
+    <link rel="modulepreload" href="src/medals.js">
     <link rel="modulepreload" href="src/levels.js">
     <link rel="modulepreload" href="src/modal.js">
     <link rel="modulepreload" href="src/saveFailureNotice.js">
@@ -222,6 +223,7 @@
                 <p>Are you sure you want to restart this level?</p>
                 <div class="modal-actions">
                     <button id="confirmRestartBtn">Yes, Restart</button>
+                    <button id="restartBackToMapBtn" class="hidden">Back to map</button>
                     <button id="cancelRestartBtn">Cancel</button>
                 </div>
             </div>
@@ -231,12 +233,16 @@
         <div id="nextLevelModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="nextLevelTitle">
             <div class="modal-content">
                 <h2 id="nextLevelTitle">Level Complete!</h2>
+                <p id="levelMedal" class="level-medal hidden"></p>
+                <p id="levelNextMedalHint" class="level-next-medal-hint hidden"></p>
+                <p id="levelLifeBonus" class="level-life-bonus hidden"></p>
                 <p>Congratulations! Ready for the next challenge?</p>
                 <p id="levelScore" class="level-score hidden result-score">Score: </p>
                 <p id="levelBest" class="level-best hidden">Level best: 0</p>
                 <p id="newLevelBest" class="new-best hidden">New level best!</p>
                 <div class="modal-actions">
                     <button id="confirmNextLevelBtn">Next Level</button>
+                    <button id="backToMapBtn" class="hidden">Back to map</button>
                     <button id="nextLevelHomeBtn">Home</button>
                 </div>
             </div>
@@ -368,6 +374,7 @@
                                 <th scope="col">Level</th>
                                 <th scope="col">Date</th>
                                 <th scope="col">Timer</th>
+                                <th scope="col">Medals</th>
                             </tr>
                         </thead>
                         <tbody id="leaderboardBody"></tbody>

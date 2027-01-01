@@ -1,15 +1,17 @@
 // levelOutcomes.js - Handles win/lose outcomes for levels
-import { gameState, clearSelectedCell } from './gameState.js';
+import { gameState, isReplayMode, clearSelectedCell } from './gameState.js';
 import { LEVELS } from './levels.js';
 import { getHighScore, saveHighScore, saveHighestLevel, addLeaderboardEntry, saveLevelBest } from './storage.js';
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { reportSaveFailureOnce, clearProgressOrReport, saveLevelStartOrReport } from './saveFailureNotice.js';
 import { stopTimer } from './timer.js';
 import { openModal } from './modal.js';
-import { BOARD_SIZE, MOVE_BONUS, TIME_BONUS, TIMER_MODES, WIN_WAVE_DURATION_MS, WIN_WAVE_COLUMN_DELAY_MS, LEVEL_LOSE_PAUSE_MS, REDUCED_MOTION_RESULT_PAUSE_MS, RESULT_SKIP_GRACE_MS, UI_EMOJI_TO_ICON } from './constants.js';
+import { BOARD_SIZE, INITIAL_LIVES, MOVE_BONUS, TIME_BONUS, TIMER_MODES, WIN_WAVE_DURATION_MS, WIN_WAVE_COLUMN_DELAY_MS, LEVEL_LOSE_PAUSE_MS, REDUCED_MOTION_RESULT_PAUSE_MS, RESULT_SKIP_GRACE_MS, UI_EMOJI_TO_ICON } from './constants.js';
+import { calculateMedal, createEmptyMedals, createMedalIcon, getMedalLabel, getNextMedalHint, cleanMedalCounts } from './medals.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, recordLevelWonStat, evaluateAchievements } from './achievements.js';
 import {
+    backToMapBtn,
     confirmNextLevelBtn,
     congratsFinalScore,
     congratsLeaderboardRank,
@@ -22,11 +24,16 @@ import {
     gameOverModal,
     gameOverNewBest,
     levelBest,
+    levelLifeBonus,
+    levelMedal,
+    levelNextMedalHint,
     levelScore,
     livesDisplay,
     newLevelBest,
     nextLevelModal,
     nextLevelTitle,
+    restartBackToMapBtn,
+    restartLevelTitle,
     scoreDisplay,
     totalScoreDisplay
 } from './domElements.js';
@@ -86,12 +93,14 @@ function recordFinishedGame(score, level, completed) {
     finishedGameRecorded = true;
     // Level starts and Continues track the most generous mode actually played.
     const timerMode = TIMER_MODES[gameState.bestTimerMode] ? gameState.bestTimerMode : gameState.timerMode;
+    const medals = cleanMedalCounts(gameState.medals) || createEmptyMedals();
     const { rank, saved } = addLeaderboardEntry({
         score,
         level,
         date: Date.now(),
         timerMode,
-        completed
+        completed,
+        medals
     });
     if (!saved) { reportSaveFailureOnce(); }
     return rank;
@@ -167,8 +176,8 @@ function launchWinCelebration(isFinalLevel) {
     timerId = window.setTimeout(cleanup, totalCleanupMs);
 }
 
-// Adds points for moves and seconds left to the score and total score, and updates the display.
-function applyWinBonus() {
+// Calculates points for moves and seconds left without mutating gameState.
+function computeWinBonus() {
     const movesLeft = Math.max(0, Number(gameState.movesLeft) || 0);
     // No time bonus when the timer is off. Otherwise divide by the mode's
     // factor so the same share of time left earns the same bonus on Normal
@@ -178,7 +187,12 @@ function applyWinBonus() {
     const secondsLeft = timerOff ? 0 : Math.max(0, Number(gameState.timer) || 0);
     const moveBonus = movesLeft * MOVE_BONUS;
     const timeBonus = timerOff ? 0 : (secondsLeft / timerFactor) * TIME_BONUS;
-    const total = moveBonus + timeBonus;
+    return { moveBonus, timeBonus, total: moveBonus + timeBonus };
+}
+
+// Adds points for moves and seconds left to the score and total score, and updates the display.
+function applyWinBonus() {
+    const { total } = computeWinBonus();
     gameState.score += total;
     gameState.totalScore += total;
 
@@ -253,19 +267,117 @@ async function showResult(showDialog, { celebrate = false, pause = false } = {})
     showDialog();
 }
 
+function renderWinMedalDetails({ medal, nextHint, lifeGained }) {
+    if (levelMedal) {
+        const label = getMedalLabel(medal);
+        const icon = createMedalIcon(medal, 22);
+        levelMedal.replaceChildren();
+        levelMedal.className = `level-medal level-medal--${medal}`;
+        if (icon) { levelMedal.appendChild(icon); }
+        const text = document.createElement('span');
+        text.textContent = `${label} medal!`;
+        levelMedal.appendChild(text);
+    }
+    if (levelNextMedalHint) {
+        if (nextHint) {
+            levelNextMedalHint.textContent = nextHint;
+            levelNextMedalHint.classList.remove('hidden');
+        } else {
+            levelNextMedalHint.textContent = '';
+            levelNextMedalHint.classList.add('hidden');
+        }
+    }
+    if (levelLifeBonus) {
+        if (lifeGained) {
+            levelLifeBonus.innerHTML = '<span aria-hidden="true"><img class="ui-icon" src="images/icons/heart.svg" alt=""></span> +1 life';
+            levelLifeBonus.classList.remove('hidden');
+        } else {
+            levelLifeBonus.textContent = '';
+            levelLifeBonus.classList.add('hidden');
+        }
+    }
+}
+
 export async function handleLevelWin({ celebrate = false } = {}) {
     // Zen sessions have no levels to win and never touch Best Score.
     if (gameState.mode === 'zen') { return; }
+    const replay = isReplayMode();
     clearSelectedCell(gameBoard);
     document.querySelector('.combo-word')?.remove();
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);
-    const isFinalLevel = gameState.level >= LEVELS.length;
-    recordLevelWin(gameState.level, gameState.movesLeft);
+
+    const level = gameState.level;
+    const levelConfig = LEVELS[level - 1];
+    const baseMoves = levelConfig?.moves ?? 0;
+    const movesLeft = Math.max(0, Number(gameState.movesLeft) || 0);
+    const keepGoingUsed = gameState.keepGoingUsed === true;
+    const medal = calculateMedal(baseMoves, movesLeft, { keepGoingUsed });
+    const nextHint = getNextMedalHint(medal, baseMoves, movesLeft, { keepGoingUsed });
+    const isFinalLevel = level >= LEVELS.length;
+
+    // Replays never touch totalScore, lives, stats, achievements, Best Score,
+    // Highest Level, saved progress, or leaderboard — only the level's best
+    // score and medal are saved.
+    if (replay) {
+        const { total: bonus } = computeWinBonus();
+        const replayScore = gameState.score + bonus;
+        gameState.score = replayScore;
+        if (scoreDisplay) { updateScoreDisplay(scoreDisplay, replayScore); }
+        const levelBestResult = saveLevelBest(level, replayScore, medal);
+        if (!levelBestResult.saved) { reportSaveFailureOnce(); }
+
+        await showResult(() => {
+            if (nextLevelTitle) {
+                nextLevelTitle.textContent = `Level ${level} complete!`;
+            }
+            renderWinMedalDetails({ medal, nextHint, lifeGained: false });
+            if (levelScore) {
+                levelScore.textContent = `Score: ${formatScore(replayScore)}`;
+                levelScore.classList.remove('hidden');
+            }
+            if (levelBest) {
+                levelBest.textContent = `Level best: ${formatScore(levelBestResult.best)}`;
+                levelBest.classList.remove('hidden');
+            }
+            toggleNewBest(newLevelBest, levelBestResult.isNewBest);
+            if (confirmNextLevelBtn) { confirmNextLevelBtn.classList.add('hidden'); }
+            if (backToMapBtn) { backToMapBtn.classList.remove('hidden'); }
+            if (nextLevelModal) {
+                openModal(nextLevelModal, { initialFocus: backToMapBtn || undefined, dismissable: false });
+            }
+            launchWinCelebration(false);
+            const medalLabel = getMedalLabel(medal);
+            announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''} Score: ${formatScore(replayScore)}.${levelBestResult.isNewBest ? ' New level best!' : ''}`);
+        }, { celebrate });
+        return;
+    }
+
+    recordLevelWin(level, gameState.movesLeft);
     recordLevelWonStat();
     evaluateAchievements();
     applyWinBonus();
+
+    const score = gameState.score;
+    const levelBestResult = saveLevelBest(level, score, medal);
+    if (!levelBestResult.saved) { reportSaveFailureOnce(); }
+
+    // Track medals earned in this normal-play run for the leaderboard entry.
+    const currentMedals = cleanMedalCounts(gameState.medals) || createEmptyMedals();
+    currentMedals[medal] = (currentMedals[medal] || 0) + 1;
+    gameState.medals = currentMedals;
+
+    // Gold medal in normal play restores one life, up to INITIAL_LIVES.
+    let lifeGained = false;
+    if (medal === 'gold' && !isFinalLevel && Number.isFinite(gameState.lives) && gameState.lives < INITIAL_LIVES) {
+        gameState.lives += 1;
+        lifeGained = true;
+        if (livesDisplay) {
+            updateLivesDisplay(livesDisplay, gameState.lives, { gained: true });
+        }
+    }
+
     // gameState.totalScore is already kept live in sync with each
     // match's score gain (see boardController.js's
     // updateScoreAndObjectives), so it already includes gameState.score.
@@ -273,8 +385,6 @@ export async function handleLevelWin({ celebrate = false } = {}) {
     // saved silently: only the final results announce a new best.
     rememberBestScore();
     if (!saveHighScore(gameState.totalScore).saved) { reportSaveFailureOnce(); }
-    const levelBestResult = saveLevelBest(gameState.level, gameState.score);
-    if (!levelBestResult.saved) { reportSaveFailureOnce(); }
 
     if (isFinalLevel) {
         const finalScore = gameState.totalScore;
@@ -312,20 +422,27 @@ export async function handleLevelWin({ celebrate = false } = {}) {
 
     // Save before showing the modal, so leaving now resumes the next level.
     // Keep the live state on the completed level until Next Level is pressed.
-    if (!saveHighestLevel(gameState.level).saved) { reportSaveFailureOnce(); }
-    const levelStart = { level: gameState.level + 1, lives: gameState.lives, totalScore: gameState.totalScore, keepGoingUsed: false, bestScoreAtStart };
+    if (!saveHighestLevel(level).saved) { reportSaveFailureOnce(); }
+    const levelStart = {
+        level: level + 1,
+        lives: gameState.lives,
+        totalScore: gameState.totalScore,
+        keepGoingUsed: false,
+        bestScoreAtStart,
+        medals: { ...currentMedals }
+    };
     saveLevelStartOrReport({ ...levelStart, timerMode: gameState.timerMode });
     // Remember what the result dialog saved, so useThisTab() can re-apply it;
     // autoSaveProgress() does nothing once levelComplete is true.
     gameState.levelEndSave = levelStart;
 
-    const level = gameState.level;
-    const score = gameState.score;
+    const updatedLives = gameState.lives;
     await showResult(() => {
         // Show next level modal and ensure Next Level button is visible
         if (nextLevelTitle) {
             nextLevelTitle.textContent = `Level ${level} complete!`;
         }
+        renderWinMedalDetails({ medal, nextHint, lifeGained });
         if (levelScore) {
             levelScore.textContent = `Score: ${formatScore(score)}`;
             levelScore.classList.remove('hidden');
@@ -335,24 +452,62 @@ export async function handleLevelWin({ celebrate = false } = {}) {
             levelBest.classList.remove('hidden');
         }
         toggleNewBest(newLevelBest, levelBestResult.isNewBest);
+        if (backToMapBtn) { backToMapBtn.classList.add('hidden'); }
+        if (confirmNextLevelBtn) { confirmNextLevelBtn.classList.remove('hidden'); }
         if (nextLevelModal) {
             openModal(nextLevelModal, { initialFocus: confirmNextLevelBtn, dismissable: false });
         }
-        if (confirmNextLevelBtn) { confirmNextLevelBtn.classList.remove('hidden'); }
         launchWinCelebration(false);
-        announce(`Level ${level} complete! Score: ${formatScore(score)}.${levelBestResult.isNewBest ? ' New level best!' : ''} Ready for the next challenge.`);
+        const medalLabel = getMedalLabel(medal);
+        const lifeText = lifeGained
+            ? ` Plus 1 life, now ${updatedLives} ${updatedLives === 1 ? 'life' : 'lives'}.`
+            : '';
+        announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''}${lifeText} Score: ${formatScore(score)}.${levelBestResult.isNewBest ? ' New level best!' : ''} Ready for the next challenge.`);
     }, { celebrate });
 }
 
 export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn, { pause = false } = {}) {
     // Zen sessions never end on their own and never cost a life.
     if (gameState.mode === 'zen') { return; }
+    const replay = isReplayMode();
     clearSelectedCell(gameBoard);
     document.querySelector('.combo-word')?.remove();
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);
+
+    if (replay) {
+        gameState.score = 0;
+        if (scoreDisplay) { updateScoreDisplay(scoreDisplay, gameState.score, { animate: false }); }
+        await showResult(() => {
+            if (restartLevelTitle) {
+                restartLevelTitle.textContent = 'Replay failed';
+            }
+            if (restartBtn) {
+                restartBtn.classList.remove('hidden');
+            }
+            if (restartBackToMapBtn) {
+                restartBackToMapBtn.classList.remove('hidden');
+            }
+            if (nextLevelBtn) {
+                nextLevelBtn.classList.add('hidden');
+            }
+            if (restartContainer) {
+                openModal(restartContainer, { initialFocus: restartBtn, dismissable: false });
+            }
+            announce(`Replay of level ${gameState.level} failed. No life lost.`);
+        }, { pause });
+        return;
+    }
+
     evaluateAchievements();
+
+    if (restartLevelTitle) {
+        restartLevelTitle.textContent = 'Restart Level?';
+    }
+    if (restartBackToMapBtn) {
+        restartBackToMapBtn.classList.add('hidden');
+    }
 
     // Decrement lives and update display
     if (Number.isFinite(gameState.lives) && gameState.lives > 0) {

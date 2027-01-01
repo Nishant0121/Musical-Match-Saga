@@ -9,7 +9,7 @@ import {
 import { showElement, hideElement, announce } from './utils.js';
 import { openModal, closeModal } from './modal.js';
 import { updateMovesDisplay } from './ui.js';
-import { gameState, isZenMode, setTouchStartCell } from './gameState.js';
+import { gameState, isZenMode, isReplayMode, setTouchStartCell } from './gameState.js';
 import { pauseTimerForModal, resumeTimerAfterModal, pauseTimer, resumeTimer } from './timer.js';
 import * as dom from './domElements.js';
 import {
@@ -29,6 +29,7 @@ import {
   hideLeaderboard,
   showLevelMap,
   hideLevelMap,
+  returnToLevelMap,
   setTimerMode,
   useThisTab,
   leaveForOtherTab,
@@ -60,18 +61,23 @@ function openConfirmHomeModal() {
   if (!confirmHomeModal) { return; }
   const saveWorks = canSave();
   const inZenMode = gameState.mode === 'zen';
+  const inReplayMode = isReplayMode();
   const confirmHomeText = dom.confirmHomeText;
   if (confirmHomeText) {
-    confirmHomeText.textContent = inZenMode
-      ? 'Zen mode is not saved, so this session will end.'
-      : saveWorks
-        ? "We'll save your progress so you can carry on later."
-        : "Your browser is blocking storage, so your progress won't be saved.";
+    confirmHomeText.textContent = inReplayMode
+      ? 'Replays are not saved, so this replay will end.'
+      : inZenMode
+        ? 'Zen mode is not saved, so this session will end.'
+        : saveWorks
+          ? "We'll save your progress so you can carry on later."
+          : "Your browser is blocking storage, so your progress won't be saved.";
   }
 
   const confirmHomeBtn = dom.confirmHomeBtn;
   if (confirmHomeBtn) {
-    confirmHomeBtn.textContent = !inZenMode && saveWorks ? 'Save and go home' : 'Go home';
+    confirmHomeBtn.textContent = inReplayMode
+      ? 'Back to map'
+      : !inZenMode && saveWorks ? 'Save and go home' : 'Go home';
   }
 
   confirmHomeWasRunning = pauseTimerForModal(gameState);
@@ -197,6 +203,12 @@ function bindEvents() {
   // Next level modal events
   if (dom.confirmNextLevelBtn) {
     dom.confirmNextLevelBtn.addEventListener('click', nextLevel);
+  }
+  if (dom.backToMapBtn) {
+    dom.backToMapBtn.addEventListener('click', returnToLevelMap);
+  }
+  if (dom.restartBackToMapBtn) {
+    dom.restartBackToMapBtn.addEventListener('click', returnToLevelMap);
   }
   if (dom.nextLevelHomeBtn) {
     dom.nextLevelHomeBtn.addEventListener('click', () => {
@@ -417,6 +429,9 @@ function init() {
     !dom.gameBoardContainer.classList.contains('hidden') &&
     !gameState.levelComplete;
   const saveActiveGame = () => {
+    if (levelInProgress() && isReplayMode()) {
+      return;
+    }
     if (levelInProgress() && isZenMode()) {
       saveZenBest();
       return;

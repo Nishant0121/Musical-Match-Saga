@@ -967,3 +967,62 @@
     outline-color: Highlight;
   }
 }
+
+/* Win medal, next-medal hint and +1 life bonus (#72) */
+.level-medal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px auto 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  border: 2px solid currentColor;
+}
+
+.level-medal--bronze {
+  color: var(--color-medal-bronze);
+  background: var(--color-medal-bronze-bg);
+}
+
+.level-medal--silver {
+  color: var(--color-medal-silver);
+  background: var(--color-medal-silver-bg);
+}
+
+.level-medal--gold {
+  color: var(--color-medal-gold);
+  background: var(--color-medal-gold-bg);
+}
+
+.level-next-medal-hint {
+  margin: 2px 0 6px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.level-life-bonus {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 2px auto 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-success);
+  background: var(--color-success-bg);
+}
+
+@media (forced-colors: active) {
+  .level-medal,
+  .level-life-bonus {
+    background: Canvas;
+    color: CanvasText;
+    border: 2px solid CanvasText;
+  }
+}

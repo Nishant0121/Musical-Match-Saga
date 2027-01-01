@@ -36,6 +36,9 @@ jest.mock('../src/storage.js', () => ({
   getZenBestScore: jest.fn(() => 0),
   saveZenBestScore: jest.fn(() => ({ isNewBest: false, saved: true })),
   saveLevelBest: jest.fn((_level, score) => ({ best: score, isNewBest: false, saved: true })),
+  getAllLevelMedals: jest.fn(() => ({})),
+  getLevelMapLastLevel: jest.fn(() => null),
+  saveLevelMapLastLevel: jest.fn(() => true),
   getUnlockedAchievements: jest.fn(() => []),
   saveUnlockedAchievements: jest.fn(() => true),
   loadStats: jest.fn(() => ({ version: 1, gamesPlayed: 0, levelsWon: 0, biggestCombo: 0, tilesMatched: 0, instruments: {} })),
@@ -130,6 +133,8 @@ import {
   hideZenSummary,
   continueGame,
   startLevel,
+  startReplayLevel,
+  returnToLevelMap,
   restartLevel,
   nextLevel,
   autoSaveProgress,
@@ -993,8 +998,14 @@ describe('gameController flow', () => {
       // Extra time gives twice as long, so this second rounds down to 0 on Normal.
       ['with less than a second left', { timer: 1, timerMode: 'extra' }, 0],
     ])('counts a win %s', (_name, overrides, secondsLeft = overrides.timer ?? 20) => {
+      gameState.medals = { gold: 0, silver: 0, bronze: 0 };
       const save = wonSave(overrides);
       const bonus = save.movesLeft * MOVE_BONUS + secondsLeft * TIME_BONUS;
+      const earnedGold = save.movesLeft > 0;
+      const expectedLives = earnedGold ? save.lives + 1 : save.lives;
+      const expectedMedals = earnedGold
+        ? { gold: 1, silver: 0, bronze: 0 }
+        : { gold: 0, silver: 0, bronze: 1 };
       storageMock.loadGameProgress.mockReturnValue(save);
 
       continueGame();
@@ -1002,15 +1013,16 @@ describe('gameController flow', () => {
       expect(isOpen(dom.nextLevelModal)).toBe(true);
       expect(isOpen(dom.keepGoingModal)).toBe(false);
       expect(isOpen(dom.restartLevelModal)).toBe(false);
-      expect(gameState.lives).toBe(2);
+      expect(gameState.lives).toBe(expectedLives);
       expect(gameState.score).toBe(40 + bonus);
       expect(storageMock.saveLevelStart.mock.calls).toEqual([[{
         level: 2,
-        lives: 2,
+        lives: expectedLives,
         totalScore: 100 + bonus,
         timerMode: 'normal',
         keepGoingUsed: false,
         bestScoreAtStart: expect.any(Number),
+        medals: expectedMedals,
       }]]);
       expect(timerMock.startTimer).not.toHaveBeenCalled();
       // The focus stays out of the level behind the dialog.
@@ -2428,5 +2440,32 @@ describe('first-play tutorial flow in startGame and finishTutorialAndStart', () 
     finishTutorialAndStart();
     expect(document.querySelector('.tutorial-overlay')).toBeNull();
     expect(storage.markTutorialCompleted).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('replay mode preservation (#72)', () => {
+  test('startReplayLevel and restartLevel keep gameState.mode as replay and do not overwrite bestTimerMode', () => {
+    gameState.mode = 'levels';
+    gameState.bestTimerMode = 'normal';
+    gameState.timerMode = 'extra';
+    gameState.lives = 3;
+    gameState.totalScore = 500;
+    dom.levelDisplay.textContent = '';
+
+    expect(startReplayLevel(1)).toBe(true);
+    expect(gameState.mode).toBe('replay');
+    expect(gameState.level).toBe(1);
+    expect(gameState.bestTimerMode).toBe('normal');
+    expect(dom.levelDisplay.textContent).toBe('Level 1 (Replay)');
+
+    // Restarting inside a replay stays in replay mode too.
+    restartLevel();
+    expect(gameState.mode).toBe('replay');
+    expect(gameState.lives).toBe(3);
+    expect(gameState.totalScore).toBe(500);
+
+    // Exiting replay returns mode back to levels.
+    returnToLevelMap();
+    expect(gameState.mode).toBe('levels');
   });
 });

@@ -17,7 +17,7 @@ import {
   clearDropClasses
 } from './board.js';
 import { updateMovesDisplay, updateScoreDisplay, updateObjectiveCounters, updateTotalScoreDisplay } from './ui.js';
-import { gameState, isZenMode, clearSelectedCell } from './gameState.js';
+import { gameState, isZenMode, isReplayMode, clearSelectedCell } from './gameState.js';
 import {
   BOARD_SIZE,
   SYMBOLS,
@@ -272,6 +272,7 @@ export async function trySwap(sourceCell, targetCell) {
   gameState.isResolving = true;
   const session = captureSwapSession();
   const wasZen = session.mode === 'zen';
+  const wasReplay = session.mode === 'replay';
   let reshuffled = false;
   let milestone = '';
 
@@ -283,7 +284,7 @@ export async function trySwap(sourceCell, targetCell) {
     if (gameState.levelComplete || isStaleSwap(session)) { return; }
 
     if (swapResult) {
-      recordSwap();
+      if (!wasReplay) { recordSwap(); }
       const result = await resolveAllMatchesAndDrop(swapResult, session);
       if (gameState.levelComplete || isStaleSwap(session)) { return; }
       const { scoreGained, matchedCounts, config } = result;
@@ -293,14 +294,16 @@ export async function trySwap(sourceCell, targetCell) {
       // The shuffle and milestone messages read out the score too, so a
       // separate score announcement can't replace them.
       updateScoreAndObjectives(scoreGained, matchedCounts, config, { announceScore: !reshuffled && !milestone });
-      recordMatchInfo(matchedCounts);
-      evaluateAchievements();
+      if (!wasReplay) {
+        recordMatchInfo(matchedCounts);
+        evaluateAchievements();
+      }
 
-      // Auto-save progress after each valid move (never in Zen mode,
+      // Auto-save progress after each valid move (never in Zen mode or replay,
       // whose progress must not touch the saved level game). Decide from
       // the mode captured at swap start, not the current mode: the player
       // may have gone Home (or ended the Zen session) during the awaits.
-      if (!wasZen) { autoSaveProgress(); }
+      if (!wasZen && !wasReplay) { autoSaveProgress(); }
 
       if (!wasZen && checkWinCondition(config)) {
         const { handleLevelWin } = await import('./levelOutcomes.js');
@@ -677,7 +680,7 @@ async function resolveAllMatchesAndDrop(swapContext, session) {
       for (const group of matches) {
         const cells = getGroupCells(group, cellGrid);
         gameState.matchCount = (gameState.matchCount || 0) + 1;
-        recordMatchGroup(cells.length);
+        if (!session || session.mode !== 'replay') { recordMatchGroup(cells.length); }
         const matchScore = scoreForMatch(cells.length);
         scoreGained += matchScore;
         waveMatchScore += matchScore;
@@ -890,9 +893,11 @@ async function resolveAllMatchesAndDrop(swapContext, session) {
  */
 function updateScoreAndObjectives(scoreGained, matchedCounts, config, { announceScore = true } = {}) {
   gameState.score += scoreGained;
-  gameState.totalScore += scoreGained;
+  if (!isReplayMode()) {
+    gameState.totalScore += scoreGained;
+    updateTotalScoreDisplay(totalScoreDisplay, gameState.totalScore);
+  }
   updateScoreDisplay(scoreDisplay, gameState.score, { announceResult: announceScore });
-  updateTotalScoreDisplay(totalScoreDisplay, gameState.totalScore);
   if (matchesDisplay) {
     matchesDisplay.textContent = `Matches: ${gameState.matchCount || 0}`;
   }

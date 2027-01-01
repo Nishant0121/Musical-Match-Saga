@@ -47,6 +47,7 @@ jest.mock('../src/gameController.js', () => ({
   hideLeaderboard: jest.fn(),
   showLevelMap: jest.fn(),
   hideLevelMap: jest.fn(),
+  returnToLevelMap: jest.fn(),
   setTimerMode: jest.fn(),
   useThisTab: jest.fn(),
   leaveForOtherTab: jest.fn(),
@@ -922,7 +923,7 @@ describe('script.js entry point', () => {
       // The win is already saved while the wave plays, and Home during the
       // wave opens nothing over the result dialog.
       expect(loadGameProgress()).toEqual(
-        expect.objectContaining({ level: 2, lives: 3, totalScore: 190 })
+        expect.objectContaining({ level: 2, lives: 4, totalScore: 190 })
       );
       byId('homeBtn').dispatchEvent(new Event('pointerdown', { bubbles: true }));
       byId('homeBtn').click();
@@ -937,12 +938,12 @@ describe('script.js entry point', () => {
       expect(gameState.isResolving).toBe(false);
       expect(gameState.homePending).toBe(false);
       expect(gameState.levelComplete).toBe(true);
-      expect(gameState.lives).toBe(3);
+      expect(gameState.lives).toBe(4);
       expect(gameState.score).toBe(190);
       expect(openModals()).toEqual(['nextLevelModal']);
       expect(gc.goHome).not.toHaveBeenCalled();
       expect(loadGameProgress()).toEqual(
-        expect.objectContaining({ level: 2, lives: 3, totalScore: 190 })
+        expect.objectContaining({ level: 2, lives: 4, totalScore: 190 })
       );
     });
 

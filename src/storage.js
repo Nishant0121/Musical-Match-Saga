@@ -1,6 +1,7 @@
 // storage.js - localStorage utilities for game data persistence
 import { LEVELS } from './levels.js';
 import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY, THEMES, DEFAULT_THEME, SPECIAL_TYPES } from './constants.js';
+import { isMedal, pickBetterMedal, cleanMedalCounts } from './medals.js';
 
 export const STORAGE_KEY = 'musicalMatchSaga';
 export const BACKUP_KEY = 'musicalMatchSaga.backup';
@@ -202,8 +203,8 @@ export function mostGenerousTimerMode(a, b) {
 }
 
 export function saveGameProgress(gameState, boardState) {
-  // Zen sessions are never saved, so they cannot overwrite level progress.
-  if (gameState?.mode === 'zen') {return true;}
+  // Zen sessions and level replays are never saved, so they cannot overwrite level progress.
+  if (gameState?.mode === 'zen' || gameState?.mode === 'replay') {return true;}
   const { data: parsed, damagedRaw, readFailed } = readStoreState();
 
   const existing = parsed.savedProgress || {};
@@ -231,6 +232,7 @@ export function saveGameProgress(gameState, boardState) {
   const bestScoreAtStart = gameState.bestScoreAtStart !== undefined
     ? gameState.bestScoreAtStart
     : parsed.savedProgress?.bestScoreAtStart;
+  const medals = cleanMedalCounts(gameState.medals) || cleanMedalCounts(parsed.savedProgress?.medals);
 
   parsed.savedProgress = {
     version: SAVE_VERSION,
@@ -247,6 +249,7 @@ export function saveGameProgress(gameState, boardState) {
     keepGoingUsed,
     objectivesLeft: { ...(gameState.objectivesLeft || {}) },
     ...(bestScoreAtStart !== undefined ? { bestScoreAtStart } : {}),
+    ...(medals ? { medals } : {}),
   };
 
   return writeStore(parsed, { damagedRaw, readFailed });
@@ -256,7 +259,7 @@ export function saveGameProgress(gameState, boardState) {
 // The best-score baseline is written in the same save (see
 // saveGameProgress()). When none is given, saveGameProgress() keeps the one
 // already stored.
-export function saveLevelStart({ level, lives, totalScore, timerMode, keepGoingUsed = false, bestScoreAtStart }) {
+export function saveLevelStart({ level, lives, totalScore, timerMode, keepGoingUsed = false, bestScoreAtStart, medals }) {
   const config = LEVELS[level - 1];
   const progress = {
     level, lives, score: 0, totalScore,
@@ -265,7 +268,8 @@ export function saveLevelStart({ level, lives, totalScore, timerMode, keepGoingU
     timerMode,
     keepGoingUsed: keepGoingUsed === true,
     objectivesLeft: Object.fromEntries(config.objectives.map(({ label, count }) => [label, count])),
-    ...(bestScoreAtStart !== undefined ? { bestScoreAtStart } : {})
+    ...(bestScoreAtStart !== undefined ? { bestScoreAtStart } : {}),
+    ...(medals !== undefined ? { medals } : {})
   };
   return saveGameProgress(progress, []);
 }
@@ -431,12 +435,14 @@ function cleanLeaderboardEntry(entry) {
   if (!isWholeNumberInRange(entry.level, 1, LEVELS.length)) {return null;}
   if (!isNumberAtLeastZero(entry.date)) {return null;}
   if (!isTimerMode(entry.timerMode)) {return null;}
+  const medals = cleanMedalCounts(entry.medals);
   return {
     score: entry.score,
     level: entry.level,
     date: entry.date,
     timerMode: entry.timerMode,
-    completed: entry.completed === true
+    completed: entry.completed === true,
+    ...(medals ? { medals } : {})
   };
 }
 
@@ -565,37 +571,91 @@ export function addLeaderboardEntry(entry) {
   }
 }
 
-function readLevelBests() {
+function readRawLevelBestEntries() {
   try {
     const parsed = JSON.parse(localStorage.getItem(LEVEL_BESTS_KEY)) || {};
-    const bests = {};
+    const entries = {};
     for (let level = 1; level <= LEVELS.length; level++) {
-      const best = parsed[level];
-      if (Number.isInteger(best) && best >= 0) {bests[level] = best;}
+      const value = parsed[level];
+      if (Number.isInteger(value) && value >= 0) {
+        entries[level] = { score: value, medal: null };
+      } else if (value && typeof value === 'object' && !Array.isArray(value) &&
+        Number.isInteger(value.score) && value.score >= 0) {
+        entries[level] = {
+          score: value.score,
+          medal: isMedal(value.medal) ? value.medal : null
+        };
+      }
     }
-    return bests;
+    return entries;
   } catch {
     return {};
   }
 }
 
-// The best score of one level, or null if it hasn't been won yet.
-export function getLevelBest(level) {
-  return readLevelBests()[level] ?? null;
+function serializeLevelBestEntries(entries) {
+  const out = {};
+  for (const [level, entry] of Object.entries(entries)) {
+    out[level] = entry.medal ? { score: entry.score, medal: entry.medal } : entry.score;
+  }
+  return out;
 }
 
-// Keeps the score if it's the level's highest. The first score is not a new
-// best, as there was nothing to beat.
-export function saveLevelBest(level, score) {
-  const bests = readLevelBests();
-  const previous = bests[level] ?? null;
-  if (previous !== null && score <= previous) {
-    return { best: previous, isNewBest: false, saved: true };
+// The best score of one level, or null if it hasn't been won yet.
+export function getLevelBest(level) {
+  return readRawLevelBestEntries()[level]?.score ?? null;
+}
+
+// The best medal of one level ('bronze' | 'silver' | 'gold'), or null.
+export function getLevelBestMedal(level) {
+  return readRawLevelBestEntries()[level]?.medal ?? null;
+}
+
+// Map of { [level]: 'bronze' | 'silver' | 'gold' } for all won levels with medals.
+export function getAllLevelMedals() {
+  const entries = readRawLevelBestEntries();
+  const medals = {};
+  for (const [level, entry] of Object.entries(entries)) {
+    if (entry.medal) { medals[level] = entry.medal; }
+  }
+  return medals;
+}
+
+// Keeps the best score and (when passed) the best medal independently.
+// Legacy callers without a medal get the original { best, isNewBest, saved }
+// shape and store plain numbers when no medal exists yet.
+export function saveLevelBest(level, score, medal = null) {
+  const entries = readRawLevelBestEntries();
+  const existing = entries[level] ?? null;
+  const previousScore = existing?.score ?? null;
+  const previousMedal = existing?.medal ?? null;
+  const hasNewScore = previousScore === null || score > previousScore;
+  const nextScore = hasNewScore ? score : previousScore;
+  const isNewBest = previousScore !== null && score > previousScore;
+
+  const validMedal = isMedal(medal) ? medal : null;
+  const nextMedal = validMedal ? pickBetterMedal(previousMedal, validMedal) : previousMedal;
+  const isNewMedal = validMedal !== null && nextMedal !== previousMedal && previousMedal !== null;
+
+  const scoreUnchanged = previousScore !== null && score <= previousScore;
+  const medalUnchanged = validMedal === null || nextMedal === previousMedal;
+
+  if (scoreUnchanged && medalUnchanged) {
+    return validMedal !== null
+      ? { best: previousScore, isNewBest: false, medal: nextMedal, isNewMedal: false, saved: true }
+      : { best: previousScore, isNewBest: false, saved: true };
   }
 
-  const result = { best: score, isNewBest: previous !== null };
+  const nextEntries = {
+    ...entries,
+    [level]: { score: nextScore, medal: nextMedal }
+  };
+  const result = validMedal !== null
+    ? { best: nextScore, isNewBest, medal: nextMedal, isNewMedal }
+    : { best: nextScore, isNewBest };
+
   try {
-    localStorage.setItem(LEVEL_BESTS_KEY, JSON.stringify({ ...bests, [level]: score }));
+    localStorage.setItem(LEVEL_BESTS_KEY, JSON.stringify(serializeLevelBestEntries(nextEntries)));
     return { ...result, saved: true };
   } catch {
     return { ...result, saved: false };

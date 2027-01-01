@@ -11,7 +11,7 @@ import {
   updateTimerDisplay,
   updateTotalScoreDisplay
 } from './ui.js';
-import { getHighScore, getHighestLevel, loadGameProgress, saveGameProgress, canSave, saveTimerMode, isValidSaveExceptBoard, isValidBoardState, getLeaderboard, getZenBestScore, saveZenBestScore, hasTutorialCompleted, markTutorialCompleted, isTimerMode, mostGenerousTimerMode, getLevelMapLastLevel, saveLevelMapLastLevel } from './storage.js';
+import { getHighScore, getHighestLevel, loadGameProgress, saveGameProgress, canSave, saveTimerMode, isValidSaveExceptBoard, isValidBoardState, getLeaderboard, getZenBestScore, saveZenBestScore, hasTutorialCompleted, markTutorialCompleted, isTimerMode, mostGenerousTimerMode, getLevelMapLastLevel, saveLevelMapLastLevel, getAllLevelMedals } from './storage.js';
 import {
   getSafeSymbol,
   hasPossibleMoves,
@@ -27,7 +27,7 @@ import {
   LEVEL_TILE_DROP_DURATION_MS,
   LEVEL_TILE_ROW_DELAY_MS
 } from './constants.js';
-import { gameState, isZenMode, invalidateGameSession, setSelectedCell, resetGameState, resetZenState } from './gameState.js';
+import { gameState, isZenMode, isReplayMode, invalidateGameSession, setSelectedCell, resetGameState, resetZenState } from './gameState.js';
 import { handleLevelWin, handleLevelLose, restoreBestScoreAtStart } from './levelOutcomes.js';
 import { setGameBoardRef, boardEventHandlers } from './boardEventHandlers.js';
 import { startTimer, stopTimer, pauseTimerForModal } from './timer.js';
@@ -39,6 +39,7 @@ import { showElement, hideElement, announce, formatScore } from './utils.js';
 import { reportSaveFailureOnce, showNotice, clearProgressOrReport, saveLevelStartOrReport } from './saveFailureNotice.js';
 import { showTutorial, hideTutorialOverlay } from './tutorial.js';
 import { computeLevelMapProgress, renderLevelMap, cancelMascotWalk } from './levelMap.js';
+import { cleanMedalCounts, createEmptyMedals, formatLeaderboardMedals } from './medals.js';
 import * as dom from './domElements.js';
 
 /* -----------------------------------
@@ -181,7 +182,10 @@ export function renderLeaderboard() {
     const timerCell = document.createElement('td');
     timerCell.textContent = TIMER_MODES[entry.timerMode].label;
 
-    row.append(rankCell, scoreCell, levelCell, dateCell, timerCell);
+    const medalsCell = document.createElement('td');
+    medalsCell.textContent = formatLeaderboardMedals(entry.medals) || '—';
+
+    row.append(rankCell, scoreCell, levelCell, dateCell, timerCell, medalsCell);
     dom.leaderboardBody.appendChild(row);
   });
 
@@ -230,10 +234,59 @@ export function showLevelMap() {
       viewport: dom.levelMapViewport
     },
     progress,
-    { previousLevel, reducedMotion, onSelectCurrent: openCurrentLevelFromMap }
+    {
+      previousLevel,
+      reducedMotion,
+      levelMedals: getAllLevelMedals(),
+      onSelectCurrent: openCurrentLevelFromMap,
+      onReplayLevel: startReplayLevel
+    }
   );
   saveLevelMapLastLevel(progress.currentLevel);
   focusOn(dom.levelMapHeading);
+}
+
+// Replays a previously won level without costing lives or touching progress (#72).
+export function startReplayLevel(levelNumber) {
+  if (gameState.isTransitioning) {return false;}
+  const config = getLevelConfig(levelNumber);
+  if (!config) {return false;}
+
+  cancelMascotWalk();
+  if (dom.levelMapScreen) {
+    hideElement(dom.levelMapScreen);
+  }
+  dom.container?.classList.remove('level-map-active');
+  hideGameOver();
+  cancelLevelTransition();
+  stopTimer(gameState);
+
+  gameState.mode = 'replay';
+  gameState.level = levelNumber;
+  gameState.keepGoingUsed = false;
+  gameState.score = 0;
+  gameState.levelEndSave = null;
+  gameState.timerPaused = false;
+  gameState.modalTimerPaused = false;
+  setSelectedCell(null);
+
+  showGameUI();
+  startLevel(levelNumber, 'start', { preserveMode: true });
+  focusLevelScreen();
+  announce(`Replaying level ${levelNumber}. Replays do not use lives or change your saved game.`);
+  return true;
+}
+
+// Returns from a replay (won, lost, or exited) back to the level map (#72).
+export function returnToLevelMap() {
+  invalidateGameSession();
+  gameState.mode = 'levels';
+  gameState.timerActive = false;
+  stopTimer(gameState);
+  closeModal(dom.nextLevelModal, { restoreFocus: false });
+  closeModal(dom.restartLevelModal, { restoreFocus: false });
+  closeModal(dom.confirmHomeModal, { restoreFocus: false });
+  showLevelMap();
 }
 
 // Opens the player's current level when clicked on the level map.
@@ -405,6 +458,18 @@ export function showGameUI() {
     dom.matchesDisplay.textContent = `Matches: ${gameState.matchCount || 0}`;
     showElement(dom.matchesDisplay);
     showElement(dom.endZenSessionBtn);
+  } else if (isReplayMode()) {
+    showElement(dom.movesDisplay);
+    if (gameState.timerMode === 'off') {
+      hideElement(dom.timerDisplay);
+    } else {
+      showElement(dom.timerDisplay);
+    }
+    hideElement(dom.livesDisplay);
+    showElement(dom.objectiveCounters);
+    hideElement(dom.totalScoreDisplay);
+    hideElement(dom.matchesDisplay);
+    hideElement(dom.endZenSessionBtn);
   } else {
     showElement(dom.movesDisplay);
     if (gameState.timerMode === 'off') {
@@ -432,6 +497,10 @@ export function hideGameOver() {
 }
 
 export function goHome() {
+  if (isReplayMode()) {
+    returnToLevelMap();
+    return;
+  }
   if (isZenMode()) {saveZenBest();}
   // Auto-save progress before going home (a no-op in Zen mode, which is
   // never saved, so leaving Zen cannot touch level progress).
@@ -484,9 +553,9 @@ function setOtherTabModalState(hasSavedGame) {
 // Called when another tab changes the saved game (the 'storage' event only
 // fires in the other tabs, never in the tab that saved).
 export function handleSavedGameChangedElsewhere() {
-  // Zen sessions are not saved, so a level save from another tab must not
-  // interrupt one.
-  if (isZenMode()) {return;}
+  // Zen sessions and replays are not saved, so a level save from another tab
+  // must not interrupt one.
+  if (isZenMode() || isReplayMode()) {return;}
   const inLevel = dom.gameBoardContainer &&
     !dom.gameBoardContainer.classList.contains('hidden');
 
@@ -633,6 +702,7 @@ export function resetGame() {
   gameState.keepGoingUsed = false;
   gameState.score = 0;
   gameState.totalScore = 0;
+  gameState.medals = createEmptyMedals();
   // Start with the least generous mode until the first level starts.
   gameState.bestTimerMode = DEFAULT_TIMER_MODE;
 }
@@ -660,8 +730,8 @@ function getCurrentBoardState() {
 
 
 export function autoSaveProgress() {
-  // Zen sessions are never saved: they must not touch level progress.
-  if (isZenMode()) {return;}
+  // Zen sessions and replays are never saved: they must not touch level progress.
+  if (isZenMode() || isReplayMode()) {return;}
   // Only save if game is active and not at menu
   if (!gameState.levelComplete && gameState.level > 0) {
     const boardState = getCurrentBoardState();
@@ -960,6 +1030,7 @@ function continueSavedGame() {
   // Bring back the best-score baseline from before this game started, so
   // the final result can still tell a record from a non-record.
   restoreBestScoreAtStart(savedProgress.bestScoreAtStart);
+  gameState.medals = cleanMedalCounts(savedProgress.medals) || createEmptyMedals();
   
   hideGameOver();
   showGameUI();
@@ -1101,7 +1172,7 @@ function restoreBoardState(boardState) {
   );
 }
 
-export function startLevel(levelNumber, transition = null) {
+export function startLevel(levelNumber, transition = null, { preserveMode = false } = {}) {
   const config = getLevelConfig(levelNumber);
 
   if (!config) {
@@ -1111,13 +1182,16 @@ export function startLevel(levelNumber, transition = null) {
 
   cancelLevelTransition();
   stopTimer(gameState);
-  gameState.mode = 'levels';
+  const keepReplayMode = preserveMode && isReplayMode();
+  gameState.mode = keepReplayMode ? 'replay' : 'levels';
   gameState.timerPaused = false;
   gameState.modalTimerPaused = false;
   setSelectedCell(null);
   gameState.level = levelNumber;
   resetGameState(config);
-  gameState.bestTimerMode = mostGenerousTimerMode(gameState.bestTimerMode, gameState.timerMode);
+  if (!keepReplayMode) {
+    gameState.bestTimerMode = mostGenerousTimerMode(gameState.bestTimerMode, gameState.timerMode);
+  }
 
   renderLevel(config);
   generateBoard();
@@ -1133,7 +1207,9 @@ export function startLevel(levelNumber, transition = null) {
 }
 
 function renderLevel(config) {
-  dom.levelDisplay.textContent = 'Level ' + gameState.level;
+  dom.levelDisplay.textContent = isReplayMode()
+    ? `Level ${gameState.level} (Replay)`
+    : 'Level ' + gameState.level;
 
   updateTimerDisplay(dom.timerDisplay, gameState.timer);
   updateMovesDisplay(dom.movesDisplay, gameState.movesLeft);
@@ -1157,6 +1233,13 @@ export function restartLevel() {
     focusLevelScreen();
     return;
   }
+  if (isReplayMode()) {
+    gameState.keepGoingUsed = false;
+    startLevel(gameState.level, 'level', { preserveMode: true });
+    closeModal(dom.restartLevelModal, { restoreFocus: false });
+    focusLevelScreen();
+    return;
+  }
   startLevel(gameState.level, 'level');
   closeModal(dom.restartLevelModal, { restoreFocus: false });
   focusLevelScreen();
@@ -1171,7 +1254,7 @@ export function nextLevel() {
   // The final level never reaches this function: handleLevelWin() shows
   // the congratulations modal instead of the Level Complete modal, and it
   // owns the end-of-game logic (high score, clearing progress).
-  if (isZenMode() || gameState.isTransitioning || gameState.level >= LEVELS.length) {return;}
+  if (isZenMode() || isReplayMode() || gameState.isTransitioning || gameState.level >= LEVELS.length) {return;}
   
   // A new level gets its own Keep Going offer, even if the level just
   // completed used it.
