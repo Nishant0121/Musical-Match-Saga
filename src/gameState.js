@@ -35,6 +35,7 @@ export const gameState = {
   // just the last setting the player chose. Reset per game by resetGame().
   bestTimerMode: 'normal',
   lives: INITIAL_LIVES,
+  medals: { gold: 0, silver: 0, bronze: 0 },
   objectivesLeft: {},
   draggedCell: null,
   touchStartCell: null,
@@ -45,6 +46,10 @@ export const gameState = {
 
 export function isZenMode() {
   return gameState.mode === 'zen';
+}
+
+export function isReplayMode() {
+  return gameState.mode === 'replay';
 }
 
 // Bumping the session id invalidates any async swap/match resolution that

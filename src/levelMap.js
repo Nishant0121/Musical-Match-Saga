@@ -1,4 +1,5 @@
-// levelMap.js - Bottom-to-top winding stave level map screen (#517)
+// levelMap.js - Bottom-to-top winding stave level map screen (#517, #72)
+import { createMedalIcon, getMedalLabel, isMedal } from './medals.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -345,7 +346,11 @@ export function scrollToCurrentLevel(viewport, currentNode, reducedMotion) {
   }
 }
 
-export function renderLevelMap({ track, list, summary, viewport }, progress, { previousLevel = null, reducedMotion = false, onSelectCurrent = null } = {}) {
+export function renderLevelMap(
+  { track, list, summary, viewport },
+  progress,
+  { previousLevel = null, reducedMotion = false, levelMedals = {}, onSelectCurrent = null, onReplayLevel = null } = {}
+) {
   if (!track || !list) { return null; }
 
   const { currentLevel, completedCount, allComplete, totalLevels } = progress;
@@ -390,20 +395,35 @@ export function renderLevelMap({ track, list, summary, viewport }, progress, { p
     }
     positionElementPercent(li, points[level - 1], trackWidth, trackHeight);
 
-    // Keep the final celebration circle non-interactive so clicking it cannot restart the last level.
-    const isInteractive = isCurrent && !allComplete && typeof onSelectCurrent === 'function';
+    // Replayable won circles become buttons (#72); when all levels are won,
+    // even the final celebration circle replays safely without resetting progress.
+    const canReplay = isWon && typeof onReplayLevel === 'function' && (!isCurrent || allComplete);
+    const canPlayCurrent = isCurrent && !allComplete && typeof onSelectCurrent === 'function';
+    const isInteractive = canReplay || canPlayCurrent;
+    const medal = isWon && isMedal(levelMedals[level]) ? levelMedals[level] : null;
+    const medalLabel = medal ? getMedalLabel(medal) : '';
+
     const circle = document.createElement(isInteractive ? 'button' : 'div');
     circle.className = 'level-map-circle';
     if (isInteractive) {
       circle.type = 'button';
       circle.classList.add('level-map-circle--interactive');
-      circle.setAttribute(
-        'aria-label',
-        isWon
-          ? `Level ${level}, current level, previously complete. Play level ${level}`
-          : `Level ${level}, current level. Play level ${level}`
-      );
-      circle.addEventListener('click', () => onSelectCurrent(level));
+      if (canReplay) {
+        circle.classList.add('level-map-circle--replay');
+        const replayLabel = medal
+          ? `Level ${level}, ${medalLabel.toLowerCase()} medal, replay`
+          : `Level ${level}, complete, replay`;
+        circle.setAttribute('aria-label', replayLabel);
+        circle.addEventListener('click', () => onReplayLevel(level));
+      } else {
+        circle.setAttribute(
+          'aria-label',
+          isWon
+            ? `Level ${level}, current level, previously complete. Play level ${level}`
+            : `Level ${level}, current level. Play level ${level}`
+        );
+        circle.addEventListener('click', () => onSelectCurrent(level));
+      }
     }
     if (isWon) {
       circle.classList.add(MAP_TILE_CLASSES[(level - 1) % MAP_TILE_CLASSES.length]);
@@ -425,21 +445,36 @@ export function renderLevelMap({ track, list, summary, viewport }, progress, { p
       const srLabel = document.createElement('span');
       srLabel.className = 'sr-only';
       if (isCurrent && allComplete) {
-        srLabel.textContent = `Level ${level}, complete, all levels complete`;
+        srLabel.textContent = medal
+          ? `Level ${level}, ${medalLabel.toLowerCase()} medal, all levels complete`
+          : `Level ${level}, complete, all levels complete`;
       } else if (isCurrent) {
         srLabel.textContent = `Level ${level}, current level`;
       } else if (isWon) {
-        srLabel.textContent = `Level ${level}, complete`;
+        srLabel.textContent = medal
+          ? `Level ${level}, ${medalLabel.toLowerCase()} medal, complete`
+          : `Level ${level}, complete`;
       } else {
         srLabel.textContent = `Level ${level}, locked`;
       }
       li.appendChild(srLabel);
     }
 
-    // Reserved empty slot beneath every circle so #72 can place the best medal here.
+    // Best medal badge beneath each won level (#72); stays empty for levels without a medal.
     const medalSlot = document.createElement('div');
     medalSlot.className = 'level-map-medal-slot';
     medalSlot.setAttribute('aria-hidden', 'true');
+    if (medal) {
+      const badge = document.createElement('span');
+      badge.className = `level-map-medal level-map-medal--${medal}`;
+      const icon = createMedalIcon(medal, 14);
+      if (icon) { badge.appendChild(icon); }
+      const word = document.createElement('span');
+      word.className = 'level-map-medal-word';
+      word.textContent = medalLabel;
+      badge.appendChild(word);
+      medalSlot.appendChild(badge);
+    }
 
     li.appendChild(medalSlot);
     list.appendChild(li);
@@ -465,6 +500,21 @@ export function renderLevelMap({ track, list, summary, viewport }, progress, { p
   });
 
   scrollToCurrentLevel(viewport, currentNode, reducedMotion);
+
+  // Arrow keys move focus between interactive level buttons on the map (#72).
+  if (!list.dataset.arrowNavBound) {
+    list.dataset.arrowNavBound = 'true';
+    list.addEventListener('keydown', (event) => {
+      if (!['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft'].includes(event.key)) { return; }
+      const buttons = Array.from(list.querySelectorAll('button'));
+      const currentIdx = buttons.indexOf(document.activeElement);
+      if (currentIdx === -1 || buttons.length < 2) { return; }
+      const step = event.key === 'ArrowUp' || event.key === 'ArrowRight' ? 1 : -1;
+      const nextIdx = (currentIdx + step + buttons.length) % buttons.length;
+      event.preventDefault();
+      buttons[nextIdx].focus();
+    });
+  }
 
   return { currentNode, mascot, points };
 }

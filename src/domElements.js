@@ -41,16 +41,22 @@ export const objectiveCounters = document.getElementById('objective-counters');
 
 // Restart level modal
 export const restartLevelModal = document.getElementById('restartLevelModal');
+export const restartLevelTitle = document.getElementById('restartLevelTitle');
 export const confirmRestartBtn = document.getElementById('confirmRestartBtn');
 export const cancelRestartBtn = document.getElementById('cancelRestartBtn');
+export const restartBackToMapBtn = document.getElementById('restartBackToMapBtn');
 export const closeRestartModal = document.getElementById('closeRestartModal');
 export const confirmRestartGameDialog = document.getElementById('confirmRestartGameDialog');
 
 // Next level modal
 export const nextLevelModal = document.getElementById('nextLevelModal');
 export const confirmNextLevelBtn = document.getElementById('confirmNextLevelBtn');
+export const backToMapBtn = document.getElementById('backToMapBtn');
 export const nextLevelHomeBtn = document.getElementById('nextLevelHomeBtn');
 export const nextLevelTitle = document.getElementById('nextLevelTitle');
+export const levelMedal = document.getElementById('levelMedal');
+export const levelNextMedalHint = document.getElementById('levelNextMedalHint');
+export const levelLifeBonus = document.getElementById('levelLifeBonus');
 export const levelScore = document.getElementById('levelScore');
 export const levelBest = document.getElementById('levelBest');
 export const newLevelBest = document.getElementById('newLevelBest');

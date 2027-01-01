@@ -36,6 +36,9 @@ jest.mock('../src/storage.js', () => ({
   getZenBestScore: jest.fn(() => 0),
   saveZenBestScore: jest.fn(() => ({ isNewBest: false, saved: true })),
   saveLevelBest: jest.fn((_level, score) => ({ best: score, isNewBest: false, saved: true })),
+  getAllLevelMedals: jest.fn(() => ({})),
+  getLevelMapLastLevel: jest.fn(() => null),
+  saveLevelMapLastLevel: jest.fn(() => true),
   getUnlockedAchievements: jest.fn(() => []),
   saveUnlockedAchievements: jest.fn(() => true),
   loadStats: jest.fn(() => ({ version: 1, gamesPlayed: 0, levelsWon: 0, biggestCombo: 0, tilesMatched: 0, instruments: {} })),
@@ -993,8 +996,14 @@ describe('gameController flow', () => {
       // Extra time gives twice as long, so this second rounds down to 0 on Normal.
       ['with less than a second left', { timer: 1, timerMode: 'extra' }, 0],
     ])('counts a win %s', (_name, overrides, secondsLeft = overrides.timer ?? 20) => {
+      gameState.medals = { gold: 0, silver: 0, bronze: 0 };
       const save = wonSave(overrides);
       const bonus = save.movesLeft * MOVE_BONUS + secondsLeft * TIME_BONUS;
+      const earnedGold = save.movesLeft > 0;
+      const expectedLives = earnedGold ? save.lives + 1 : save.lives;
+      const expectedMedals = earnedGold
+        ? { gold: 1, silver: 0, bronze: 0 }
+        : { gold: 0, silver: 0, bronze: 1 };
       storageMock.loadGameProgress.mockReturnValue(save);
 
       continueGame();
@@ -1002,15 +1011,16 @@ describe('gameController flow', () => {
       expect(isOpen(dom.nextLevelModal)).toBe(true);
       expect(isOpen(dom.keepGoingModal)).toBe(false);
       expect(isOpen(dom.restartLevelModal)).toBe(false);
-      expect(gameState.lives).toBe(2);
+      expect(gameState.lives).toBe(expectedLives);
       expect(gameState.score).toBe(40 + bonus);
       expect(storageMock.saveLevelStart.mock.calls).toEqual([[{
         level: 2,
-        lives: 2,
+        lives: expectedLives,
         totalScore: 100 + bonus,
         timerMode: 'normal',
         keepGoingUsed: false,
         bestScoreAtStart: expect.any(Number),
+        medals: expectedMedals,
       }]]);
       expect(timerMock.startTimer).not.toHaveBeenCalled();
       // The focus stays out of the level behind the dialog.

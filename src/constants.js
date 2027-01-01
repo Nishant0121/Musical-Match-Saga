@@ -7,6 +7,18 @@ export const KEEP_GOING_MOVES = 5;
 export const MOVE_BONUS = 20; // points per move left when a level is won
 export const TIME_BONUS = 2; // points per second left when a level is won
 
+// Level medals earned by moves left (#72).
+export const MEDAL_RANK = {
+  bronze: 1,
+  silver: 2,
+  gold: 3
+};
+export const MEDAL_LABELS = {
+  bronze: 'Bronze',
+  silver: 'Silver',
+  gold: 'Gold'
+};
+
 // Timer choices for players who need more time (WCAG 2.2.1).
 // factor multiplies each level's timer; 'off' has no timer at all.
 export const TIMER_MODES = {

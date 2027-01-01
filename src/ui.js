@@ -27,9 +27,10 @@ export function showMenuPage(heading, subtitle, menu, gameBoard, movesDisplay, s
 }
 
 const LIVES_LOST_CLASS = 'lives-lost';
+const LIVES_GAINED_CLASS = 'lives-gained';
 const livesLostFrames = new WeakMap();
 
-export function updateLivesDisplay(livesDisplay, lives, { lost = false } = {}) {
+export function updateLivesDisplay(livesDisplay, lives, { lost = false, gained = false } = {}) {
   if (!livesDisplay) { return; }
   livesDisplay.innerHTML = `<span aria-hidden="true"><img class="ui-icon" src="images/icons/heart.svg" alt=""></span> Lives: ${lives}`;
 
@@ -39,17 +40,18 @@ export function updateLivesDisplay(livesDisplay, lives, { lost = false } = {}) {
     livesLostFrames.delete(livesDisplay);
   }
 
-  livesDisplay.classList?.remove(LIVES_LOST_CLASS);
-  if (!lost) { return; }
+  livesDisplay.classList?.remove(LIVES_LOST_CLASS, LIVES_GAINED_CLASS);
+  const animClass = lost ? LIVES_LOST_CLASS : gained ? LIVES_GAINED_CLASS : null;
+  if (!animClass) { return; }
 
-  const addLossClass = () => {
+  const addClass = () => {
     livesLostFrames.delete(livesDisplay);
-    livesDisplay.classList?.add(LIVES_LOST_CLASS);
+    livesDisplay.classList?.add(animClass);
   };
   if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
-    livesLostFrames.set(livesDisplay, window.requestAnimationFrame(addLossClass));
+    livesLostFrames.set(livesDisplay, window.requestAnimationFrame(addClass));
   } else {
-    addLossClass();
+    addClass();
   }
 }
 

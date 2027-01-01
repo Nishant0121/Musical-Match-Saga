@@ -109,6 +109,12 @@
     --color-fx-gold-light: #fffbe6;
     --color-fx-gold-mid: #fde68a;
     --color-tile-text: #1e104d;
+    --color-medal-bronze: #7a3e0e;
+    --color-medal-bronze-bg: #f7e1cc;
+    --color-medal-silver: #3f4756;
+    --color-medal-silver-bg: #e6ebf2;
+    --color-medal-gold: #6e4e00;
+    --color-medal-gold-bg: #fef0b8;
 }
 
 /* Dark theme (#85): follows device preference when data-theme is unset ("system"),
@@ -178,6 +184,12 @@
         --color-border-objectives: #5a508c;
         --board-bg: #2a2346;
         --tile-border: rgba(215, 204, 255, 0.35);
+        --color-medal-bronze: #f6c496;
+        --color-medal-bronze-bg: #4a290c;
+        --color-medal-silver: #dde5f0;
+        --color-medal-silver-bg: #2b3240;
+        --color-medal-gold: #ffe48f;
+        --color-medal-gold-bg: #4a3700;
     }
 }
 
@@ -245,6 +257,12 @@
     --color-border-objectives: #5a508c;
     --board-bg: #2a2346;
     --tile-border: rgba(215, 204, 255, 0.35);
+    --color-medal-bronze: #f6c496;
+    --color-medal-bronze-bg: #4a290c;
+    --color-medal-silver: #dde5f0;
+    --color-medal-silver-bg: #2b3240;
+    --color-medal-gold: #ffe48f;
+    --color-medal-gold-bg: #4a3700;
 }
 
 /* High-contrast theme (#85): follows prefers-contrast: more when data-theme is
@@ -315,6 +333,12 @@
         --color-border-objectives: #ffffff;
         --board-bg: #000000;
         --tile-border: #ffffff;
+        --color-medal-bronze: #ffd7b0;
+        --color-medal-bronze-bg: #3d1d00;
+        --color-medal-silver: #f0f4fa;
+        --color-medal-silver-bg: #232833;
+        --color-medal-gold: #fff0a6;
+        --color-medal-gold-bg: #3d2c00;
     }
 }
 
@@ -382,6 +406,12 @@
     --color-border-objectives: #ffffff;
     --board-bg: #000000;
     --tile-border: #ffffff;
+    --color-medal-bronze: #ffd7b0;
+    --color-medal-bronze-bg: #3d1d00;
+    --color-medal-silver: #f0f4fa;
+    --color-medal-silver-bg: #232833;
+    --color-medal-gold: #fff0a6;
+    --color-medal-gold-bg: #3d2c00;
 }
 
 /* 1. Global Box Sizing */

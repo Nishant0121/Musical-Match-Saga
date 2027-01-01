@@ -968,10 +968,41 @@ body:has(.container.game-active) .site-footer {
   animation: livesLostFlash 500ms ease-out;
 }
 
-#livesDisplay.lives-lost span {
+#livesDisplay.lives-gained {
+  animation: livesGainedFlash 500ms ease-out;
+}
+
+#livesDisplay.lives-lost span,
+#livesDisplay.lives-gained span {
   display: inline-block;
   transform-origin: center;
+}
+
+#livesDisplay.lives-lost span {
   animation: livesHeartShake 500ms ease-out;
+}
+
+#livesDisplay.lives-gained span {
+  animation: livesHeartPop 500ms ease-out;
+}
+
+@keyframes livesGainedFlash {
+  0%, 100% {
+    background: rgba(var(--color-on-primary-rgb), 0.12);
+    border-color: rgba(var(--color-on-primary-rgb), 0.22);
+    color: var(--color-on-primary);
+  }
+  30%, 60% {
+    background: var(--color-badge-success-bg);
+    border-color: var(--color-success);
+    color: var(--color-badge-success-text);
+  }
+}
+
+@keyframes livesHeartPop {
+  0%   { transform: scale(1); }
+  40%  { transform: scale(1.3); }
+  100% { transform: scale(1); }
 }
 
 @keyframes livesLostFlash {
@@ -999,7 +1030,9 @@ body:has(.container.game-active) .site-footer {
 
 @media (prefers-reduced-motion: reduce) {
   #livesDisplay.lives-lost,
-  #livesDisplay.lives-lost span {
+  #livesDisplay.lives-lost span,
+  #livesDisplay.lives-gained,
+  #livesDisplay.lives-gained span {
     animation: none !important;
     transform: none !important;
   }

@@ -3,6 +3,7 @@
 jest.mock('../src/domElements.js', () => new Proxy({}, {
   get(_target, property) {
     const ids = {
+      backToMapBtn: 'backToMapBtn',
       confirmNextLevelBtn: 'confirmNextLevelBtn',
       congratsFinalScore: 'congratsFinalScore',
       congratsLeaderboardRank: 'congratsLeaderboardRank',
@@ -15,11 +16,16 @@ jest.mock('../src/domElements.js', () => new Proxy({}, {
       gameOverModal: 'gameOverModal',
       gameOverNewBest: 'gameOverNewBest',
       levelBest: 'levelBest',
+      levelLifeBonus: 'levelLifeBonus',
+      levelMedal: 'levelMedal',
+      levelNextMedalHint: 'levelNextMedalHint',
       levelScore: 'levelScore',
       livesDisplay: 'livesDisplay',
       newLevelBest: 'newLevelBest',
       nextLevelModal: 'nextLevelModal',
       nextLevelTitle: 'nextLevelTitle',
+      restartBackToMapBtn: 'restartBackToMapBtn',
+      restartLevelTitle: 'restartLevelTitle',
       scoreDisplay: 'scoreDisplay',
       totalScoreDisplay: 'totalScoreDisplay',
       saveFailedNotice: 'saveFailedNotice',
@@ -85,6 +91,8 @@ describe('levelOutcomes', () => {
     gameState.timer = 0;
     gameState.timerMode = 'normal';
     gameState.bestTimerMode = 'normal';
+    gameState.keepGoingUsed = false;
+    gameState.medals = { gold: 0, silver: 0, bronze: 0 };
     gameState.selectedCell = null;
     resetBestScoreAtStart();
     resetFinishedGameRecorded();
@@ -174,6 +182,11 @@ describe('levelOutcomes', () => {
       ? 0
       : (23 / TIMER_MODES[timerMode].factor) * TIME_BONUS);
     const nextConfig = LEVELS[level];
+    const expectedMedals = {
+      gold: 0,
+      silver: level === 1 ? 1 : 0,
+      bronze: level === 1 ? 0 : 1
+    };
     const progress = loadGameProgress();
     expect(progress).toEqual({
       version: 2,
@@ -189,6 +202,7 @@ describe('levelOutcomes', () => {
       objectivesLeft: Object.fromEntries(nextConfig.objectives.map(({ label, count }) => [label, count])),
       keepGoingUsed: false,
       bestScoreAtStart: 600,
+      medals: expectedMedals,
       timestamp: expect.any(Number)
     });
     expect(isValidSaveExceptBoard(progress)).toBe(true);
@@ -199,7 +213,7 @@ describe('levelOutcomes', () => {
     expect(gameState.levelComplete).toBe(true);
     expect(gameState.score).toBe(100 + bonus);
     expect(gameState.totalScore).toBe(300 + bonus);
-    expect(gameState.levelEndSave).toEqual({ level: level + 1, lives: 2, totalScore: 300 + bonus, keepGoingUsed: false, bestScoreAtStart: 600 });
+    expect(gameState.levelEndSave).toEqual({ level: level + 1, lives: 2, totalScore: 300 + bonus, keepGoingUsed: false, bestScoreAtStart: 600, medals: expectedMedals });
   });
 
   test.each([1, LEVELS.length - 1].flatMap(level =>
@@ -228,6 +242,7 @@ describe('levelOutcomes', () => {
       objectivesLeft: Object.fromEntries(config.objectives.map(({ label, count }) => [label, count])),
       keepGoingUsed: false,
       bestScoreAtStart: 900,
+      medals: { gold: 0, silver: 0, bronze: 0 },
       timestamp: expect.any(Number)
     });
     expect(isValidSaveExceptBoard(loadGameProgress())).toBe(true);
@@ -850,7 +865,7 @@ describe('levelOutcomes', () => {
 
       expect(document.getElementById('nextLevelTitle').textContent).toBe('Level 1 complete!');
       expect(getHighScore()).toBe(800);
-      expect(announced()).toBe('Level 1 complete! Score: 0. Ready for the next challenge.');
+      expect(announced()).toBe('Level 1 complete! Bronze medal! 4 more moves left for silver. Score: 0. Ready for the next challenge.');
       expect(document.getElementById('nextLevelModal').textContent).not.toContain('New best');
     });
 
@@ -862,7 +877,7 @@ describe('levelOutcomes', () => {
       handleLevelWin();
 
       expect(getHighScore()).toBe(2000);
-      expect(announced()).toBe('Level 1 complete! Score: 0. Ready for the next challenge.');
+      expect(announced()).toBe('Level 1 complete! Bronze medal! 4 more moves left for silver. Score: 0. Ready for the next challenge.');
     });
 
     test('game over still says new best when an earlier level already saved the record', () => {
@@ -1482,7 +1497,7 @@ describe('levelOutcomes', () => {
       expect(document.getElementById('levelBest').classList.contains('hidden')).toBe(false);
       expect(document.getElementById('levelBest').textContent).toBe('Level best: 1,200');
       expect(document.getElementById('newLevelBest').classList.contains('hidden')).toBe(true);
-      expect(announced()).toBe('Level 1 complete! Score: 1,200. Ready for the next challenge.');
+      expect(announced()).toBe('Level 1 complete! Bronze medal! 4 more moves left for silver. Score: 1,200. Ready for the next challenge.');
     });
 
     test('beating a stored best updates it and shows and announces New level best!', () => {
@@ -1494,7 +1509,7 @@ describe('levelOutcomes', () => {
       expect(getLevelBest(2)).toBe(1500);
       expect(document.getElementById('levelBest').textContent).toBe('Level best: 1,500');
       expect(document.getElementById('newLevelBest').classList.contains('hidden')).toBe(false);
-      expect(announced()).toBe('Level 2 complete! Score: 1,500. New level best! Ready for the next challenge.');
+      expect(announced()).toBe('Level 2 complete! Bronze medal! 4 more moves left for silver. Score: 1,500. New level best! Ready for the next challenge.');
     });
 
     test('a lower score keeps the stored best and hides New level best!', () => {
@@ -1507,7 +1522,7 @@ describe('levelOutcomes', () => {
       expect(getLevelBest(2)).toBe(2000);
       expect(document.getElementById('levelBest').textContent).toBe('Level best: 2,000');
       expect(document.getElementById('newLevelBest').classList.contains('hidden')).toBe(true);
-      expect(announced()).toBe('Level 2 complete! Score: 1,500. Ready for the next challenge.');
+      expect(announced()).toBe('Level 2 complete! Bronze medal! 4 more moves left for silver. Score: 1,500. Ready for the next challenge.');
     });
 
     test('saves the final level best score using the level score', () => {
