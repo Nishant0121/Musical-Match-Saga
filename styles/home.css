@@ -806,7 +806,52 @@ body:has(.home-active.container:not(.game-active)) {
 }
 
 .home-active.container:not(.game-active) .home-top {
-  padding-top: 40px;
+  padding-top: 8px;
+}
+
+/* Home top-right corner actions (#660): Settings cog now, language button (#611) later. */
+.home-corner-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  flex-shrink: 0;
+}
+
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-primary-dark);
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.12s ease;
+}
+
+.settings-icon {
+  display: block;
+  width: 28px;
+  height: 28px;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .settings-btn:hover {
+    background-color: var(--color-primary-soft);
+  }
+}
+
+.settings-btn:active {
+  transform: scale(0.94);
 }
 
 .home-active.container:not(.game-active) .home-bottom {
@@ -965,5 +1010,16 @@ body:has(.home-active.container:not(.game-active)) {
     color: CanvasText;
     border: 2px solid CanvasText;
     padding: 10px 12px;
+  }
+
+  .settings-btn {
+    color: ButtonText;
+    background: transparent;
+    border: none;
+  }
+
+  .settings-btn:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
   }
 }

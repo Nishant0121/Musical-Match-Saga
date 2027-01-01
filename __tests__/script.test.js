@@ -235,6 +235,28 @@ describe('script.js entry point', () => {
     expect(gc.startGame).toHaveBeenCalledTimes(1);
   });
 
+  test('Settings button opens its modal, close button and Escape hide it, and focus returns (#660)', () => {
+    const trigger = byId('settingsBtn');
+    const modal = byId('settingsModal');
+    const closeBtn = byId('closeSettings');
+
+    expect(isHidden('settingsModal')).toBe(true);
+    trigger.focus();
+    trigger.click();
+    expect(isHidden('settingsModal')).toBe(false);
+    expect(document.activeElement).toBe(closeBtn);
+
+    closeBtn.click();
+    expect(isHidden('settingsModal')).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+
+    trigger.click();
+    expect(isHidden('settingsModal')).toBe(false);
+    modal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(isHidden('settingsModal')).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+  });
+
   test('How to Play opens its modal and the close button hides it', () => {
     byId('howToPlayBtn').click();
 

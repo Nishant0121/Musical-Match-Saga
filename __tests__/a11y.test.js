@@ -27,6 +27,7 @@ const MODAL_IDS = [
   'gameOverModal',
   'congratsModal',
   'howToPlayModal',
+  'settingsModal',
   'achievementsModal',
   'leaderboardModal',
   'confirmHomeModal',
@@ -174,6 +175,34 @@ describe('accessibility checks with axe', () => {
     expect(document.activeElement).toBe(trigger);
 
     // Escape also closes it and returns focus to the trigger.
+    trigger.click();
+    expect(modal.classList.contains('hidden')).toBe(false);
+    modal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(modal.classList.contains('hidden')).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  test('the Settings button is first in tab order, opens and closes its dialog, and returns focus (#660)', async () => {
+    const main = document.querySelector('main');
+    const firstButton = main.querySelector('button:not(.hidden)');
+    const trigger = document.getElementById('settingsBtn');
+    const modal = document.getElementById('settingsModal');
+    const closeBtn = document.getElementById('closeSettings');
+
+    expect(firstButton).toBe(trigger);
+    expect(trigger.getAttribute('aria-label')).toBe('Settings');
+    expect(trigger.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+
+    trigger.focus();
+    trigger.click();
+    expect(modal.classList.contains('hidden')).toBe(false);
+    expect(document.activeElement).toBe(closeBtn);
+    expect(await axe(document.body, AXE_OPTIONS)).toHaveNoViolations();
+
+    closeBtn.click();
+    expect(modal.classList.contains('hidden')).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+
     trigger.click();
     expect(modal.classList.contains('hidden')).toBe(false);
     modal.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));

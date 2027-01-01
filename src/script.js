@@ -216,6 +216,22 @@ function bindEvents() {
     });
   }
 
+  // Settings modal events (#660)
+  if (dom.settingsBtn) {
+    dom.settingsBtn.addEventListener('click', () => {
+      openModal(dom.settingsModal, {
+        initialFocus: dom.closeSettings,
+        returnFocus: dom.settingsBtn,
+        dismissable: true
+      });
+    });
+  }
+  if (dom.closeSettings) {
+    dom.closeSettings.addEventListener('click', () => {
+      closeModal(dom.settingsModal);
+    });
+  }
+
   // How to play modal events
   if (dom.howToPlayBtn) {
     dom.howToPlayBtn.addEventListener('click', () => {
