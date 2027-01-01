@@ -271,7 +271,7 @@ export function startReplayLevel(levelNumber) {
   setSelectedCell(null);
 
   showGameUI();
-  startLevel(levelNumber, 'start');
+  startLevel(levelNumber, 'start', { preserveMode: true });
   focusLevelScreen();
   announce(`Replaying level ${levelNumber}. Replays do not use lives or change your saved game.`);
   return true;
@@ -1172,7 +1172,7 @@ function restoreBoardState(boardState) {
   );
 }
 
-export function startLevel(levelNumber, transition = null) {
+export function startLevel(levelNumber, transition = null, { preserveMode = false } = {}) {
   const config = getLevelConfig(levelNumber);
 
   if (!config) {
@@ -1182,13 +1182,16 @@ export function startLevel(levelNumber, transition = null) {
 
   cancelLevelTransition();
   stopTimer(gameState);
-  gameState.mode = 'levels';
+  const keepReplayMode = preserveMode && isReplayMode();
+  gameState.mode = keepReplayMode ? 'replay' : 'levels';
   gameState.timerPaused = false;
   gameState.modalTimerPaused = false;
   setSelectedCell(null);
   gameState.level = levelNumber;
   resetGameState(config);
-  gameState.bestTimerMode = mostGenerousTimerMode(gameState.bestTimerMode, gameState.timerMode);
+  if (!keepReplayMode) {
+    gameState.bestTimerMode = mostGenerousTimerMode(gameState.bestTimerMode, gameState.timerMode);
+  }
 
   renderLevel(config);
   generateBoard();
@@ -1232,6 +1235,10 @@ export function restartLevel() {
   }
   if (isReplayMode()) {
     gameState.keepGoingUsed = false;
+    startLevel(gameState.level, 'level', { preserveMode: true });
+    closeModal(dom.restartLevelModal, { restoreFocus: false });
+    focusLevelScreen();
+    return;
   }
   startLevel(gameState.level, 'level');
   closeModal(dom.restartLevelModal, { restoreFocus: false });

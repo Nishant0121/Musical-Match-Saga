@@ -252,7 +252,7 @@ describe('medals (#72)', () => {
       expect(document.getElementById('levelLifeBonus').classList.contains('hidden')).toBe(true);
     });
 
-    test('replay win saves better medal/score without changing lives or showing Next Level, and replay loss keeps lives', async () => {
+    test('replay win saves better medal/score without changing totalScore, stats, achievements, or lives, and replay loss keeps lives', async () => {
       setupOutcomeDom();
       saveLevelBest(2, 200, 'bronze');
       gameState.mode = 'replay';
@@ -260,10 +260,17 @@ describe('medals (#72)', () => {
       gameState.movesLeft = 10;
       gameState.lives = 2;
       gameState.score = 50;
-      gameState.totalScore = 0;
+      gameState.totalScore = 777;
+      gameState.medals = { gold: 0, silver: 0, bronze: 1 };
+      const statsBefore = localStorage.getItem('musicalMatchSaga.stats');
+      const achievementsBefore = localStorage.getItem('musicalMatchSaga.achievements');
 
       await handleLevelWin();
       expect(gameState.lives).toBe(2);
+      expect(gameState.totalScore).toBe(777);
+      expect(gameState.medals).toEqual({ gold: 0, silver: 0, bronze: 1 });
+      expect(localStorage.getItem('musicalMatchSaga.stats')).toBe(statsBefore);
+      expect(localStorage.getItem('musicalMatchSaga.achievements')).toBe(achievementsBefore);
       expect(getLevelBest(2)).toBe(250); // 50 + 10 * 20 move bonus
       expect(getLevelBestMedal(2)).toBe('gold');
       expect(document.getElementById('confirmNextLevelBtn').classList.contains('hidden')).toBe(true);

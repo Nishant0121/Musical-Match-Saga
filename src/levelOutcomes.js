@@ -176,8 +176,8 @@ function launchWinCelebration(isFinalLevel) {
     timerId = window.setTimeout(cleanup, totalCleanupMs);
 }
 
-// Adds points for moves and seconds left to the score and total score, and updates the display.
-function applyWinBonus() {
+// Calculates points for moves and seconds left without mutating gameState.
+function computeWinBonus() {
     const movesLeft = Math.max(0, Number(gameState.movesLeft) || 0);
     // No time bonus when the timer is off. Otherwise divide by the mode's
     // factor so the same share of time left earns the same bonus on Normal
@@ -187,7 +187,12 @@ function applyWinBonus() {
     const secondsLeft = timerOff ? 0 : Math.max(0, Number(gameState.timer) || 0);
     const moveBonus = movesLeft * MOVE_BONUS;
     const timeBonus = timerOff ? 0 : (secondsLeft / timerFactor) * TIME_BONUS;
-    const total = moveBonus + timeBonus;
+    return { moveBonus, timeBonus, total: moveBonus + timeBonus };
+}
+
+// Adds points for moves and seconds left to the score and total score, and updates the display.
+function applyWinBonus() {
+    const { total } = computeWinBonus();
     gameState.score += total;
     gameState.totalScore += total;
 
@@ -312,24 +317,24 @@ export async function handleLevelWin({ celebrate = false } = {}) {
     const nextHint = getNextMedalHint(medal, baseMoves, movesLeft, { keepGoingUsed });
     const isFinalLevel = level >= LEVELS.length;
 
-    recordLevelWin(level, gameState.movesLeft);
-    recordLevelWonStat();
-    evaluateAchievements();
-    applyWinBonus();
-
-    const score = gameState.score;
-    const levelBestResult = saveLevelBest(level, score, medal);
-    if (!levelBestResult.saved) { reportSaveFailureOnce(); }
-
-    // Replays never change lives, Best Score, Highest Level, saved progress, or leaderboard.
+    // Replays never touch totalScore, lives, stats, achievements, Best Score,
+    // Highest Level, saved progress, or leaderboard — only the level's best
+    // score and medal are saved.
     if (replay) {
+        const { total: bonus } = computeWinBonus();
+        const replayScore = gameState.score + bonus;
+        gameState.score = replayScore;
+        if (scoreDisplay) { updateScoreDisplay(scoreDisplay, replayScore); }
+        const levelBestResult = saveLevelBest(level, replayScore, medal);
+        if (!levelBestResult.saved) { reportSaveFailureOnce(); }
+
         await showResult(() => {
             if (nextLevelTitle) {
                 nextLevelTitle.textContent = `Level ${level} complete!`;
             }
             renderWinMedalDetails({ medal, nextHint, lifeGained: false });
             if (levelScore) {
-                levelScore.textContent = `Score: ${formatScore(score)}`;
+                levelScore.textContent = `Score: ${formatScore(replayScore)}`;
                 levelScore.classList.remove('hidden');
             }
             if (levelBest) {
@@ -344,10 +349,19 @@ export async function handleLevelWin({ celebrate = false } = {}) {
             }
             launchWinCelebration(false);
             const medalLabel = getMedalLabel(medal);
-            announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''} Score: ${formatScore(score)}.${levelBestResult.isNewBest ? ' New level best!' : ''}`);
+            announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''} Score: ${formatScore(replayScore)}.${levelBestResult.isNewBest ? ' New level best!' : ''}`);
         }, { celebrate });
         return;
     }
+
+    recordLevelWin(level, gameState.movesLeft);
+    recordLevelWonStat();
+    evaluateAchievements();
+    applyWinBonus();
+
+    const score = gameState.score;
+    const levelBestResult = saveLevelBest(level, score, medal);
+    if (!levelBestResult.saved) { reportSaveFailureOnce(); }
 
     // Track medals earned in this normal-play run for the leaderboard entry.
     const currentMedals = cleanMedalCounts(gameState.medals) || createEmptyMedals();
@@ -461,7 +475,6 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
     gameState.levelComplete = true;
     gameState.timerActive = false;
     stopTimer(gameState);
-    evaluateAchievements();
 
     if (replay) {
         gameState.score = 0;
@@ -486,6 +499,8 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
         }, { pause });
         return;
     }
+
+    evaluateAchievements();
 
     if (restartLevelTitle) {
         restartLevelTitle.textContent = 'Restart Level?';

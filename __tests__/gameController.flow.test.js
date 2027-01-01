@@ -133,6 +133,8 @@ import {
   hideZenSummary,
   continueGame,
   startLevel,
+  startReplayLevel,
+  returnToLevelMap,
   restartLevel,
   nextLevel,
   autoSaveProgress,
@@ -2438,5 +2440,32 @@ describe('first-play tutorial flow in startGame and finishTutorialAndStart', () 
     finishTutorialAndStart();
     expect(document.querySelector('.tutorial-overlay')).toBeNull();
     expect(storage.markTutorialCompleted).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('replay mode preservation (#72)', () => {
+  test('startReplayLevel and restartLevel keep gameState.mode as replay and do not overwrite bestTimerMode', () => {
+    gameState.mode = 'levels';
+    gameState.bestTimerMode = 'normal';
+    gameState.timerMode = 'extra';
+    gameState.lives = 3;
+    gameState.totalScore = 500;
+    dom.levelDisplay.textContent = '';
+
+    expect(startReplayLevel(1)).toBe(true);
+    expect(gameState.mode).toBe('replay');
+    expect(gameState.level).toBe(1);
+    expect(gameState.bestTimerMode).toBe('normal');
+    expect(dom.levelDisplay.textContent).toBe('Level 1 (Replay)');
+
+    // Restarting inside a replay stays in replay mode too.
+    restartLevel();
+    expect(gameState.mode).toBe('replay');
+    expect(gameState.lives).toBe(3);
+    expect(gameState.totalScore).toBe(500);
+
+    // Exiting replay returns mode back to levels.
+    returnToLevelMap();
+    expect(gameState.mode).toBe('levels');
   });
 });
