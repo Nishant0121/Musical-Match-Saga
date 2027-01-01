@@ -31,13 +31,14 @@ import {
   hideLevelMap,
   returnToLevelMap,
   setTimerMode,
+  setPendingTimerMode,
   useThisTab,
   leaveForOtherTab,
   restartTimerForLevel,
   autoSaveProgress,
   saveZenBest
 } from './gameController.js';
-import { STORAGE_KEY, getTimerMode, isTheme, getTheme, saveTheme, canSave, saveGameProgress, loadGameProgress } from './storage.js';
+import { STORAGE_KEY, TIMER_MODE_KEY, THEME_KEY, getTimerMode, isTheme, getTheme, saveTheme, canSave, saveGameProgress, loadGameProgress } from './storage.js';
 import { reportSaveFailureOnce } from './saveFailureNotice.js';
 import { recordKeepGoing, evaluateAchievements, renderAchievementsScreen } from './achievements.js';
 import { KEEP_GOING_MOVES, DEFAULT_THEME } from './constants.js';
@@ -216,9 +217,10 @@ function bindEvents() {
     });
   }
 
-  // Settings modal events (#660)
+  // Settings modal events (#660, #235)
   if (dom.settingsBtn) {
     dom.settingsBtn.addEventListener('click', () => {
+      syncSettingsRadios();
       openModal(dom.settingsModal, {
         initialFocus: dom.closeSettings,
         returnFocus: dom.settingsBtn,
@@ -383,6 +385,17 @@ function bindEvents() {
    INITIALIZATION
 ----------------------------------- */
 
+function syncRadioGroup(radios, value) {
+  radios.forEach((radio) => {
+    radio.checked = radio.value === value;
+  });
+}
+
+function syncSettingsRadios() {
+  syncRadioGroup(dom.timerModeRadios, getTimerMode());
+  syncRadioGroup(dom.themeRadios, getTheme());
+}
+
 function applyTheme(theme) {
   const validTheme = isTheme(theme) ? theme : DEFAULT_THEME;
   if (validTheme === DEFAULT_THEME) {
@@ -412,25 +425,45 @@ function init() {
 
   // Timer setting (separate from the saved game)
   setTimerMode(getTimerMode());
-  if (dom.timerModeSelect) {
-    dom.timerModeSelect.value = gameState.timerMode;
-    dom.timerModeSelect.addEventListener('change', () => setTimerMode(dom.timerModeSelect.value));
-  }
+  dom.timerModeRadios.forEach((radio) => {
+    radio.checked = radio.value === gameState.timerMode;
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        setTimerMode(radio.value);
+      }
+    });
+  });
 
   // applyTheme.js has already set the saved theme before the first paint.
-  // Keep the selector in sync and apply subsequent changes.
+  // Keep the radio buttons in sync and apply subsequent changes straight away.
   const initialTheme = applyTheme(getTheme());
-  if (dom.themeSelect) {
-    dom.themeSelect.value = initialTheme;
-    dom.themeSelect.addEventListener('change', () => {
-      const nextTheme = applyTheme(dom.themeSelect.value);
-      saveTheme(nextTheme);
+  dom.themeRadios.forEach((radio) => {
+    radio.checked = radio.value === initialTheme;
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        const nextTheme = applyTheme(radio.value);
+        saveTheme(nextTheme);
+      }
     });
-  }
+  });
 
   showMenu({ moveFocus: false });
 
   window.addEventListener('storage', (event) => {
+    if (event.key === TIMER_MODE_KEY || event.key === null) {
+      const nextTimerMode = getTimerMode();
+      syncRadioGroup(dom.timerModeRadios, nextTimerMode);
+      if (levelInProgress()) {
+        setPendingTimerMode(nextTimerMode);
+      } else {
+        setPendingTimerMode(null);
+        gameState.timerMode = nextTimerMode;
+      }
+    }
+    if (event.key === THEME_KEY || event.key === null) {
+      const nextTheme = applyTheme(getTheme());
+      syncRadioGroup(dom.themeRadios, nextTheme);
+    }
     if (event.key === STORAGE_KEY || event.key === null) {
       handleSavedGameChangedElsewhere();
     }

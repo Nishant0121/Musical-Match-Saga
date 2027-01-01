@@ -96,7 +96,7 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     expect(html).toMatch(
       /<button id="restartGameBtn" class="home-menu-button hidden"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images\/icons\/sparkles\.svg" alt=""><\/span>New Game<\/button>/
     );
-    const menu = html.match(/<div class="menu">([\s\S]*?)<\/div>\s*<div class="timer-setting">/);
+    const menu = html.match(/<div class="menu">([\s\S]*?)<\/div>\s*<p id="storageNotice"/);
     expect(menu).not.toBeNull();
     const menuButtons = Array.from(menu[1].matchAll(/<button id="([^"]+)"/g), (match) => match[1]);
     expect(menuButtons[menuButtons.length - 3]).toBe('leaderboardBtn');
@@ -163,37 +163,9 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     expect(css).not.toMatch(/grid-area|grid-template-areas/);
   });
 
-  test('styles the Level timer label and dropdown to match the home buttons', () => {
-    const setting = ruleBody('\n.timer-setting {');
-    expect(setting).toMatch(/display:\s*flex/);
-    expect(setting).toMatch(/flex-wrap:\s*wrap/);
-    expect(setting).toMatch(/align-items:\s*center/);
-    expect(setting).toMatch(/justify-content:\s*center/);
-
-    const label = ruleBody('.timer-setting label {');
-    expect(label).toMatch(/color:\s*var\(--color-primary-dark\)/);
-    expect(label).toMatch(/font-weight:\s*600/);
-    expect(label).not.toMatch(/margin-right:/);
-
-    const select = ruleBody('.timer-setting select {');
-    expect(select).toMatch(/appearance:\s*none/);
-    expect(select).toMatch(/background-color:\s*var\(--color-surface\)/);
-    expect(select).toMatch(/border:\s*2px solid var\(--color-primary\)/);
-    expect(select).toMatch(/border-radius:\s*12px/);
-    expect(select).toMatch(/color:\s*var\(--color-primary-dark\)/);
-    expect(select).toMatch(/font-weight:\s*600/);
-    expect(select).toMatch(/min-height:\s*44px/);
-    expect(select).toMatch(/max-width:\s*100%/);
-    expect(select.indexOf('font-weight:')).toBeGreaterThan(select.indexOf('font:'));
-
-    const primaryHex = baseCss.match(/--color-primary:\s*#([0-9a-fA-F]{6})/)[1];
-    expect(select).toMatch(new RegExp(`background-image:\\s*url\\("data:image/svg\\+xml,[^"]*%23${primaryHex}[^"]*"\\)`));
-    expect(select).toMatch(/background-repeat:\s*no-repeat/);
-    const rightOffset = Number(select.match(/background-position:\s*right\s+(\d+)px\s+center/)[1]);
-    const iconWidth = Number(select.match(/background-size:\s*(\d+)px/)[1]);
-    const paddingRight = Number(select.match(/padding:\s*\d+px\s+(\d+)px\s+\d+px\s+\d+px/)[1]);
-    expect(paddingRight).toBeGreaterThan(rightOffset + iconWidth);
-
-    expect(css).toMatch(/\.home-active\.container:not\(\.game-active\) \.timer-setting select:focus-visible,\n\.home-active\.container:not\(\.game-active\) button:focus-visible \{/);
+  test('removes the home-screen dropdowns now that timer and theme live in Settings (#235)', () => {
+    expect(html).not.toContain('id="timerModeSelect"');
+    expect(html).not.toContain('id="themeSelect"');
+    expect(css).not.toContain('.timer-setting');
   });
 });

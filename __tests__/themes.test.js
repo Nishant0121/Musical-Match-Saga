@@ -52,15 +52,14 @@ describe('dark and high-contrast themes (#85)', () => {
     });
   });
 
-  test('provides an accessible Theme selector with System, Light, Dark and High contrast options', () => {
+  test('provides an accessible Theme radio group inside Settings with System, Light, Dark and High contrast options', () => {
     const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
-    const select = doc.getElementById('themeSelect');
-    const label = doc.querySelector('label[for="themeSelect"]');
-    expect(select).not.toBeNull();
-    expect(label?.textContent.trim()).toBe('Theme');
-    const options = Array.from(select.querySelectorAll('option')).map((opt) => ({
-      value: opt.value,
-      label: opt.textContent.trim()
+    const fieldset = doc.getElementById('themeFieldset');
+    expect(fieldset).not.toBeNull();
+    expect(fieldset.querySelector('legend')?.textContent.trim()).toBe('Theme');
+    const options = Array.from(fieldset.querySelectorAll('input[type="radio"][name="theme"]')).map((input) => ({
+      value: input.value,
+      label: input.closest('label')?.querySelector('.settings-option-label')?.textContent.trim()
     }));
     expect(options).toEqual([
       { value: 'system', label: 'System' },
@@ -120,11 +119,9 @@ describe('dark and high-contrast themes (#85)', () => {
     checkPairs(hcVars, 7.0);
   });
 
-  test('strengthens borders in high-contrast mode and updates dropdown chevrons', () => {
+  test('strengthens borders in high-contrast mode', () => {
     expect(gameCss).toMatch(/:root\[data-theme="high-contrast"\] \.cell\s*\{[^}]*border-width:\s*2\.5px/);
     expect(gameCss).toMatch(/:root\[data-theme="high-contrast"\] #gameBoard\s*\{[^}]*border-width:\s*3px/);
-    expect(homeCss).toMatch(/:root\[data-theme="dark"\] \.timer-setting select\s*\{[^}]*%23b7a9ff/);
-    expect(homeCss).toMatch(/:root\[data-theme="high-contrast"\] \.timer-setting select\s*\{[^}]*%23d8cfff/);
     expect(homeCss).toMatch(/:root\[data-theme="high-contrast"\] \.home-menu-button/);
   });
 

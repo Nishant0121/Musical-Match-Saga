@@ -68,13 +68,10 @@ describe('Windows high-contrast styles (#645)', () => {
     expect(forced).toMatch(/\.home-btn,\s*\n\s*\.zen-end-btn\s*\{[^}]*border:\s*2px solid ButtonText;/);
   });
 
-  test('Level timer dropdown keeps a visible border and native arrow in forced-colors mode', () => {
-    const forced = forcedColorsBlock(homeCss);
-    const select = ruleBody(forced, '.timer-setting select {');
-    expect(select).toMatch(/appearance:\s*auto/);
-    expect(select).toMatch(/background-image:\s*none/);
-    expect(select).toMatch(/border:\s*2px solid ButtonText;/);
-    expect(forced).toMatch(/\.home-active\.container:not\(\.game-active\) \.timer-setting select:focus-visible\s*\{[^}]*outline:\s*3px solid Highlight;/);
+  test('Settings options keep a visible border and focus ring in forced-colors mode', () => {
+    const forced = forcedColorsBlock(modalsCss);
+    expect(forced).toMatch(/\.settings-option\s*\{[^}]*border:\s*2px solid ButtonText;/);
+    expect(forced).toMatch(/\.settings-option:has\(input:focus-visible\)\s*\{[^}]*outline:\s*3px solid Highlight;/);
   });
 
   test('accessibility statement describes the high-contrast support', () => {

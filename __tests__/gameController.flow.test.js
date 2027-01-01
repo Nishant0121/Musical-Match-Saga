@@ -144,6 +144,7 @@ import {
   showGameUI,
   showMenu,
   goHome,
+  setPendingTimerMode,
   showLeaderboard,
   hideLeaderboard,
   setTimerMode,
@@ -2467,5 +2468,21 @@ describe('replay mode preservation (#72)', () => {
     // Exiting replay returns mode back to levels.
     returnToLevelMap();
     expect(gameState.mode).toBe('levels');
+  });
+});
+
+describe('deferred timer mode preference (#235)', () => {
+  test('setPendingTimerMode leaves the active level unchanged and applies on startLevel', () => {
+    gameState.mode = 'levels';
+    gameState.timerMode = 'normal';
+
+    setPendingTimerMode('extra');
+    expect(gameState.timerMode).toBe('normal');
+
+    startLevel(1, null);
+    expect(gameState.timerMode).toBe('extra');
+
+    setPendingTimerMode(null);
+    gameState.timerMode = 'normal';
   });
 });

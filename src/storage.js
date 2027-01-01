@@ -10,7 +10,7 @@ export const BACKUP_KEY = 'musicalMatchSaga.backup';
 export const SAVE_VERSION = 2;
 // Kept apart from the game save so it survives a new game and doesn't
 // trigger the "changed in another tab" warning.
-const TIMER_MODE_KEY = 'musicalMatchSaga.timerMode';
+export const TIMER_MODE_KEY = 'musicalMatchSaga.timerMode';
 export const THEME_KEY = 'musicalMatchSaga.theme';
 // The leaderboard is also kept apart from the game save, so starting a new
 // game or a damaged save cannot wipe it. It holds only finished games.
