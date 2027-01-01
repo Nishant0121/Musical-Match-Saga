@@ -26,8 +26,8 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     expect(restart).not.toMatch(/linear-gradient/);
   });
 
-  test('the other five buttons share one solid purple look', () => {
-    for (const id of ['zenBtn', 'howToPlayBtn', 'achievementsBtn', 'leaderboardBtn']) {
+  test('the other six buttons share one solid purple look', () => {
+    for (const id of ['zenBtn', 'howToPlayBtn', 'achievementsBtn', 'leaderboardBtn', 'levelMapBtn']) {
       expect(html).toContain(`id="${id}" class="home-menu-button"`);
     }
     expect(html).toContain('id="restartGameBtn" class="home-menu-button hidden"');
@@ -41,7 +41,7 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     expect(shared).toMatch(/box-shadow:\s*0 3px 10px rgba\(var\(--color-primary-dark-rgb\), 0\.25\)/);
     expect(ruleBody('\n  .home-menu-button:hover {')).toMatch(/background:\s*var\(--color-primary-hover\)/);
     // An id rule would beat the shared one and give a button its own look
-    expect(css).not.toMatch(/#(?:zenBtn|howToPlayBtn|achievementsBtn|leaderboardBtn)\b[^{}]*\{[^}]*(?:background|color|padding|font-size|max-width):/);
+    expect(css).not.toMatch(/#(?:zenBtn|howToPlayBtn|achievementsBtn|leaderboardBtn|levelMapBtn)\b[^{}]*\{[^}]*(?:background|color|padding|font-size|max-width):/);
     expect(css).not.toMatch(/#restartGameBtn\b[^{}]*\{[^}]*(?:background|color|border(?:-radius)?|box-shadow|font-size|max-width|text-decoration|width):/);
   });
 
@@ -99,7 +99,8 @@ describe('home screen button styles (#325) and layout (#601)', () => {
     const menu = html.match(/<div class="menu">([\s\S]*?)<\/div>\s*<div class="timer-setting">/);
     expect(menu).not.toBeNull();
     const menuButtons = Array.from(menu[1].matchAll(/<button id="([^"]+)"/g), (match) => match[1]);
-    expect(menuButtons[menuButtons.length - 2]).toBe('leaderboardBtn');
+    expect(menuButtons[menuButtons.length - 3]).toBe('leaderboardBtn');
+    expect(menuButtons[menuButtons.length - 2]).toBe('levelMapBtn');
     expect(menuButtons[menuButtons.length - 1]).toBe('restartGameBtn');
     const dialogIndex = html.indexOf('id="howToPlayModal"');
     expect(html.slice(0, dialogIndex)).toContain('class="home-description"');

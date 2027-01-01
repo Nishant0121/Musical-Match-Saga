@@ -36,6 +36,7 @@
     <link rel="stylesheet" href="styles/base.css">
     <link rel="stylesheet" href="styles/home.css">
     <link rel="stylesheet" href="styles/game.css">
+    <link rel="stylesheet" href="styles/level-map.css">
     <link rel="stylesheet" href="styles/modals.css">
     <link rel="modulepreload" href="src/achievements.js">
     <link rel="modulepreload" href="src/board.js">
@@ -48,6 +49,7 @@
     <link rel="modulepreload" href="src/gameController.js">
     <link rel="modulepreload" href="src/gameState.js">
     <link rel="modulepreload" href="src/interaction.js">
+    <link rel="modulepreload" href="src/levelMap.js">
     <link rel="modulepreload" href="src/levelOutcomes.js">
     <link rel="modulepreload" href="src/levels.js">
     <link rel="modulepreload" href="src/modal.js">
@@ -133,6 +135,7 @@
                     <button id="achievementsBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/medal.svg" alt=""></span>Achievements</button>
                 </div>
                 <button id="leaderboardBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/trophy.svg" alt=""></span>Leaderboard</button>
+                <button id="levelMapBtn" class="home-menu-button"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/map.svg" alt=""></span>Level map</button>
                 <button id="restartGameBtn" class="home-menu-button hidden"><span class="menu-icon" aria-hidden="true"><img class="ui-icon" src="images/icons/sparkles.svg" alt=""></span>New Game</button>
             </div>
             <div class="timer-setting">
@@ -180,6 +183,22 @@
                 <div id="gameBoard" role="group" aria-label="Game board"></div>
             </div>
         </div>
+
+        <!-- LEVEL MAP SCREEN -->
+        <section id="levelMapScreen" class="level-map-screen hidden" aria-labelledby="levelMapHeading">
+            <header class="level-map-header">
+                <div class="level-map-header-inner">
+                    <h2 id="levelMapHeading" class="level-map-title" tabindex="-1">Level map</h2>
+                    <button id="levelMapHomeBtn" class="home-btn level-map-home-btn"><span aria-hidden="true"><img class="ui-icon" src="images/icons/home.svg" alt=""></span> Home</button>
+                </div>
+            </header>
+            <p id="levelMapSummary" class="level-map-summary" aria-live="polite">Level 1 of 20. 0 levels complete.</p>
+            <div id="levelMapViewport" class="level-map-viewport">
+                <div id="levelMapTrack" class="level-map-track">
+                    <ol id="levelMapList" class="level-map-list"></ol>
+                </div>
+            </div>
+        </section>
 
         <!-- KEEP GOING MODAL -->
         <div id="keepGoingModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="keepGoingTitle"

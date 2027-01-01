@@ -11,7 +11,7 @@ import {
   updateTimerDisplay,
   updateTotalScoreDisplay
 } from './ui.js';
-import { getHighScore, getHighestLevel, loadGameProgress, saveGameProgress, canSave, saveTimerMode, isValidSaveExceptBoard, isValidBoardState, getLeaderboard, getZenBestScore, saveZenBestScore, hasTutorialCompleted, markTutorialCompleted, isTimerMode, mostGenerousTimerMode } from './storage.js';
+import { getHighScore, getHighestLevel, loadGameProgress, saveGameProgress, canSave, saveTimerMode, isValidSaveExceptBoard, isValidBoardState, getLeaderboard, getZenBestScore, saveZenBestScore, hasTutorialCompleted, markTutorialCompleted, isTimerMode, mostGenerousTimerMode, getLevelMapLastLevel, saveLevelMapLastLevel } from './storage.js';
 import {
   getSafeSymbol,
   hasPossibleMoves,
@@ -38,6 +38,7 @@ import { wireUpCellEvents } from './events.js';
 import { showElement, hideElement, announce, formatScore } from './utils.js';
 import { reportSaveFailureOnce, showNotice, clearProgressOrReport, saveLevelStartOrReport } from './saveFailureNotice.js';
 import { showTutorial, hideTutorialOverlay } from './tutorial.js';
+import { computeLevelMapProgress, renderLevelMap, cancelMascotWalk } from './levelMap.js';
 import * as dom from './domElements.js';
 
 /* -----------------------------------
@@ -204,16 +205,90 @@ export function hideLeaderboard() {
   closeModal(dom.leaderboardModal, { returnFocus: dom.leaderboardBtn });
 }
 
+// Opens the full-screen level map at the player's current level (#517).
+export function showLevelMap() {
+  if (!dom.levelMapScreen) {return;}
+  const progress = computeLevelMapProgress({
+    highestLevel: getHighestLevel(),
+    savedProgress: loadGameProgress(),
+    totalLevels: LEVELS.length
+  });
+  const previousLevel = getLevelMapLastLevel();
+  const reducedMotion = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+
+  dom.container?.classList.remove('home-active', 'game-active');
+  dom.container?.classList.add('level-map-active');
+  dom.heading?.classList.add('sr-only');
+  hideElement(dom.gameBoardContainer);
+  showElement(dom.levelMapScreen);
+
+  renderLevelMap(
+    {
+      track: dom.levelMapTrack,
+      list: dom.levelMapList,
+      summary: dom.levelMapSummary,
+      viewport: dom.levelMapViewport
+    },
+    progress,
+    { previousLevel, reducedMotion, onSelectCurrent: openCurrentLevelFromMap }
+  );
+  saveLevelMapLastLevel(progress.currentLevel);
+  focusOn(dom.levelMapHeading);
+}
+
+// Opens the player's current level when clicked on the level map.
+export function openCurrentLevelFromMap(levelNumber) {
+  if (gameState.isTransitioning) {return;}
+  const savedProgress = loadGameProgress();
+  // Never restart the final level from the completed-map celebration screen.
+  if (!savedProgress && getHighestLevel() >= LEVELS.length) {return;}
+
+  cancelMascotWalk();
+  if (dom.levelMapScreen) {
+    hideElement(dom.levelMapScreen);
+  }
+  dom.container?.classList.remove('level-map-active');
+
+  if (savedProgress && savedProgress.level === levelNumber) {
+    continueGame();
+    return;
+  }
+  if (levelNumber === 1 && !savedProgress) {
+    startGame();
+    return;
+  }
+  hideGameOver();
+  resetGame();
+  gameState.level = levelNumber;
+  recordGamePlayed();
+  showGameUI();
+  startLevel(levelNumber, 'start');
+  focusLevelScreen();
+}
+
+// Closes the level map and returns focus to the Level map button on home.
+export function hideLevelMap() {
+  cancelMascotWalk();
+  if (dom.levelMapScreen) {
+    hideElement(dom.levelMapScreen);
+  }
+  dom.container?.classList.remove('level-map-active');
+  showMenu({ moveFocus: false });
+  focusOn(dom.levelMapBtn);
+}
+
 // moveFocus is false when the menu is only being refreshed (page load, or a
 // change from another tab) and the player has not left anything behind.
 export function showMenu({ moveFocus = true } = {}) {
   if (gameState.isTransitioning) {gameState.timerActive = false;}
   cancelLevelTransition();
+  cancelMascotWalk();
+  hideElement(dom.levelMapScreen);
   gameState.zenEndPending = false;
   gameState.homePending = false;
   otherTabChangePending = false;
   updateScoreDisplay(dom.scoreDisplay, gameState.score, { animate: false, announceResult: false });
-  dom.container?.classList.remove('game-active');
+  dom.container?.classList.remove('game-active', 'level-map-active');
   dom.container?.classList.add('home-active');
   dom.heading?.classList.remove('sr-only');
   showMenuPage(
@@ -301,6 +376,9 @@ export function showMenu({ moveFocus = true } = {}) {
 }
 
 export function showGameUI() {
+  cancelMascotWalk();
+  hideElement(dom.levelMapScreen);
+  dom.container?.classList.remove('level-map-active');
   dom.container?.classList.add('game-active');
     dom.container?.classList.remove('home-active');
   dom.heading?.classList.add('sr-only');

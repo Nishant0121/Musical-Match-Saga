@@ -31,14 +31,14 @@
       <p>This policy describes how the Musical Match Saga web game (“this game”) handles information when you play it in
         your browser.</p>
       <p><strong>In short: the game has no accounts and no analytics, advertising or tracking code. Your progress, timer
-          setting, theme choice, leaderboard, level best scores, best Zen score, achievements, player statistics and
-          whether you've seen the tutorial are saved in your browser's <code>localStorage</code> for this site and are
-          not sent anywhere by the game.</strong></p>
+          setting, theme choice, leaderboard, level best scores, last level shown on the map, best Zen score,
+          achievements, player statistics and whether you've seen the tutorial are saved in your browser's
+          <code>localStorage</code> for this site and are not sent anywhere by the game.</strong></p>
     </section>
   
   
     <h2>What is stored in your browser</h2>
-    <p>The game saves data under up to ten <code>localStorage</code> keys for this site:</p>
+    <p>The game saves data under up to eleven <code>localStorage</code> keys for this site:</p>
     <ul>
       <li>
         <code>musicalMatchSaga</code> stores your saved game progress, including:
@@ -70,6 +70,10 @@
       <li>
         <code>musicalMatchSaga.levelBests</code> stores your best score for each level you have completed. It is kept
         separate from your saved game, so starting a new game does not remove it.
+      </li>
+      <li>
+        <code>musicalMatchSaga.levelMapLast</code> remembers the last level shown on the level map so the musical note
+        figure can walk forward to your next level when you reopen the map.
       </li>
       <li>
         <code>musicalMatchSaga.zenBest</code> stores your best Zen mode score. It is kept separate from your saved game,

@@ -21,6 +21,10 @@ export const ZEN_BEST_KEY = 'musicalMatchSaga.zenBest';
 
 export const LEVEL_BESTS_KEY = 'musicalMatchSaga.levelBests';
 
+// Remembers the last level shown on the level map so the mascot can walk
+// forward when the player has progressed (#517).
+export const LEVEL_MAP_LAST_KEY = 'musicalMatchSaga.levelMapLast';
+
 // Tutorial completion key - kept apart from the game save so starting a new
 // game or a damaged save cannot wipe it. It only needs to persist once.
 export const TUTORIAL_COMPLETED_KEY = 'musicalMatchSaga.tutorialCompleted';
@@ -595,5 +599,25 @@ export function saveLevelBest(level, score) {
     return { ...result, saved: true };
   } catch {
     return { ...result, saved: false };
+  }
+}
+
+export function getLevelMapLastLevel() {
+  try {
+    const raw = localStorage.getItem(LEVEL_MAP_LAST_KEY);
+    const parsed = raw ? Number(raw) : NaN;
+    return isWholeNumberInRange(parsed, 1, LEVELS.length) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLevelMapLastLevel(level) {
+  if (!isWholeNumberInRange(level, 1, LEVELS.length)) {return false;}
+  try {
+    localStorage.setItem(LEVEL_MAP_LAST_KEY, String(level));
+    return true;
+  } catch {
+    return false;
   }
 }
