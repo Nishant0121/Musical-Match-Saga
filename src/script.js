@@ -27,6 +27,8 @@ import {
   handleSavedGameChangedElsewhere,
   showLeaderboard,
   hideLeaderboard,
+  showLevelMap,
+  hideLevelMap,
   setTimerMode,
   useThisTab,
   leaveForOtherTab,
@@ -251,6 +253,21 @@ function bindEvents() {
   if (dom.closeLeaderboard) {
     dom.closeLeaderboard.addEventListener('click', hideLeaderboard);
   }
+
+  // Level map screen events (#517)
+  if (dom.levelMapBtn) {
+    dom.levelMapBtn.addEventListener('click', showLevelMap);
+  }
+  if (dom.levelMapHomeBtn) {
+    dom.levelMapHomeBtn.addEventListener('click', hideLevelMap);
+  }
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') { return; }
+    if (!dom.levelMapScreen || dom.levelMapScreen.classList.contains('hidden')) { return; }
+    if (document.querySelector('.modal:not(.hidden), dialog[open]')) { return; }
+    event.preventDefault();
+    hideLevelMap();
+  });
 
   // Game over modal events
   if (dom.gameOverPlayAgainBtn) {

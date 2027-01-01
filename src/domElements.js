@@ -8,6 +8,7 @@ export const continueDetail = document.getElementById('continueDetail');
 export const restartGameBtn = document.getElementById('restartGameBtn');
 export const howToPlayBtn = document.getElementById('howToPlayBtn');
 export const leaderboardBtn = document.getElementById('leaderboardBtn');
+export const levelMapBtn = document.getElementById('levelMapBtn');
 export const homeBtn = document.getElementById('homeBtn');
 export const container = document.querySelector('.container');
 export const heading = document.querySelector('h1');
@@ -73,6 +74,15 @@ export const closeLeaderboard = document.getElementById('closeLeaderboard');
 export const leaderboardTable = document.getElementById('leaderboardTable');
 export const leaderboardBody = document.getElementById('leaderboardBody');
 export const leaderboardEmpty = document.getElementById('leaderboardEmpty');
+
+// Level map screen
+export const levelMapScreen = document.getElementById('levelMapScreen');
+export const levelMapHeading = document.getElementById('levelMapHeading');
+export const levelMapHomeBtn = document.getElementById('levelMapHomeBtn');
+export const levelMapSummary = document.getElementById('levelMapSummary');
+export const levelMapViewport = document.getElementById('levelMapViewport');
+export const levelMapTrack = document.getElementById('levelMapTrack');
+export const levelMapList = document.getElementById('levelMapList');
 
 // Game over modal
 export const gameOverModal = document.getElementById('gameOverModal');

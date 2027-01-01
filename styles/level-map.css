@@ -1,0 +1,350 @@
+/* =========================
+   LEVEL MAP SCREEN (#517)
+   Full-screen winding stave climbing bottom to top.
+   Uses only CSS custom properties so all themes apply cleanly.
+   ========================= */
+
+.container.level-map-active {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  padding: max(0px, env(safe-area-inset-top))
+           max(0px, env(safe-area-inset-right))
+           max(0px, env(safe-area-inset-bottom))
+           max(0px, env(safe-area-inset-left));
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: var(--color-bg);
+  background-color: var(--color-bg-solid);
+}
+
+/* Keep the sr-only h1 in the accessibility tree while hiding home copy (#414). */
+.container.level-map-active .home-top .subtitle,
+.container.level-map-active .home-top .home-description,
+.container.level-map-active .home-bottom {
+  display: none;
+}
+
+body:has(.container.level-map-active) .site-footer {
+  display: none;
+}
+
+.level-map-screen {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.level-map-header {
+  flex-shrink: 0;
+  width: 100%;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  background: var(--color-header);
+  color: var(--color-on-primary);
+  box-shadow: 0 2px 10px rgba(var(--color-shadow-indigo-rgb), 0.18);
+}
+
+.level-map-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.level-map-title {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--color-on-primary);
+}
+
+.level-map-home-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 44px;
+  flex-shrink: 0;
+}
+
+.level-map-summary {
+  flex-shrink: 0;
+  margin: 0;
+  padding: 10px 16px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-text);
+  background: var(--color-surface-soft);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.level-map-viewport {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 12px 24px;
+  box-sizing: border-box;
+}
+
+.level-map-track {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.level-map-decor,
+.level-map-stave {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.level-map-decor {
+  z-index: 0;
+}
+
+.level-map-decor-glyph {
+  font-size: 28px;
+  fill: var(--color-primary-dark);
+  opacity: 0.14;
+}
+
+.level-map-stave {
+  z-index: 1;
+}
+
+.level-map-stave-line {
+  stroke: var(--color-primary-dark);
+  stroke-width: 1.5px;
+  opacity: 0.38;
+}
+
+.level-map-stave-center {
+  stroke-width: 2.2px;
+  opacity: 0.58;
+}
+
+.level-map-list {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.level-map-node {
+  position: absolute;
+  transform: translate(-50%, -28px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 72px;
+  pointer-events: none;
+}
+
+.level-map-node--current {
+  transform: translate(-50%, -34px);
+  z-index: 3;
+}
+
+.level-map-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 3px 10px rgba(var(--color-primary-dark-rgb), 0.18);
+}
+
+/* Won levels cycle through the six soft tile colours (#496). */
+.level-map-node--won .level-map-circle {
+  border: 2.5px solid var(--color-primary-dark);
+  color: var(--color-tile-text);
+}
+
+.level-map-tile-violin {
+  background: var(--tile-violin);
+}
+
+.level-map-tile-piano {
+  background: var(--tile-piano);
+}
+
+.level-map-tile-trumpet {
+  background: var(--tile-trumpet);
+}
+
+.level-map-tile-drum {
+  background: var(--tile-drum);
+}
+
+.level-map-tile-saxophone {
+  background: var(--tile-saxophone);
+}
+
+.level-map-tile-musicalnote {
+  background: var(--tile-musicalnote);
+}
+
+/* Current level: larger circle with a strong purple ring. */
+.level-map-node--current .level-map-circle {
+  width: 68px;
+  height: 68px;
+  font-size: 1.4rem;
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  border: 4px solid var(--color-primary-dark);
+  box-shadow:
+    0 0 0 5px rgba(var(--color-primary-rgb), 0.25),
+    0 6px 16px rgba(var(--color-primary-dark-rgb), 0.3);
+}
+
+.level-map-circle--interactive {
+  padding: 0;
+  font-family: inherit;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+@media (hover: hover) {
+  .level-map-circle--interactive:hover {
+    transform: scale(1.06);
+  }
+}
+
+.level-map-circle--interactive:active {
+  transform: scale(0.97);
+}
+
+.level-map-circle--interactive:focus-visible {
+  outline: 3px solid var(--color-primary-dark);
+  outline-offset: 4px;
+}
+
+.level-map-node--current[data-celebrating="true"] .level-map-circle {
+  background: var(--color-fx-amber-bg);
+  color: var(--color-tile-text);
+  border-color: var(--color-primary-dark);
+  box-shadow:
+    0 0 0 5px rgba(var(--color-fx-amber-rgb), 0.4),
+    0 8px 20px rgba(var(--color-primary-dark-rgb), 0.3);
+}
+
+/* Locked levels: pale lilac with a clear border and small padlock. */
+.level-map-node--locked .level-map-circle {
+  gap: 2px;
+  background: var(--color-primary-soft);
+  color: var(--color-text-muted);
+  border: 2px solid var(--color-primary-dark);
+  font-size: 0.95rem;
+}
+
+.level-map-lock {
+  display: block;
+  width: 13px;
+  height: 13px;
+  color: var(--color-primary-dark);
+}
+
+/* Room beneath each circle for #72 to show the best medal won. */
+.level-map-medal-slot {
+  min-height: 1.25rem;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Mascot figure standing above the current level circle (#624). */
+.level-map-mascot {
+  position: absolute;
+  z-index: 4;
+  width: 56px;
+  height: 64px;
+  transform: translate(-50%, calc(-100% - 22px));
+  pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(var(--color-shadow-indigo-rgb), 0.28));
+}
+
+.level-map-mascot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.level-map-mascot.is-walking .level-map-mascot-svg {
+  animation: mascotBounce 280ms ease-in-out infinite alternate;
+}
+
+.level-map-mascot--celebrating .level-map-mascot-svg {
+  animation: mascotCelebrate 1.1s ease-in-out infinite;
+}
+
+@keyframes mascotBounce {
+  from { transform: translateY(0) rotate(-4deg); }
+  to   { transform: translateY(-9px) rotate(4deg); }
+}
+
+@keyframes mascotCelebrate {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25%      { transform: translateY(-7px) rotate(-6deg); }
+  75%      { transform: translateY(-7px) rotate(6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .level-map-circle--interactive,
+  .level-map-mascot.is-walking .level-map-mascot-svg,
+  .level-map-mascot--celebrating .level-map-mascot-svg {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .level-map-circle {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .level-map-node--current .level-map-circle {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .level-map-home-btn {
+    border: 2px solid ButtonText;
+    background: ButtonFace;
+    color: ButtonText;
+  }
+}

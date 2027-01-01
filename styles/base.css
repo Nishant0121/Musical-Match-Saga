@@ -108,6 +108,7 @@
     --color-fx-amber-bg: #fef3c7;
     --color-fx-gold-light: #fffbe6;
     --color-fx-gold-mid: #fde68a;
+    --color-tile-text: #1e104d;
 }
 
 /* Dark theme (#85): follows device preference when data-theme is unset ("system"),

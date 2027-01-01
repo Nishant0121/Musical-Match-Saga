@@ -45,6 +45,8 @@ jest.mock('../src/gameController.js', () => ({
   handleSavedGameChangedElsewhere: jest.fn(),
   showLeaderboard: jest.fn(),
   hideLeaderboard: jest.fn(),
+  showLevelMap: jest.fn(),
+  hideLevelMap: jest.fn(),
   setTimerMode: jest.fn(),
   useThisTab: jest.fn(),
   leaveForOtherTab: jest.fn(),
@@ -377,6 +379,35 @@ describe('script.js entry point', () => {
     select.dispatchEvent(new Event('change'));
     expect(document.documentElement.dataset.theme).toBeUndefined();
     expect(localStorage.getItem('musicalMatchSaga.theme')).toBe('system');
+  });
+
+  test('Level map button, Home button and Escape are wired to show/hide the map', () => {
+    // Earlier mocked modal tests can leave dialogs visible in the shared DOM.
+    document.querySelectorAll('.modal').forEach((m) => m.classList.add('hidden'));
+    const restartDialog = byId('confirmRestartGameDialog');
+    if (restartDialog) { restartDialog.open = false; }
+
+    byId('levelMapBtn').click();
+    expect(gc.showLevelMap).toHaveBeenCalledTimes(1);
+
+    byId('levelMapHomeBtn').click();
+    expect(gc.hideLevelMap).toHaveBeenCalledTimes(1);
+
+    gc.hideLevelMap.mockClear();
+    byId('levelMapScreen').classList.add('hidden');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(gc.hideLevelMap).not.toHaveBeenCalled();
+
+    // Escape closes the map when no dialog is open, and ignores Escape when one is.
+    byId('levelMapScreen').classList.remove('hidden');
+    byId('howToPlayModal').classList.remove('hidden');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(gc.hideLevelMap).not.toHaveBeenCalled();
+
+    byId('howToPlayModal').classList.add('hidden');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(gc.hideLevelMap).toHaveBeenCalledTimes(1);
+    byId('levelMapScreen').classList.add('hidden');
   });
 
   test('Home goes straight home when the board is not showing', () => {

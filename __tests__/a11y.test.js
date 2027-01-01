@@ -180,6 +180,45 @@ describe('accessibility checks with axe', () => {
     expect(modal.classList.contains('hidden')).toBe(true);
     expect(document.activeElement).toBe(trigger);
   });
+
+  test('the Level map screen opens, keeps h1 accessible, passes axe, and returns focus', async () => {
+    loadStylesheet('styles/level-map.css');
+    const trigger = document.getElementById('levelMapBtn');
+    const mapScreen = document.getElementById('levelMapScreen');
+    const heading = document.getElementById('levelMapHeading');
+    trigger.focus();
+    trigger.click();
+
+    expect(mapScreen.classList.contains('hidden')).toBe(false);
+    expect(document.activeElement).toBe(heading);
+
+    const h1 = document.querySelector('h1');
+    let parent = h1.parentElement;
+    while (parent && parent !== document.body) {
+      expect(getComputedStyle(parent).display).not.toBe('none');
+      parent = parent.parentElement;
+    }
+
+    expect(await axe(document.body, AXE_OPTIONS)).toHaveNoViolations();
+
+    document.getElementById('levelMapHomeBtn').click();
+    expect(mapScreen.classList.contains('hidden')).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+
+    trigger.click();
+    expect(mapScreen.classList.contains('hidden')).toBe(false);
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(mapScreen.classList.contains('hidden')).toBe(true);
+    expect(document.activeElement).toBe(trigger);
+
+    // Clicking the current level circle opens that level.
+    trigger.click();
+    const currentBtn = mapScreen.querySelector('.level-map-circle--interactive');
+    expect(currentBtn).not.toBeNull();
+    currentBtn.click();
+    expect(mapScreen.classList.contains('hidden')).toBe(true);
+    expect(document.getElementById('game-board-container').classList.contains('hidden')).toBe(false);
+  });
 });
 
 describe('accessibility checks with axe on the static pages', () => {
