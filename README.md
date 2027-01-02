@@ -35,7 +35,7 @@ Musical Match Saga is a free match-3 puzzle game with a musical twist, for deskt
 1. Press **Play Game** to start level 1.
 2. Swap two neighbouring tiles to line up 3 or more of the same instrument.
 3. Collect the instruments shown at the top of the screen before you run out of moves or time.
-4. The first time you run out of moves in a level, you can choose **Keep Going** for 5 extra moves or end the level. If you run out of time, run out of moves again, or end the level, you lose a life and can try the level again. You start with 5 lives.
+4. The first time you run out of moves in a level, you can choose **Keep Going** for 5 extra moves or end the level. If you run out of time, run out of moves again, or end the level, you lose a life and can try the level again. You start with 5 lives, and winning a level with a gold medal gives back one life, up to 5.
 5. Lose all 5 and it's game over: you can play again from level 1 or go back to the home screen.
 6. Your progress is saved as you play. Press **Continue Your Adventure** on the home screen to carry on later.
 
@@ -83,6 +83,11 @@ All tiles cleared by special pieces count toward your level objectives and can t
 ## Features
 
 - 20 levels, each with its own instruments to collect, move limit and timer
+- Level map: track your progress along a winding musical stave
+- Medals (bronze, silver and gold, by moves left) with replays of won levels
+- Themes: System, Light, Dark, and High contrast
+- Player statistics to view your overall records
+- Gentle idle hint pulses after a few seconds without a move
 - Special pieces: match 4 in a straight line for a line-clear, 5 for a clear-all, and swap two specials together for even bigger clears (see [Special Pieces](#special-pieces))
 - Keep Going: the first time you run out of moves in a level, take 5 extra moves (once per level)
 - Zen mode, with no move or time limits and a summary at the end of each session
@@ -161,6 +166,11 @@ Musical-Match-Saga/
 │   ├── levelOutcomes.js          # what happens when a level is won or lost
 │   ├── board.js                  # board logic: generating, finding matches, refilling, reshuffling
 │   ├── boardController.js        # handles a swap: checks matches, updates score and objectives
+│   ├── modal.js                  # opens and closes the dialogs, and moves focus
+│   ├── applyTheme.js             # applies the saved theme before the page shows
+│   ├── levelMap.js               # draws the level map and works out the player's place on it
+│   ├── medals.js                 # works out which medal a win earns, and draws the medals
+│   ├── footerYear.js             # keeps the year in the footer up to date
 │   ├── boardEventHandlers.js     # connects tile interactions to the board controller
 │   ├── interaction.js            # drag, swipe, tap and keyboard input handling
 │   ├── events.js                 # attaches input listeners to each tile
@@ -181,6 +191,7 @@ Musical-Match-Saga/
 │   ├── base.css                  # shared colours, fonts and layout
 │   ├── home.css                  # home/menu screen
 │   ├── game.css                  # game board and HUD
+│   ├── level-map.css             # the level map screen
 │   ├── modals.css                # all the dialogs
 │   ├── accessibility-privacy.css # accessibility statement and privacy policy pages
 │   ├── noscript.css              # hides the menu when JavaScript is turned off
