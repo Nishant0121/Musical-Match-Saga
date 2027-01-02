@@ -1048,20 +1048,8 @@ function continueSavedGame() {
 
   if (handleEmptyClock(savedProgress, config)) {return true;}
 
-  // The tab was closed while the Keep Going dialog was open: reopen it
-  // (timer paused) instead of leaving a playable-looking board with 0 moves.
-  if (savedProgress.movesLeft === 0 && !savedProgress.keepGoingUsed) {
-    // The save was taken while this dialog was open, so the level was in play
-    // behind it. Restore that state before pausing, otherwise
-    // pauseTimerForModal() records nothing as running and
-    // resumeTimerAfterModal() leaves timerActive false after Keep Going, which
-    // makes trySwap() reject every swap even with No timer.
-    gameState.timerActive = true;
-    gameState.modalWasRunning = pauseTimerForModal(gameState);
-    showKeepGoingModal();
-    return true;
-  }
-  
+  if (reopenKeepGoingModal(savedProgress)) {return true;}
+
   // Start timer if needed
   if (gameState.timerMode === 'off') {
     // No timer: the level is only lost by running out of moves. Keep the
@@ -1157,6 +1145,22 @@ function handleEmptyClock(savedProgress, config) {
   gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
   updateTimerDisplay(dom.timerDisplay, gameState.timer);
   return false;
+}
+
+// The tab was closed while the Keep Going dialog was open: reopen it
+// (timer paused) instead of leaving a playable-looking board with 0 moves.
+// Returns whether the dialog was reopened.
+function reopenKeepGoingModal(savedProgress) {
+  if (savedProgress.movesLeft !== 0 || savedProgress.keepGoingUsed) {return false;}
+  // The save was taken while this dialog was open, so the level was in play
+  // behind it. Restore that state before pausing, otherwise
+  // pauseTimerForModal() records nothing as running and
+  // resumeTimerAfterModal() leaves timerActive false after Keep Going, which
+  // makes trySwap() reject every swap even with No timer.
+  gameState.timerActive = true;
+  gameState.modalWasRunning = pauseTimerForModal(gameState);
+  showKeepGoingModal();
+  return true;
 }
 
 function restoreBoardState(boardState) {
