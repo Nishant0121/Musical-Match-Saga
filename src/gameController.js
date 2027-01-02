@@ -1043,40 +1043,9 @@ function continueSavedGame() {
   // Only the board is bad: keep the progress and make a fresh board
   const boardState = isValidBoardState(savedProgress.boardState) ? savedProgress.boardState : null;
 
-  // Restore game state
   stopTimer(gameState);
-  gameState.mode = 'levels';
-  gameState.timerPaused = false;
-  gameState.modalTimerPaused = false;
-  gameState.level = savedProgress.level;
-  gameState.lives = savedProgress.lives;
-  gameState.score = savedProgress.score;
-  gameState.totalScore = savedProgress.totalScore;
-  gameState.movesLeft = savedProgress.movesLeft;
-  // The save remembers which setting its clock belongs to. Scale the
-  // remaining time when the player continues under a different one, so
-  // changing the setting never grants extra time. Older saves did not store
-  // it; they were written under the default (Normal) setting.
-  const savedTimerMode = isTimerMode(savedProgress.timerMode)
-    ? savedProgress.timerMode
-    : DEFAULT_TIMER_MODE;
-  gameState.timer = scaleRemainingTime(savedProgress.timer, savedTimerMode, gameState.timerMode);
-  // The most generous timer setting used so far this game survives reloads,
-  // so a finished game's leaderboard entry is not just the last setting.
-  const savedBestTimerMode = isTimerMode(savedProgress.bestTimerMode)
-    ? savedProgress.bestTimerMode
-    : savedTimerMode;
-  gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.timerMode);
-  gameState.levelComplete = false;
-  gameState.timerActive = false;
-  // Restore the one-use-per-level flag from the save so a reload can't
-  // bring the Keep Going offer back on a level that already used it.
-  gameState.keepGoingUsed = savedProgress.keepGoingUsed === true;
-  // Bring back the best-score baseline from before this game started, so
-  // the final result can still tell a record from a non-record.
-  restoreBestScoreAtStart(savedProgress.bestScoreAtStart);
-  gameState.medals = cleanMedalCounts(savedProgress.medals) || createEmptyMedals();
-  
+  restoreSavedState(savedProgress);
+
   hideGameOver();
   showGameUI();
   
@@ -1092,64 +1061,123 @@ function continueSavedGame() {
   // Merge normalized saved objective progress over the config defaults.
   Object.assign(gameState.objectivesLeft, savedProgress.objectivesLeft || {});
 
-  // A move is saved shortly before its win is recorded. If the game was closed
-  // in between, record the win now, before the checks for a lost level.
-  if (checkWinCondition(config)) {
-    restoreBoardState(boardState);
-    renderLevel(config);
-    handleLevelWin();
-    return true;
-  }
+  // Has to come before the checks for a lost level.
+  if (finishWonLevel(config, boardState)) {return true;}
 
-  // Older versions saved the final move before recording the loss. Restart
-  // these saves and persist the repair so subsequent reloads stay playable,
-  // but only if the keep-going offer was already handled (keepGoingUsed).
-  if (savedProgress.movesLeft === 0 && savedProgress.keepGoingUsed) {
-    gameState.totalScore = Math.max(0, savedProgress.totalScore - savedProgress.score);
-    startLevel(savedProgress.level, 'start');
-    saveLevelStartOrReport({
-      level: gameState.level,
-      lives: gameState.lives,
-      totalScore: gameState.totalScore,
-      timerMode: gameState.timerMode,
-      keepGoingUsed: gameState.keepGoingUsed,
-      bestScoreAtStart: savedProgress.bestScoreAtStart,
-    });
-    return;
-  }
-  
+  if (restartLostLevel(savedProgress)) {return;}
+
   // Restore board state
   restoreBoardState(boardState);
   
   // Update UI
   renderLevel(config);
 
-  if (gameState.timerMode !== 'off' && config.timer && gameState.timer === 0) {
-    // A positive clock rounded down to zero has expired. Only a save with
-    // no clock to begin with gets the full time, including before Keep Going.
-    if (savedProgress.timer > 0) {
-      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
-      return true;
-    }
-    gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
-    updateTimerDisplay(dom.timerDisplay, gameState.timer);
-  }
+  if (handleEmptyClock(savedProgress, config)) {return true;}
 
-  // The tab was closed while the Keep Going dialog was open: reopen it
-  // (timer paused) instead of leaving a playable-looking board with 0 moves.
-  if (savedProgress.movesLeft === 0 && !savedProgress.keepGoingUsed) {
-    // The save was taken while this dialog was open, so the level was in play
-    // behind it. Restore that state before pausing, otherwise
-    // pauseTimerForModal() records nothing as running and
-    // resumeTimerAfterModal() leaves timerActive false after Keep Going, which
-    // makes trySwap() reject every swap even with No timer.
-    gameState.timerActive = true;
-    gameState.modalWasRunning = pauseTimerForModal(gameState);
-    showKeepGoingModal();
+  if (reopenKeepGoingModal(savedProgress)) {return true;}
+
+  startSavedLevelTimer(config);
+}
+
+// Copies the saved values into gameState.
+function restoreSavedState(savedProgress) {
+  gameState.mode = 'levels';
+  gameState.timerPaused = false;
+  gameState.modalTimerPaused = false;
+  gameState.level = savedProgress.level;
+  gameState.lives = savedProgress.lives;
+  gameState.score = savedProgress.score;
+  gameState.totalScore = savedProgress.totalScore;
+  gameState.movesLeft = savedProgress.movesLeft;
+  restoreSavedTimer(savedProgress);
+  gameState.levelComplete = false;
+  gameState.timerActive = false;
+  // Restore the one-use-per-level flag from the save so a reload can't
+  // bring the Keep Going offer back on a level that already used it.
+  gameState.keepGoingUsed = savedProgress.keepGoingUsed === true;
+  // Bring back the best-score baseline from before this game started, so
+  // the final result can still tell a record from a non-record.
+  restoreBestScoreAtStart(savedProgress.bestScoreAtStart);
+  gameState.medals = cleanMedalCounts(savedProgress.medals) || createEmptyMedals();
+}
+
+function restoreSavedTimer(savedProgress) {
+  // The save remembers which setting its clock belongs to. Scale the
+  // remaining time when the player continues under a different one, so
+  // changing the setting never grants extra time. Older saves did not store
+  // it; they were written under the default (Normal) setting.
+  const savedTimerMode = isTimerMode(savedProgress.timerMode)
+    ? savedProgress.timerMode
+    : DEFAULT_TIMER_MODE;
+  gameState.timer = scaleRemainingTime(savedProgress.timer, savedTimerMode, gameState.timerMode);
+  // The most generous timer setting used so far this game survives reloads,
+  // so a finished game's leaderboard entry is not just the last setting.
+  const savedBestTimerMode = isTimerMode(savedProgress.bestTimerMode)
+    ? savedProgress.bestTimerMode
+    : savedTimerMode;
+  gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.timerMode);
+}
+
+// A move is saved shortly before its win is recorded. If the game was closed
+// in between, record the win now. Returns whether the level was won.
+function finishWonLevel(config, boardState) {
+  if (!checkWinCondition(config)) {return false;}
+  restoreBoardState(boardState);
+  renderLevel(config);
+  handleLevelWin();
+  return true;
+}
+
+// Older versions saved the final move before recording the loss. Restart
+// these saves and persist the repair so subsequent reloads stay playable,
+// but only if the keep-going offer was already handled (keepGoingUsed).
+// Returns whether the level was restarted.
+function restartLostLevel(savedProgress) {
+  if (savedProgress.movesLeft !== 0 || !savedProgress.keepGoingUsed) {return false;}
+  gameState.totalScore = Math.max(0, savedProgress.totalScore - savedProgress.score);
+  startLevel(savedProgress.level, 'start');
+  saveLevelStartOrReport({
+    level: gameState.level,
+    lives: gameState.lives,
+    totalScore: gameState.totalScore,
+    timerMode: gameState.timerMode,
+    keepGoingUsed: gameState.keepGoingUsed,
+    bestScoreAtStart: savedProgress.bestScoreAtStart,
+  });
+  return true;
+}
+
+// A positive clock rounded down to zero has expired. Only a save with no clock
+// to begin with gets the full time, including before Keep Going.
+// Returns whether the level was lost.
+function handleEmptyClock(savedProgress, config) {
+  if (gameState.timerMode === 'off' || !config.timer || gameState.timer !== 0) {return false;}
+  if (savedProgress.timer > 0) {
+    handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
     return true;
   }
-  
-  // Start timer if needed
+  gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
+  updateTimerDisplay(dom.timerDisplay, gameState.timer);
+  return false;
+}
+
+// The tab was closed while the Keep Going dialog was open: reopen it
+// (timer paused) instead of leaving a playable-looking board with 0 moves.
+// Returns whether the dialog was reopened.
+function reopenKeepGoingModal(savedProgress) {
+  if (savedProgress.movesLeft !== 0 || savedProgress.keepGoingUsed) {return false;}
+  // The save was taken while this dialog was open, so the level was in play
+  // behind it. Restore that state before pausing, otherwise
+  // pauseTimerForModal() records nothing as running and
+  // resumeTimerAfterModal() leaves timerActive false after Keep Going, which
+  // makes trySwap() reject every swap even with No timer.
+  gameState.timerActive = true;
+  gameState.modalWasRunning = pauseTimerForModal(gameState);
+  showKeepGoingModal();
+  return true;
+}
+
+function startSavedLevelTimer(config) {
   if (gameState.timerMode === 'off') {
     // No timer: the level is only lost by running out of moves. Keep the
     // remaining clock from the save so switching back to a timed mode later
