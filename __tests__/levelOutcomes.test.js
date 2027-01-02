@@ -1736,6 +1736,9 @@ describe('levelOutcomes', () => {
       expect(document.getElementById('restartLevelLives').textContent).toBe('No life lost');
       expect(isHidden('restartBackToMapBtn')).toBe(false);
       expect(isHidden('restartHomeBtn')).toBe(true);
+      await jest.advanceTimersByTimeAsync(50);
+      expect(document.getElementById('sr-announcer').textContent)
+        .toBe('Replay of level 1 failed. You ran out of time. No life lost.');
 
       Object.assign(gameState, { mode: 'levels', levelComplete: false });
       await handleLevelLose(restartModal, null, null);

@@ -534,7 +534,7 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
             if (restartContainer) {
                 openModal(restartContainer, { initialFocus: restartBtn, dismissable: false });
             }
-            announce(`Replay of level ${gameState.level} failed. No life lost.`);
+            announce(`Replay of level ${gameState.level} failed. ${LOSS_REASONS[reason]} No life lost.`);
         }, { pause });
         return;
     }
