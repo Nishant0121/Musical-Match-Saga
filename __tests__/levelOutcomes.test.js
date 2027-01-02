@@ -5,6 +5,7 @@ jest.mock('../src/domElements.js', () => new Proxy({}, {
     const ids = {
       backToMapBtn: 'backToMapBtn',
       confirmNextLevelBtn: 'confirmNextLevelBtn',
+      congratsBackgroundUnlock: 'congratsBackgroundUnlock',
       congratsFinalScore: 'congratsFinalScore',
       congratsLeaderboardRank: 'congratsLeaderboardRank',
       congratsModal: 'congratsModal',
@@ -16,6 +17,7 @@ jest.mock('../src/domElements.js', () => new Proxy({}, {
       gameOverModal: 'gameOverModal',
       gameOverNewBest: 'gameOverNewBest',
       levelBest: 'levelBest',
+      levelBackgroundUnlock: 'levelBackgroundUnlock',
       levelLifeBonus: 'levelLifeBonus',
       levelMedal: 'levelMedal',
       levelNextMedalHint: 'levelNextMedalHint',

@@ -27,6 +27,7 @@ export const scoreDisplay = document.getElementById('scoreDisplay');
 export const timerDisplay = document.getElementById('timerDisplay');
 export const timerModeRadios = Array.from(document.querySelectorAll('input[name="timerMode"]'));
 export const themeRadios = Array.from(document.querySelectorAll('input[name="theme"]'));
+export const backgroundRadios = Array.from(document.querySelectorAll('input[name="background"]'));
 export const livesDisplay = document.getElementById('livesDisplay');
 export const levelDisplay = document.getElementById('levelDisplay');
 export const totalScoreDisplay = document.getElementById('totalScoreDisplay');
@@ -57,6 +58,7 @@ export const nextLevelTitle = document.getElementById('nextLevelTitle');
 export const levelMedal = document.getElementById('levelMedal');
 export const levelNextMedalHint = document.getElementById('levelNextMedalHint');
 export const levelLifeBonus = document.getElementById('levelLifeBonus');
+export const levelBackgroundUnlock = document.getElementById('levelBackgroundUnlock');
 export const levelScore = document.getElementById('levelScore');
 export const levelBest = document.getElementById('levelBest');
 export const newLevelBest = document.getElementById('newLevelBest');
@@ -111,6 +113,7 @@ export const congratsPlayAgainBtn = document.getElementById('congratsPlayAgainBt
 export const congratsHomeBtn = document.getElementById('congratsHomeBtn');
 export const congratsNewBest = document.getElementById('congratsNewBest');
 export const congratsLeaderboardRank = document.getElementById('congratsLeaderboardRank');
+export const congratsBackgroundUnlock = document.getElementById('congratsBackgroundUnlock');
 
 // Keep going modal
 export const keepGoingModal = document.getElementById('keepGoingModal');

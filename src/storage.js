@@ -2,6 +2,7 @@
 import { LEVELS } from './levels.js';
 import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY, THEMES, DEFAULT_THEME, SPECIAL_TYPES } from './constants.js';
 import { isMedal, pickBetterMedal, cleanMedalCounts } from './medals.js';
+import { DEFAULT_BACKGROUND, isBackgroundId } from './backgrounds.js';
 
 export const STORAGE_KEY = 'musicalMatchSaga';
 export const BACKUP_KEY = 'musicalMatchSaga.backup';
@@ -12,6 +13,7 @@ export const SAVE_VERSION = 2;
 // trigger the "changed in another tab" warning.
 export const TIMER_MODE_KEY = 'musicalMatchSaga.timerMode';
 export const THEME_KEY = 'musicalMatchSaga.theme';
+export const BACKGROUND_KEY = 'musicalMatchSaga.background';
 // The leaderboard is also kept apart from the game save, so starting a new
 // game or a damaged save cannot wipe it. It holds only finished games.
 export const LEADERBOARD_KEY = 'musicalMatchSaga.leaderboard';
@@ -401,6 +403,25 @@ export function saveTheme(theme) {
   if (!isTheme(theme)) {return false;}
   try {
     localStorage.setItem(THEME_KEY, theme);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function getBackground() {
+  try {
+    const id = localStorage.getItem(BACKGROUND_KEY);
+    return isBackgroundId(id) ? id : DEFAULT_BACKGROUND;
+  } catch {
+    return DEFAULT_BACKGROUND;
+  }
+}
+
+export function saveBackground(id) {
+  if (!isBackgroundId(id)) {return false;}
+  try {
+    localStorage.setItem(BACKGROUND_KEY, id);
     return true;
   } catch {
     return false;

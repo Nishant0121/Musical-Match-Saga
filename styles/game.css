@@ -105,6 +105,52 @@
   background: linear-gradient(180deg, var(--color-bg-game-top) 0%, var(--color-bg-game-mid) 60%, var(--color-bg-game-bottom) 100%);
 }
 
+/* Zen mode keeps its own calm green background (#605), never decorative patterns (#808). */
+.container.game-active.zen-active {
+  background: var(--color-zen-bg);
+}
+
+/* Medal-unlocked decorative board backgrounds (#808). Static SVG patterns sit
+   only on the outer game container, never behind text or tiles. */
+.container.game-active.board-bg-stave {
+  background-image:
+    url('../images/backgrounds/stave.svg'),
+    linear-gradient(180deg, var(--color-bg-game-top) 0%, var(--color-bg-game-mid) 60%, var(--color-bg-game-bottom) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 240px 160px, 100% 100%;
+}
+
+.container.game-active.board-bg-piano {
+  background-image:
+    url('../images/backgrounds/piano.svg'),
+    linear-gradient(180deg, var(--color-bg-game-top) 0%, var(--color-bg-game-mid) 60%, var(--color-bg-game-bottom) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 168px 168px, 100% 100%;
+}
+
+.container.game-active.board-bg-stage {
+  background-image:
+    url('../images/backgrounds/stage.svg'),
+    linear-gradient(180deg, var(--color-bg-game-top) 0%, var(--color-bg-game-mid) 60%, var(--color-bg-game-bottom) 100%);
+  background-repeat: repeat, no-repeat;
+  background-size: 320px 240px, 100% 100%;
+}
+
+/* High-contrast theme shows no decorative pattern (#808). */
+@media (prefers-contrast: more) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .container.game-active.board-bg-stave,
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .container.game-active.board-bg-piano,
+  :root:not([data-theme="light"]):not([data-theme="dark"]) .container.game-active.board-bg-stage {
+    background-image: linear-gradient(180deg, var(--color-bg-game-top) 0%, var(--color-bg-game-mid) 60%, var(--color-bg-game-bottom) 100%);
+  }
+}
+
+:root[data-theme="high-contrast"] .container.game-active.board-bg-stave,
+:root[data-theme="high-contrast"] .container.game-active.board-bg-piano,
+:root[data-theme="high-contrast"] .container.game-active.board-bg-stage {
+  background-image: linear-gradient(180deg, var(--color-bg-game-top) 0%, var(--color-bg-game-mid) 60%, var(--color-bg-game-bottom) 100%);
+}
+
 body:has(.container.game-active) .site-footer {
   display: none;
 }
@@ -622,6 +668,13 @@ body:has(.container.game-active) .site-footer {
    stay unless cleared, so remove them here to show a single crisp glyph and
    use system colours for selection outlines and borders. */
 @media (forced-colors: active) {
+  .container.game-active.board-bg-stave,
+  .container.game-active.board-bg-piano,
+  .container.game-active.board-bg-stage {
+    background-image: none;
+    background-color: Canvas;
+  }
+
   .cell-violin,
   .cell-piano,
   .cell-trumpet,

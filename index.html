@@ -39,6 +39,7 @@
     <link rel="stylesheet" href="styles/level-map.css">
     <link rel="stylesheet" href="styles/modals.css">
     <link rel="modulepreload" href="src/achievements.js">
+    <link rel="modulepreload" href="src/backgrounds.js">
     <link rel="modulepreload" href="src/board.js">
     <link rel="modulepreload" href="src/boardController.js">
     <link rel="modulepreload" href="src/boardEventHandlers.js">
@@ -229,6 +230,7 @@
                 <p id="levelMedal" class="level-medal hidden"></p>
                 <p id="levelNextMedalHint" class="level-next-medal-hint hidden"></p>
                 <p id="levelLifeBonus" class="level-life-bonus hidden"></p>
+                <p id="levelBackgroundUnlock" class="level-background-unlock hidden"></p>
                 <p>Congratulations! Ready for the next challenge?</p>
                 <p id="levelScore" class="level-score hidden result-score">Score: </p>
                 <p id="levelBest" class="level-best hidden">Level best: 0</p>
@@ -265,6 +267,7 @@
                 <p id="congratsFinalScore" class="result-score">Total Score: 0</p>
                 <p id="congratsNewBest" class="new-best hidden">New best score!</p>
                 <p id="congratsLeaderboardRank" class="leaderboard-rank hidden"></p>
+                <p id="congratsBackgroundUnlock" class="level-background-unlock hidden"></p>
                 <p>Would you like to play again or go back to the home screen?</p>
                 <div class="modal-actions">
                     <button id="congratsPlayAgainBtn">Play Again</button>
@@ -344,6 +347,37 @@
                         <input type="radio" name="theme" value="high-contrast" id="themeHighContrast">
                         <span class="settings-option-text">
                             <span class="settings-option-label">High contrast</span>
+                        </span>
+                    </label>
+                </fieldset>
+                <fieldset class="settings-group" id="backgroundFieldset">
+                    <legend>Board background</legend>
+                    <label class="settings-option" data-background-option="plain">
+                        <input type="radio" name="background" value="plain" id="backgroundPlain">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Plain</span>
+                            <span class="settings-option-desc" id="backgroundDescPlain">Always available</span>
+                        </span>
+                    </label>
+                    <label class="settings-option" data-background-option="stave">
+                        <input type="radio" name="background" value="stave" id="backgroundStave">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Stave lines and notes</span>
+                            <span class="settings-option-desc" id="backgroundDescStave">Silver or gold on 5 levels (0 so far)</span>
+                        </span>
+                    </label>
+                    <label class="settings-option" data-background-option="piano">
+                        <input type="radio" name="background" value="piano" id="backgroundPiano">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Piano keys</span>
+                            <span class="settings-option-desc" id="backgroundDescPiano">Silver or gold on 10 levels (0 so far)</span>
+                        </span>
+                    </label>
+                    <label class="settings-option" data-background-option="stage">
+                        <input type="radio" name="background" value="stage" id="backgroundStage">
+                        <span class="settings-option-text">
+                            <span class="settings-option-label">Concert stage</span>
+                            <span class="settings-option-desc" id="backgroundDescStage">Gold on 10 levels (0 so far)</span>
                         </span>
                     </label>
                 </fieldset>

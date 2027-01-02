@@ -11,7 +11,7 @@ import {
   updateTimerDisplay,
   updateTotalScoreDisplay
 } from './ui.js';
-import { getHighScore, getHighestLevel, loadGameProgress, saveGameProgress, canSave, saveTimerMode, isValidSaveExceptBoard, isValidBoardState, getLeaderboard, getZenBestScore, saveZenBestScore, hasTutorialCompleted, markTutorialCompleted, isTimerMode, mostGenerousTimerMode, getLevelMapLastLevel, saveLevelMapLastLevel, getAllLevelMedals } from './storage.js';
+import { getHighScore, getHighestLevel, loadGameProgress, saveGameProgress, canSave, saveTimerMode, isValidSaveExceptBoard, isValidBoardState, getLeaderboard, getZenBestScore, saveZenBestScore, hasTutorialCompleted, markTutorialCompleted, isTimerMode, mostGenerousTimerMode, getLevelMapLastLevel, saveLevelMapLastLevel, getAllLevelMedals, getBackground } from './storage.js';
 import {
   getSafeSymbol,
   hasPossibleMoves,
@@ -40,6 +40,7 @@ import { reportSaveFailureOnce, showNotice, clearProgressOrReport, saveLevelStar
 import { showTutorial, hideTutorialOverlay } from './tutorial.js';
 import { computeLevelMapProgress, renderLevelMap, cancelMascotWalk } from './levelMap.js';
 import { cleanMedalCounts, createEmptyMedals, formatLeaderboardMedals } from './medals.js';
+import { applyBoardBackground, BACKGROUND_CLASS_NAMES, DEFAULT_BACKGROUND, isBackgroundId } from './backgrounds.js';
 import * as dom from './domElements.js';
 
 /* -----------------------------------
@@ -342,7 +343,7 @@ export function showMenu({ moveFocus = true } = {}) {
   gameState.homePending = false;
   otherTabChangePending = false;
   updateScoreDisplay(dom.scoreDisplay, gameState.score, { animate: false, announceResult: false });
-  dom.container?.classList.remove('game-active', 'level-map-active');
+  dom.container?.classList.remove('game-active', 'level-map-active', 'zen-active', ...BACKGROUND_CLASS_NAMES);
   dom.container?.classList.add('home-active');
   dom.heading?.classList.remove('sr-only');
   showMenuPage(
@@ -430,12 +431,37 @@ export function showMenu({ moveFocus = true } = {}) {
   if (moveFocus) {focusHomeScreen();}
 }
 
+let selectedBackgroundId = null;
+
+export function getEffectiveBackground() {
+  if (selectedBackgroundId !== null && isBackgroundId(selectedBackgroundId)) {
+    return selectedBackgroundId;
+  }
+  return getBackground();
+}
+
+export function setBoardBackground(id) {
+  selectedBackgroundId = isBackgroundId(id) ? id : DEFAULT_BACKGROUND;
+  refreshBoardBackground();
+}
+
+export function refreshBoardBackground() {
+  if (!dom.container || !dom.container.classList.contains('game-active')) { return; }
+  const zen = isZenMode();
+  dom.container.classList.toggle('zen-active', zen);
+  applyBoardBackground(dom.container, getEffectiveBackground(), {
+    zen,
+    levelMedals: getAllLevelMedals()
+  });
+}
+
 export function showGameUI() {
   cancelMascotWalk();
   hideElement(dom.levelMapScreen);
   dom.container?.classList.remove('level-map-active');
   dom.container?.classList.add('game-active');
-    dom.container?.classList.remove('home-active');
+  dom.container?.classList.remove('home-active');
+  refreshBoardBackground();
   dom.heading?.classList.add('sr-only');
   hideElement(dom.subtitle);
   hideElement(dom.menu);

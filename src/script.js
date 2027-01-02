@@ -33,13 +33,17 @@ import {
   setTimerMode,
   setPendingTimerMode,
   getEffectiveTimerMode,
+  setBoardBackground,
+  getEffectiveBackground,
+  refreshBoardBackground,
   useThisTab,
   leaveForOtherTab,
   restartTimerForLevel,
   autoSaveProgress,
   saveZenBest
 } from './gameController.js';
-import { STORAGE_KEY, TIMER_MODE_KEY, THEME_KEY, getTimerMode, isTheme, getTheme, saveTheme, canSave, saveGameProgress, loadGameProgress } from './storage.js';
+import { STORAGE_KEY, TIMER_MODE_KEY, THEME_KEY, BACKGROUND_KEY, LEVEL_BESTS_KEY, getTimerMode, isTheme, getTheme, saveTheme, getBackground, saveBackground, getAllLevelMedals, canSave, saveGameProgress, loadGameProgress } from './storage.js';
+import { getBackgroundStatus, resolveBackground } from './backgrounds.js';
 import { reportSaveFailureOnce } from './saveFailureNotice.js';
 import { recordKeepGoing, evaluateAchievements, renderAchievementsScreen } from './achievements.js';
 import { KEEP_GOING_MOVES, DEFAULT_THEME } from './constants.js';
@@ -392,12 +396,31 @@ function syncRadioGroup(radios, value) {
   });
 }
 
+function syncBackgroundRadios(selectedId) {
+  const levelMedals = getAllLevelMedals();
+  const resolved = resolveBackground(selectedId, levelMedals);
+  dom.backgroundRadios.forEach((radio) => {
+    const status = getBackgroundStatus(radio.value, levelMedals);
+    const label = radio.closest('label');
+    const desc = label?.querySelector('.settings-option-desc');
+    const locked = !status?.unlocked;
+    radio.disabled = locked;
+    radio.checked = radio.value === resolved;
+    label?.classList.toggle('settings-option--locked', locked);
+    if (desc && status) {
+      desc.textContent = status.progressText;
+    }
+  });
+  return resolved;
+}
+
 function syncSettingsRadios() {
   const timerMode = canSave() ? getTimerMode() : getEffectiveTimerMode();
   const pageTheme = document.documentElement.dataset.theme;
   const theme = canSave() ? getTheme() : (isTheme(pageTheme) ? pageTheme : DEFAULT_THEME);
   syncRadioGroup(dom.timerModeRadios, timerMode);
   syncRadioGroup(dom.themeRadios, theme);
+  syncBackgroundRadios(canSave() ? getBackground() : getEffectiveBackground());
 }
 
 function applyTheme(theme) {
@@ -451,6 +474,19 @@ function init() {
     });
   });
 
+  // Board background setting (unlocked by medals, separate from saved game)
+  const initialBackground = syncBackgroundRadios(getBackground());
+  setBoardBackground(initialBackground);
+  dom.backgroundRadios.forEach((radio) => {
+    radio.addEventListener('change', () => {
+      if (!radio.checked || radio.disabled) { return; }
+      const resolved = resolveBackground(radio.value, getAllLevelMedals());
+      saveBackground(resolved);
+      setBoardBackground(resolved);
+      syncBackgroundRadios(resolved);
+    });
+  });
+
   showMenu({ moveFocus: false });
 
   window.addEventListener('storage', (event) => {
@@ -467,6 +503,11 @@ function init() {
     if (event.key === THEME_KEY || event.key === null) {
       const nextTheme = applyTheme(getTheme());
       syncRadioGroup(dom.themeRadios, nextTheme);
+    }
+    if (event.key === BACKGROUND_KEY || event.key === LEVEL_BESTS_KEY || event.key === null) {
+      const nextBackground = syncBackgroundRadios(getBackground());
+      setBoardBackground(nextBackground);
+      refreshBoardBackground();
     }
     if (event.key === STORAGE_KEY || event.key === null) {
       handleSavedGameChangedElsewhere();
