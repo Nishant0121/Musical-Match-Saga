@@ -36,6 +36,9 @@ import {
     nextLevelModal,
     nextLevelTitle,
     restartBackToMapBtn,
+    restartHomeBtn,
+    restartLevelLives,
+    restartLevelReason,
     restartLevelTitle,
     scoreDisplay,
     totalScoreDisplay
@@ -491,7 +494,23 @@ export async function handleLevelWin({ celebrate = false } = {}) {
     }, { celebrate });
 }
 
-export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn, { pause = false } = {}) {
+const LOSS_REASONS = {
+    moves: 'You ran out of moves.',
+    time: 'You ran out of time.'
+};
+
+// Fills in the Level Failed dialog. A replay goes back to the level map
+// instead of the home screen, and costs no life.
+function renderLevelFailed({ title, reason, lives, replay }) {
+    if (restartLevelTitle) { restartLevelTitle.textContent = title; }
+    if (restartLevelReason) { restartLevelReason.textContent = reason; }
+    if (restartLevelLives) { restartLevelLives.textContent = lives; }
+    restartBackToMapBtn?.classList.toggle('hidden', !replay);
+    restartHomeBtn?.classList.toggle('hidden', replay);
+}
+
+// `reason` is what ended the level: 'moves' or 'time'.
+export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn, { reason = 'moves', pause = false } = {}) {
     // Zen sessions never end on their own and never cost a life.
     if (gameState.mode === 'zen') { return; }
     const replay = isReplayMode();
@@ -505,14 +524,9 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
         gameState.score = 0;
         if (scoreDisplay) { updateScoreDisplay(scoreDisplay, gameState.score, { animate: false }); }
         await showResult(() => {
-            if (restartLevelTitle) {
-                restartLevelTitle.textContent = 'Replay failed';
-            }
+            renderLevelFailed({ title: 'Replay failed', reason: LOSS_REASONS[reason], lives: 'No life lost', replay: true });
             if (restartBtn) {
                 restartBtn.classList.remove('hidden');
-            }
-            if (restartBackToMapBtn) {
-                restartBackToMapBtn.classList.remove('hidden');
             }
             if (nextLevelBtn) {
                 nextLevelBtn.classList.add('hidden');
@@ -520,19 +534,12 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
             if (restartContainer) {
                 openModal(restartContainer, { initialFocus: restartBtn, dismissable: false });
             }
-            announce(`Replay of level ${gameState.level} failed. No life lost.`);
+            announce(`Replay of level ${gameState.level} failed. ${LOSS_REASONS[reason]} No life lost.`);
         }, { pause });
         return;
     }
 
     evaluateAchievements();
-
-    if (restartLevelTitle) {
-        restartLevelTitle.textContent = 'Restart Level?';
-    }
-    if (restartBackToMapBtn) {
-        restartBackToMapBtn.classList.add('hidden');
-    }
 
     // Decrement lives and update display
     if (Number.isFinite(gameState.lives) && gameState.lives > 0) {
@@ -596,8 +603,9 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
     // autoSaveProgress() does nothing once levelComplete is true.
     gameState.levelEndSave = levelStart;
 
-    const lives = gameState.lives;
+    const livesLeft = `${gameState.lives} ${gameState.lives === 1 ? 'life' : 'lives'} left`;
     await showResult(() => {
+        renderLevelFailed({ title: 'Level failed', reason: LOSS_REASONS[reason], lives: livesLeft, replay: false });
         // Toggle UI elements for restart
         if (restartBtn) {
             restartBtn.classList.remove('hidden');
@@ -608,6 +616,6 @@ export async function handleLevelLose(restartContainer, restartBtn, nextLevelBtn
         if (restartContainer) {
             openModal(restartContainer, { initialFocus: restartBtn, dismissable: false });
         }
-        announce(`Level failed. You have ${lives} ${lives === 1 ? 'life' : 'lives'} remaining.`);
+        announce(`Level failed. ${LOSS_REASONS[reason]} ${livesLeft}.`);
     }, { pause });
 }

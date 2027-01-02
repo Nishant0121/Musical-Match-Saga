@@ -361,6 +361,7 @@ export function showMenu({ moveFocus = true } = {}) {
   // Close any dialog left open so a hidden level cannot start behind the menu.
   const restoreOnClose = !moveFocus;
   closeModal(dom.nextLevelModal, { restoreFocus: restoreOnClose });
+  closeModal(dom.restartLevelModal, { restoreFocus: restoreOnClose });
   closeModal(dom.gameOverModal, { restoreFocus: restoreOnClose });
   closeModal(dom.congratsModal, { restoreFocus: restoreOnClose });
   closeModal(dom.confirmHomeModal, { restoreFocus: restoreOnClose });
@@ -691,7 +692,7 @@ export function restartTimerForLevel() {
     dom.timerDisplay,
     () => {
       stopHintTimer();
-      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn, { pause: true });
+      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn, { reason: 'time', pause: true });
     }
   );
 }
@@ -1153,7 +1154,7 @@ function restartLostLevel(savedProgress) {
 function handleEmptyClock(savedProgress, config) {
   if (gameState.timerMode === 'off' || !config.timer || gameState.timer !== 0) {return false;}
   if (savedProgress.timer > 0) {
-    handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
+    handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn, { reason: 'time' });
     return true;
   }
   gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;

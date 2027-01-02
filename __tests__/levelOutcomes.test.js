@@ -27,6 +27,9 @@ jest.mock('../src/domElements.js', () => new Proxy({}, {
       nextLevelModal: 'nextLevelModal',
       nextLevelTitle: 'nextLevelTitle',
       restartBackToMapBtn: 'restartBackToMapBtn',
+      restartHomeBtn: 'restartHomeBtn',
+      restartLevelLives: 'restartLevelLives',
+      restartLevelReason: 'restartLevelReason',
       restartLevelTitle: 'restartLevelTitle',
       scoreDisplay: 'scoreDisplay',
       totalScoreDisplay: 'totalScoreDisplay',
@@ -1558,7 +1561,12 @@ describe('levelOutcomes', () => {
           <p id="congratsLeaderboardRank" class="hidden"></p>
         </div>
         <div id="restartLevelModal" class="modal hidden">
-          <button id="confirmRestartBtn">Restart</button>
+          <h2 id="restartLevelTitle"></h2>
+          <p id="restartLevelReason"></p>
+          <p id="restartLevelLives"></p>
+          <button id="confirmRestartBtn">Try again</button>
+          <button id="restartBackToMapBtn" class="hidden">Back to map</button>
+          <button id="restartHomeBtn">Home</button>
         </div>
         <div id="gameOverModal" class="modal hidden">
           <p id="gameOverFinalScore"></p>
@@ -1695,7 +1703,48 @@ describe('levelOutcomes', () => {
 
       await jest.advanceTimersByTimeAsync(50);
       expect(document.getElementById('sr-announcer').textContent)
-        .toBe('Level failed. You have 2 lives remaining.');
+        .toBe('Level failed. You ran out of moves. 2 lives left.');
+    });
+
+    test.each([
+      ['moves', 3, 'You ran out of moves.', '2 lives left'],
+      ['moves', 2, 'You ran out of moves.', '1 life left'],
+      ['time', 3, 'You ran out of time.', '2 lives left'],
+      ['time', 2, 'You ran out of time.', '1 life left'],
+    ])('losing by %s with %i lives says why and how many are left', async (reason, lives, why, left) => {
+      Object.assign(gameState, { level: 1, lives, score: 100, totalScore: 300, movesLeft: 0, timer: 0 });
+
+      await handleLevelLose(document.getElementById('restartLevelModal'), null, null, { reason });
+
+      expect(document.getElementById('restartLevelTitle').textContent).toBe('Level failed');
+      expect(document.getElementById('restartLevelReason').textContent).toBe(why);
+      expect(document.getElementById('restartLevelLives').textContent).toBe(left);
+      expect(isHidden('restartHomeBtn')).toBe(false);
+      expect(isHidden('restartBackToMapBtn')).toBe(true);
+      await jest.advanceTimersByTimeAsync(50);
+      expect(document.getElementById('sr-announcer').textContent).toBe(`Level failed. ${why} ${left}.`);
+    });
+
+    test('a lost replay offers the map instead of Home, and the next lost level offers Home again', async () => {
+      const restartModal = document.getElementById('restartLevelModal');
+      Object.assign(gameState, { mode: 'replay', level: 1, lives: 2, movesLeft: 5, timer: 0 });
+
+      await handleLevelLose(restartModal, null, null, { reason: 'time' });
+
+      expect(document.getElementById('restartLevelTitle').textContent).toBe('Replay failed');
+      expect(document.getElementById('restartLevelReason').textContent).toBe('You ran out of time.');
+      expect(document.getElementById('restartLevelLives').textContent).toBe('No life lost');
+      expect(isHidden('restartBackToMapBtn')).toBe(false);
+      expect(isHidden('restartHomeBtn')).toBe(true);
+      await jest.advanceTimersByTimeAsync(50);
+      expect(document.getElementById('sr-announcer').textContent)
+        .toBe('Replay of level 1 failed. You ran out of time. No life lost.');
+
+      Object.assign(gameState, { mode: 'levels', levelComplete: false });
+      await handleLevelLose(restartModal, null, null);
+      expect(document.getElementById('restartLevelLives').textContent).toBe('1 life left');
+      expect(isHidden('restartBackToMapBtn')).toBe(true);
+      expect(isHidden('restartHomeBtn')).toBe(false);
     });
 
     test('losing the last life pauses before Game Over, with the game already recorded', async () => {

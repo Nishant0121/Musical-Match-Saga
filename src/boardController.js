@@ -330,7 +330,10 @@ export async function trySwap(sourceCell, targetCell) {
 
       // Awaited for the same reason: the board stays locked through the
       // calm pause before the dialog, out of moves or out of time alike.
-      await handleLevelLose(restartLevelModal, confirmRestartBtn, confirmNextLevelBtn, { pause: true });
+      await handleLevelLose(restartLevelModal, confirmRestartBtn, confirmNextLevelBtn, {
+        reason: timedOut ? 'time' : 'moves',
+        pause: true
+      });
       return;
     }
 

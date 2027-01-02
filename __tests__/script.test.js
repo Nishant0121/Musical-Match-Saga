@@ -294,17 +294,15 @@ describe('script.js entry point', () => {
     expect(gc.hideLeaderboard).toHaveBeenCalledTimes(1);
   });
 
-  test('restart modal buttons restart the level or hide the modal', () => {
+  test('Level failed buttons restart the level or go to the menu, and nothing just closes it', () => {
     byId('confirmRestartBtn').click();
     expect(gc.restartLevel).toHaveBeenCalledTimes(1);
 
-    byId('restartLevelModal').classList.remove('hidden');
-    byId('cancelRestartBtn').click();
-    expect(isHidden('restartLevelModal')).toBe(true);
+    byId('restartHomeBtn').click();
+    expect(gc.goHome).toHaveBeenCalledTimes(1);
 
-    byId('restartLevelModal').classList.remove('hidden');
-    byId('closeRestartModal').click();
-    expect(isHidden('restartLevelModal')).toBe(true);
+    const labels = [...byId('restartLevelModal').querySelectorAll('button')].map((button) => button.textContent);
+    expect(labels).toEqual(['Try again', 'Back to map', 'Home']);
   });
 
   test('next level modal buttons move on or go to the menu', () => {
@@ -360,6 +358,8 @@ describe('script.js entry point', () => {
     expect(gameState.lives).toBe(2);
     expect(gameState.levelComplete).toBe(true);
     expect(isHidden('restartLevelModal')).toBe(false);
+    expect(byId('restartLevelReason').textContent).toBe('You ran out of moves.');
+    expect(byId('restartLevelLives').textContent).toBe('2 lives left');
   });
 
   test('congratulations modal buttons play again or go to the menu', () => {

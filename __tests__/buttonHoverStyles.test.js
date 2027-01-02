@@ -95,7 +95,7 @@ const modalMainButtons = [
   '#keepGoingKeepBtn', '#zenSummaryContinueBtn',
 ];
 const modalSecondButtons = [
-  '#cancelHomeBtn', '#nextLevelHomeBtn', '#cancelRestartBtn',
+  '#cancelHomeBtn', '#nextLevelHomeBtn', '#restartHomeBtn',
   '#gameOverHomeBtn', '#congratsHomeBtn', '#otherTabGoHomeBtn',
   '#zenSummaryHomeBtn',
 ];
