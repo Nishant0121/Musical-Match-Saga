@@ -27,6 +27,7 @@ export const scoreDisplay = document.getElementById('scoreDisplay');
 export const timerDisplay = document.getElementById('timerDisplay');
 export const timerModeRadios = Array.from(document.querySelectorAll('input[name="timerMode"]'));
 export const themeRadios = Array.from(document.querySelectorAll('input[name="theme"]'));
+export const textSizeRadios = Array.from(document.querySelectorAll('input[name="textSize"]'));
 export const backgroundRadios = Array.from(document.querySelectorAll('input[name="background"]'));
 export const livesDisplay = document.getElementById('livesDisplay');
 export const levelDisplay = document.getElementById('levelDisplay');

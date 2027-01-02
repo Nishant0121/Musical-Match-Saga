@@ -91,7 +91,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
+  font-size: 2rem;
   font-weight: bold;
   cursor: pointer;
   transition: color 0.2s, transform 0.12s;
@@ -1097,6 +1097,23 @@
   .settings-option:has(input:focus-visible) {
     outline: 3px solid Highlight;
   }
+
+  .settings-text-preview {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+}
+
+.settings-text-preview {
+  margin: 4px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--color-surface-soft);
+  border: 1px solid var(--color-line);
+  color: var(--color-text);
+  font-size: 0.95rem;
+  line-height: 1.4;
 }
 
 /* Win medal, next-medal hint and +1 life bonus (#72) */

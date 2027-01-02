@@ -128,7 +128,7 @@ body:has(.container.level-map-active) .site-footer {
 }
 
 .level-map-decor-glyph {
-  font-size: 28px;
+  font-size: 1.75rem;
   fill: var(--color-primary-dark);
   opacity: 0.14;
 }

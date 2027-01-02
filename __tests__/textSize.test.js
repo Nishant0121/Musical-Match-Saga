@@ -1,0 +1,138 @@
+import fs from 'fs';
+import path from 'path';
+import {
+  TEXT_SIZE_KEY,
+  isTextSize,
+  getTextSize,
+  saveTextSize,
+  exportProgressSnapshot,
+  importProgressSnapshot
+} from '../src/storage.js';
+import { encodeProgressCode, parseProgressCode } from '../src/progressCode.js';
+
+const rootDir = path.resolve(__dirname, '..');
+const baseCss = fs.readFileSync(path.join(rootDir, 'styles', 'base.css'), 'utf8').replace(/\r\n/g, '\n');
+const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
+const privacyHtml = fs.readFileSync(path.join(rootDir, 'privacy.html'), 'utf8');
+
+function runApplyThemeScript() {
+  jest.isolateModules(() => {
+    require('../src/applyTheme.js');
+  });
+}
+
+describe('Large text setting (#629)', () => {
+  beforeEach(() => {
+    localStorage.clear();
+    delete document.documentElement.dataset.theme;
+    document.documentElement.classList.remove('text-large');
+  });
+
+  test('provides a Text size radio group with Normal, Large and a preview line inside Settings', () => {
+    const doc = new DOMParser().parseFromString(indexHtml, 'text/html');
+    const fieldset = doc.getElementById('textSizeFieldset');
+    expect(fieldset).not.toBeNull();
+    expect(fieldset.querySelector('legend')?.textContent.trim()).toBe('Text size');
+
+    const options = Array.from(fieldset.querySelectorAll('input[type="radio"][name="textSize"]')).map((input) => ({
+      value: input.value,
+      label: input.closest('label')?.querySelector('.settings-option-label')?.textContent.trim()
+    }));
+    expect(options).toEqual([
+      { value: 'normal', label: 'Normal' },
+      { value: 'large', label: 'Large' }
+    ]);
+
+    const preview = fieldset.querySelector('#textSizePreview');
+    expect(preview).not.toBeNull();
+    expect(preview.textContent.trim().length).toBeGreaterThan(0);
+  });
+
+  test('validates, loads and saves text size safely', () => {
+    expect(TEXT_SIZE_KEY).toBe('musicalMatchSaga.textSize');
+    expect(isTextSize('normal')).toBe(true);
+    expect(isTextSize('large')).toBe(true);
+    expect(isTextSize('huge')).toBe(false);
+
+    expect(getTextSize()).toBe('normal');
+    expect(saveTextSize('large')).toBe(true);
+    expect(localStorage.getItem(TEXT_SIZE_KEY)).toBe('large');
+    expect(getTextSize()).toBe('large');
+
+    expect(saveTextSize('huge')).toBe(false);
+    expect(getTextSize()).toBe('large');
+
+    localStorage.setItem(TEXT_SIZE_KEY, 'unknown');
+    expect(getTextSize()).toBe('normal');
+
+    expect(saveTextSize('normal')).toBe(true);
+    expect(getTextSize()).toBe('normal');
+  });
+
+  test('handles blocked storage without throwing', () => {
+    const getSpy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+    const setSpy = jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+
+    try {
+      expect(getTextSize()).toBe('normal');
+      expect(saveTextSize('large')).toBe(false);
+      expect(() => runApplyThemeScript()).not.toThrow();
+      expect(document.documentElement.classList.contains('text-large')).toBe(false);
+    } finally {
+      getSpy.mockRestore();
+      setSpy.mockRestore();
+    }
+  });
+
+  test('applyTheme.js applies text-large before paint only when saved as large', () => {
+    localStorage.setItem(TEXT_SIZE_KEY, 'large');
+    runApplyThemeScript();
+    expect(document.documentElement.classList.contains('text-large')).toBe(true);
+
+    document.documentElement.classList.remove('text-large');
+    localStorage.setItem(TEXT_SIZE_KEY, 'normal');
+    runApplyThemeScript();
+    expect(document.documentElement.classList.contains('text-large')).toBe(false);
+
+    localStorage.setItem(TEXT_SIZE_KEY, 'unexpected');
+    runApplyThemeScript();
+    expect(document.documentElement.classList.contains('text-large')).toBe(false);
+  });
+
+  test('scales root font size in CSS and avoids fixed px font sizes outside board tiles', () => {
+    expect(baseCss).toMatch(/html\.text-large\s*\{\s*font-size:\s*120%;\s*\}/);
+
+    const stylesDir = path.join(rootDir, 'styles');
+    const fixedPxFontSizes = [];
+    for (const file of fs.readdirSync(stylesDir).filter((name) => name.endsWith('.css'))) {
+      const css = fs.readFileSync(path.join(stylesDir, file), 'utf8');
+      css.split(/\r?\n/).forEach((line, index) => {
+        if (/font-size\s*:\s*[\d.]+px\b/i.test(line)) {
+          fixedPxFontSizes.push(`${file}:${index + 1}: ${line.trim()}`);
+        }
+      });
+    }
+    expect(fixedPxFontSizes).toEqual([]);
+  });
+
+  test('is excluded from progress codes and preserved during import', () => {
+    localStorage.setItem('musicalMatchSaga', JSON.stringify({ highScore: 500, highestLevel: 2 }));
+    localStorage.setItem(TEXT_SIZE_KEY, 'normal');
+    const code = encodeProgressCode(exportProgressSnapshot());
+
+    localStorage.setItem(TEXT_SIZE_KEY, 'large');
+    const parsed = parseProgressCode(code);
+    expect(parsed.ok).toBe(true);
+    expect(importProgressSnapshot(parsed.data).ok).toBe(true);
+    expect(localStorage.getItem(TEXT_SIZE_KEY)).toBe('large');
+  });
+
+  test('privacy.html documents musicalMatchSaga.textSize', () => {
+    expect(privacyHtml).toContain('musicalMatchSaga.textSize');
+    expect(privacyHtml).toMatch(/up to thirteen\s*<code>localStorage<\/code>\s*keys/);
+  });
+});

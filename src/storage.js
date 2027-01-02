@@ -1,6 +1,6 @@
 // storage.js - localStorage utilities for game data persistence
 import { LEVELS } from './levels.js';
-import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY, THEMES, DEFAULT_THEME, SPECIAL_TYPES } from './constants.js';
+import { BOARD_SIZE, SYMBOLS, INITIAL_LIVES, TIMER_MODES, DEFAULT_TIMER_MODE, TIMER_MODE_GENEROSITY, THEMES, DEFAULT_THEME, TEXT_SIZES, DEFAULT_TEXT_SIZE, SPECIAL_TYPES } from './constants.js';
 import { isMedal, pickBetterMedal, cleanMedalCounts } from './medals.js';
 import { DEFAULT_BACKGROUND, isBackgroundId } from './backgrounds.js';
 
@@ -13,6 +13,7 @@ export const SAVE_VERSION = 2;
 // trigger the "changed in another tab" warning.
 export const TIMER_MODE_KEY = 'musicalMatchSaga.timerMode';
 export const THEME_KEY = 'musicalMatchSaga.theme';
+export const TEXT_SIZE_KEY = 'musicalMatchSaga.textSize';
 export const BACKGROUND_KEY = 'musicalMatchSaga.background';
 // The leaderboard is also kept apart from the game save, so starting a new
 // game or a damaged save cannot wipe it. It holds only finished games.
@@ -426,6 +427,29 @@ export function saveTheme(theme) {
   if (!isTheme(theme)) {return false;}
   try {
     localStorage.setItem(THEME_KEY, theme);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function isTextSize(size) {
+  return Object.prototype.hasOwnProperty.call(TEXT_SIZES, size);
+}
+
+export function getTextSize() {
+  try {
+    const size = localStorage.getItem(TEXT_SIZE_KEY);
+    return isTextSize(size) ? size : DEFAULT_TEXT_SIZE;
+  } catch {
+    return DEFAULT_TEXT_SIZE;
+  }
+}
+
+export function saveTextSize(size) {
+  if (!isTextSize(size)) {return false;}
+  try {
+    localStorage.setItem(TEXT_SIZE_KEY, size);
     return true;
   } catch {
     return false;

@@ -420,6 +420,11 @@ html {
     color-scheme: light;
 }
 
+/* Large text preference (#629): scales rem-based text outside the board by ~20%. */
+html.text-large {
+    font-size: 120%;
+}
+
 /* 2. Body Layout */
 :where(.game-page) body {
     display: flex;

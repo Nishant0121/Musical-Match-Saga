@@ -558,7 +558,44 @@ describe('script.js entry point', () => {
     window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.theme' }));
   });
 
-  test('opening Settings keeps in-use timer and theme selected when storage is blocked (#859)', () => {
+  test('Text size radio group toggles text-large, saves preference, and syncs across tabs (#629)', () => {
+    localStorage.removeItem('musicalMatchSaga.textSize');
+    document.documentElement.classList.remove('text-large');
+
+    byId('settingsBtn').click();
+    const largeRadio = byId('textSizeLarge');
+    const normalRadio = byId('textSizeNormal');
+
+    largeRadio.checked = true;
+    largeRadio.dispatchEvent(new Event('change'));
+    expect(document.documentElement.classList.contains('text-large')).toBe(true);
+    expect(localStorage.getItem('musicalMatchSaga.textSize')).toBe('large');
+
+    // Reopening Settings keeps Large selected.
+    byId('closeSettings').click();
+    byId('settingsBtn').click();
+    expect(document.querySelector('input[name="textSize"]:checked')?.value).toBe('large');
+
+    // Changing back to Normal removes text-large and persists it.
+    normalRadio.checked = true;
+    normalRadio.dispatchEvent(new Event('change'));
+    expect(document.documentElement.classList.contains('text-large')).toBe(false);
+    expect(localStorage.getItem('musicalMatchSaga.textSize')).toBe('normal');
+
+    // Cross-tab storage event updates both class and radio selection.
+    localStorage.setItem('musicalMatchSaga.textSize', 'large');
+    window.dispatchEvent(storageEvent('musicalMatchSaga.textSize'));
+    expect(document.documentElement.classList.contains('text-large')).toBe(true);
+    expect(document.querySelector('input[name="textSize"]:checked')?.value).toBe('large');
+
+    // Clean up.
+    byId('closeSettings').click();
+    localStorage.removeItem('musicalMatchSaga.textSize');
+    window.dispatchEvent(storageEvent('musicalMatchSaga.textSize'));
+    expect(document.documentElement.classList.contains('text-large')).toBe(false);
+  });
+
+  test('opening Settings keeps in-use timer, theme and text size selected when storage is blocked (#859)', () => {
     canSave.mockReturnValue(false);
     gc.setTimerMode.mockImplementation((mode) => {
       gameState.timerMode = mode;
@@ -582,11 +619,16 @@ describe('script.js entry point', () => {
       darkTheme.checked = true;
       darkTheme.dispatchEvent(new Event('change', { bubbles: true }));
 
+      const largeText = byId('textSizeLarge');
+      largeText.checked = true;
+      largeText.dispatchEvent(new Event('change', { bubbles: true }));
+
       byId('closeSettings').click();
       byId('settingsBtn').click();
 
       expect(document.querySelector('input[name="timerMode"]:checked')?.value).toBe('off');
       expect(document.querySelector('input[name="theme"]:checked')?.value).toBe('dark');
+      expect(document.querySelector('input[name="textSize"]:checked')?.value).toBe('large');
       byId('closeSettings').click();
     } finally {
       canSave.mockReturnValue(true);
@@ -596,8 +638,10 @@ describe('script.js entry point', () => {
       setSpy.mockRestore();
       gameState.timerMode = 'normal';
       delete document.documentElement.dataset.theme;
+      document.documentElement.classList.remove('text-large');
       localStorage.removeItem('musicalMatchSaga.timerMode');
       localStorage.removeItem('musicalMatchSaga.theme');
+      localStorage.removeItem('musicalMatchSaga.textSize');
     }
   });
 

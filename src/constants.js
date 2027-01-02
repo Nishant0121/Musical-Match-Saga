@@ -38,6 +38,13 @@ export const THEMES = {
 };
 export const DEFAULT_THEME = 'system';
 
+// Text size choices (#629).
+export const TEXT_SIZES = {
+  normal: { label: 'Normal' },
+  large: { label: 'Large' }
+};
+export const DEFAULT_TEXT_SIZE = 'normal';
+
 // Generosity ranking of the timer settings, most generous last. A finished
 // game is recorded with the most generous setting used during its run.
 export const TIMER_MODE_GENEROSITY = { normal: 0, extra: 1, off: 2 };

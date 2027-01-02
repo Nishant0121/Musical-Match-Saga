@@ -42,12 +42,12 @@ import {
   autoSaveProgress,
   saveZenBest
 } from './gameController.js';
-import { STORAGE_KEY, TIMER_MODE_KEY, THEME_KEY, BACKGROUND_KEY, LEVEL_BESTS_KEY, getTimerMode, isTheme, getTheme, saveTheme, getBackground, saveBackground, getAllLevelMedals, canSave, saveGameProgress, loadGameProgress, exportProgressSnapshot, importProgressSnapshot } from './storage.js';
+import { STORAGE_KEY, TIMER_MODE_KEY, THEME_KEY, TEXT_SIZE_KEY, BACKGROUND_KEY, LEVEL_BESTS_KEY, getTimerMode, isTheme, getTheme, saveTheme, isTextSize, getTextSize, saveTextSize, getBackground, saveBackground, getAllLevelMedals, canSave, saveGameProgress, loadGameProgress, exportProgressSnapshot, importProgressSnapshot } from './storage.js';
 import { getBackgroundStatus, resolveBackground } from './backgrounds.js';
 import { encodeProgressCode, parseProgressCode } from './progressCode.js';
 import { reportSaveFailureOnce } from './saveFailureNotice.js';
 import { recordKeepGoing, evaluateAchievements, renderAchievementsScreen } from './achievements.js';
-import { KEEP_GOING_MOVES, DEFAULT_THEME } from './constants.js';
+import { KEEP_GOING_MOVES, DEFAULT_THEME, DEFAULT_TEXT_SIZE } from './constants.js';
 
 
 /* -----------------------------------
@@ -542,8 +542,11 @@ function syncSettingsRadios() {
   const timerMode = canSave() ? getTimerMode() : getEffectiveTimerMode();
   const pageTheme = document.documentElement.dataset.theme;
   const theme = canSave() ? getTheme() : (isTheme(pageTheme) ? pageTheme : DEFAULT_THEME);
+  const pageTextSize = document.documentElement.classList.contains('text-large') ? 'large' : 'normal';
+  const textSize = canSave() ? getTextSize() : pageTextSize;
   syncRadioGroup(dom.timerModeRadios, timerMode);
   syncRadioGroup(dom.themeRadios, theme);
+  syncRadioGroup(dom.textSizeRadios, textSize);
   syncBackgroundRadios(canSave() ? getBackground() : getEffectiveBackground());
 }
 
@@ -555,6 +558,12 @@ function applyTheme(theme) {
     document.documentElement.dataset.theme = validTheme;
   }
   return validTheme;
+}
+
+function applyTextSize(size) {
+  const validSize = isTextSize(size) ? size : DEFAULT_TEXT_SIZE;
+  document.documentElement.classList.toggle('text-large', validSize === 'large');
+  return validSize;
 }
 
 function init() {
@@ -598,6 +607,19 @@ function init() {
     });
   });
 
+  // applyTheme.js has already set the saved text size before the first paint.
+  // Keep the radio buttons in sync and apply subsequent changes straight away.
+  const initialTextSize = applyTextSize(getTextSize());
+  dom.textSizeRadios.forEach((radio) => {
+    radio.checked = radio.value === initialTextSize;
+    radio.addEventListener('change', () => {
+      if (radio.checked) {
+        const nextTextSize = applyTextSize(radio.value);
+        saveTextSize(nextTextSize);
+      }
+    });
+  });
+
   // Board background setting (unlocked by medals, separate from saved game)
   const initialBackground = syncBackgroundRadios(getBackground());
   setBoardBackground(initialBackground);
@@ -627,6 +649,10 @@ function init() {
     if (event.key === THEME_KEY || event.key === null) {
       const nextTheme = applyTheme(getTheme());
       syncRadioGroup(dom.themeRadios, nextTheme);
+    }
+    if (event.key === TEXT_SIZE_KEY || event.key === null) {
+      const nextTextSize = applyTextSize(getTextSize());
+      syncRadioGroup(dom.textSizeRadios, nextTextSize);
     }
     if (event.key === BACKGROUND_KEY || event.key === LEVEL_BESTS_KEY || event.key === null) {
       const nextBackground = syncBackgroundRadios(getBackground());
