@@ -1038,23 +1038,8 @@ function continueSavedGame() {
   // Has to come before the checks for a lost level.
   if (finishWonLevel(config, boardState)) {return true;}
 
-  // Older versions saved the final move before recording the loss. Restart
-  // these saves and persist the repair so subsequent reloads stay playable,
-  // but only if the keep-going offer was already handled (keepGoingUsed).
-  if (savedProgress.movesLeft === 0 && savedProgress.keepGoingUsed) {
-    gameState.totalScore = Math.max(0, savedProgress.totalScore - savedProgress.score);
-    startLevel(savedProgress.level, 'start');
-    saveLevelStartOrReport({
-      level: gameState.level,
-      lives: gameState.lives,
-      totalScore: gameState.totalScore,
-      timerMode: gameState.timerMode,
-      keepGoingUsed: gameState.keepGoingUsed,
-      bestScoreAtStart: savedProgress.bestScoreAtStart,
-    });
-    return;
-  }
-  
+  if (restartLostLevel(savedProgress)) {return;}
+
   // Restore board state
   restoreBoardState(boardState);
   
@@ -1147,6 +1132,25 @@ function finishWonLevel(config, boardState) {
   restoreBoardState(boardState);
   renderLevel(config);
   handleLevelWin();
+  return true;
+}
+
+// Older versions saved the final move before recording the loss. Restart
+// these saves and persist the repair so subsequent reloads stay playable,
+// but only if the keep-going offer was already handled (keepGoingUsed).
+// Returns whether the level was restarted.
+function restartLostLevel(savedProgress) {
+  if (savedProgress.movesLeft !== 0 || !savedProgress.keepGoingUsed) {return false;}
+  gameState.totalScore = Math.max(0, savedProgress.totalScore - savedProgress.score);
+  startLevel(savedProgress.level, 'start');
+  saveLevelStartOrReport({
+    level: gameState.level,
+    lives: gameState.lives,
+    totalScore: gameState.totalScore,
+    timerMode: gameState.timerMode,
+    keepGoingUsed: gameState.keepGoingUsed,
+    bestScoreAtStart: savedProgress.bestScoreAtStart,
+  });
   return true;
 }
 
