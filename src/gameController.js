@@ -1035,14 +1035,8 @@ function continueSavedGame() {
   // Merge normalized saved objective progress over the config defaults.
   Object.assign(gameState.objectivesLeft, savedProgress.objectivesLeft || {});
 
-  // A move is saved shortly before its win is recorded. If the game was closed
-  // in between, record the win now, before the checks for a lost level.
-  if (checkWinCondition(config)) {
-    restoreBoardState(boardState);
-    renderLevel(config);
-    handleLevelWin();
-    return true;
-  }
+  // Has to come before the checks for a lost level.
+  if (finishWonLevel(config, boardState)) {return true;}
 
   // Older versions saved the final move before recording the loss. Restart
   // these saves and persist the repair so subsequent reloads stay playable,
@@ -1144,6 +1138,16 @@ function restoreSavedTimer(savedProgress) {
     ? savedProgress.bestTimerMode
     : savedTimerMode;
   gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.timerMode);
+}
+
+// A move is saved shortly before its win is recorded. If the game was closed
+// in between, record the win now. Returns whether the level was won.
+function finishWonLevel(config, boardState) {
+  if (!checkWinCondition(config)) {return false;}
+  restoreBoardState(boardState);
+  renderLevel(config);
+  handleLevelWin();
+  return true;
 }
 
 function restoreBoardState(boardState) {
