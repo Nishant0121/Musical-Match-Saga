@@ -12,6 +12,7 @@ import { encodeProgressCode, parseProgressCode } from '../src/progressCode.js';
 
 const rootDir = path.resolve(__dirname, '..');
 const baseCss = fs.readFileSync(path.join(rootDir, 'styles', 'base.css'), 'utf8').replace(/\r\n/g, '\n');
+const homeCss = fs.readFileSync(path.join(rootDir, 'styles', 'home.css'), 'utf8').replace(/\r\n/g, '\n');
 const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 const privacyHtml = fs.readFileSync(path.join(rootDir, 'privacy.html'), 'utf8');
 
@@ -103,20 +104,55 @@ describe('Large text setting (#629)', () => {
     expect(document.documentElement.classList.contains('text-large')).toBe(false);
   });
 
-  test('scales root font size in CSS and avoids fixed px font sizes outside board tiles', () => {
+  test('scales root font size and viewport-capped home header text, keeping px font sizes only on board tiles', () => {
     expect(baseCss).toMatch(/html\.text-large\s*\{\s*font-size:\s*120%;\s*\}/);
+    expect(homeCss).toMatch(/html\.text-large\s+h1\s*\{[^}]*font-size:\s*min\(9\.6vw,\s*2\.75rem\);/);
+    expect(homeCss).toMatch(/html\.text-large\s+\.home-active\.container:not\(\.game-active\)\s+#highScoreDisplay[\s\S]*font-size:\s*clamp\(0\.75rem,\s*3\.96vw,\s*1rem\);/);
+
+    const isBoardTileSelector = (selector) => {
+      const parts = selector
+        .split(',')
+        .map((part) => part.trim())
+        .filter(Boolean);
+      return parts.length > 0 && parts.every((part) => /^\.cell(?:\b|[.:])/.test(part));
+    };
 
     const stylesDir = path.join(rootDir, 'styles');
-    const fixedPxFontSizes = [];
+    const nonTilePxFontSizes = [];
     for (const file of fs.readdirSync(stylesDir).filter((name) => name.endsWith('.css'))) {
-      const css = fs.readFileSync(path.join(stylesDir, file), 'utf8');
-      css.split(/\r?\n/).forEach((line, index) => {
-        if (/font-size\s*:\s*[\d.]+px\b/i.test(line)) {
-          fixedPxFontSizes.push(`${file}:${index + 1}: ${line.trim()}`);
+      const css = fs.readFileSync(path.join(stylesDir, file), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      const selectorStack = [];
+      let buffer = '';
+      for (const char of css) {
+        if (char === '{') {
+          const prelude = buffer.trim();
+          selectorStack.push(prelude);
+          buffer = '';
+        } else if (char === '}') {
+          const block = buffer;
+          const selector = selectorStack.pop() || '';
+          buffer = '';
+          if (!/font-size\s*:[^;]*\bpx\b/i.test(block)) { continue; }
+          const allowedTileRule = file === 'game.css' && isBoardTileSelector(selector);
+          if (!allowedTileRule) {
+            nonTilePxFontSizes.push(`${file}: ${selector}`);
+          }
+        } else if (char === ';') {
+          const stmt = buffer.trim();
+          if (stmt && /font-size\s*:[^;]*\bpx\b/i.test(stmt)) {
+            const selector = selectorStack[selectorStack.length - 1] || '';
+            const allowedTileRule = file === 'game.css' && isBoardTileSelector(selector);
+            if (!allowedTileRule) {
+              nonTilePxFontSizes.push(`${file}: ${selector} -> ${stmt}`);
+            }
+          }
+          buffer = '';
+        } else {
+          buffer += char;
         }
-      });
+      }
     }
-    expect(fixedPxFontSizes).toEqual([]);
+    expect(nonTilePxFontSizes).toEqual([]);
   });
 
   test('is excluded from progress codes and preserved during import', () => {

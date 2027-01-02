@@ -131,6 +131,17 @@ h1 {
   white-space: nowrap;
 }
 
+/* Scale the viewport-capped home title by ~20% in Large text mode (#629). */
+html.text-large h1 {
+  font-size: min(9.6vw, 2.75rem);
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+html.text-large .title-text {
+  white-space: normal;
+}
+
 .title-note {
   font-size: 0.45em;
 }
@@ -844,6 +855,12 @@ body:has(.home-active.container:not(.game-active)) {
   box-shadow: none;
   font-size: clamp(0.75rem, 3.3vw, 1rem);
   overflow-wrap: anywhere;
+}
+
+/* Scale viewport-capped home score pills by ~20% in Large text mode (#629). */
+html.text-large .home-active.container:not(.game-active) #highScoreDisplay,
+html.text-large .home-active.container:not(.game-active) #highestLevelDisplay {
+  font-size: clamp(0.75rem, 3.96vw, 1rem);
 }
 
 .home-active.container:not(.game-active) #highestLevelDisplay {
