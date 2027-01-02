@@ -316,6 +316,20 @@ describe('trySwap', () => {
     expect(levelOutcomesMock.handleLevelLose).not.toHaveBeenCalled();
   });
 
+  test('a last move that ends after the clock loses the level by time', async () => {
+    gameState.timer = 0;
+    gameState.movesLeft = 1;
+    const group = [sourceCell, targetCell, makeCell('🎹')];
+    boardMock.findMatches
+      .mockReturnValueOnce([group])
+      .mockReturnValueOnce([group])
+      .mockReturnValueOnce([]);
+
+    await trySwap(sourceCell, targetCell);
+
+    expect(levelOutcomesMock.handleLevelLose.mock.calls[0][3]).toEqual({ reason: 'time', pause: true });
+  });
+
   test('calls handleLevelWin when all objectives reach zero', async () => {
     levelsMock.getLevelConfig.mockReturnValue({
       objectives: [{ symbol: '🎻', label: 'violin', count: 1 }],
@@ -535,7 +549,7 @@ describe('trySwap', () => {
       await jest.advanceTimersByTimeAsync(3000);
 
       expect(levelOutcomesMock.handleLevelLose).toHaveBeenCalledTimes(1);
-      expect(levelOutcomesMock.handleLevelLose.mock.calls[0][3]).toEqual({ pause: true });
+      expect(levelOutcomesMock.handleLevelLose.mock.calls[0][3]).toEqual({ reason: 'moves', pause: true });
       expect(getMessage()).toBeNull();
       expect(announcements.some(text => text.includes('shuffled'))).toBe(false);
     });

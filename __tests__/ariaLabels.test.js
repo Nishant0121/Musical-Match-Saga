@@ -22,7 +22,7 @@ describe('index.html aria-labels', () => {
   });
 
   test.each([
-    ['restartLevelModal', 'Restart Level?'],
+    ['restartLevelModal', 'Level failed'],
     ['nextLevelModal', 'Level Complete!']
   ])('#%s is a modal dialog named by its heading', (id, title) => {
     const modal = document.getElementById(id);

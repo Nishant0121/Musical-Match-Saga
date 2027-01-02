@@ -191,18 +191,13 @@ function bindEvents() {
     });
   }
 
-  // Restart modal events
+  // Level failed modal events
   if (dom.confirmRestartBtn) {
     dom.confirmRestartBtn.addEventListener('click', restartLevel);
   }
-  if (dom.cancelRestartBtn) {
-    dom.cancelRestartBtn.addEventListener('click', () => {
-      closeModal(dom.restartLevelModal, { returnFocus: dom.levelDisplay });
-    });
-  }
-  if (dom.closeRestartModal) {
-    dom.closeRestartModal.addEventListener('click', () => {
-      closeModal(dom.restartLevelModal, { returnFocus: dom.levelDisplay });
+  if (dom.restartHomeBtn) {
+    dom.restartHomeBtn.addEventListener('click', () => {
+      goHome();
     });
   }
 
@@ -372,7 +367,7 @@ function bindEvents() {
 
       if (gameState.levelComplete) { return; }
 
-      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
+      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn, { reason: 'moves' });
       closeModal(dom.keepGoingModal, { restoreFocus: false });
       resumeTimerAfterModal(gameState, wasRunning, restartTimerForLevel);
     });

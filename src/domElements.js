@@ -40,13 +40,14 @@ export const endZenSessionBtn = document.getElementById('endZenSessionBtn');
 export const scoreMovesWrapper = document.getElementById('score-moves-wrapper');
 export const objectiveCounters = document.getElementById('objective-counters');
 
-// Restart level modal
+// Level failed modal
 export const restartLevelModal = document.getElementById('restartLevelModal');
 export const restartLevelTitle = document.getElementById('restartLevelTitle');
+export const restartLevelReason = document.getElementById('restartLevelReason');
+export const restartLevelLives = document.getElementById('restartLevelLives');
 export const confirmRestartBtn = document.getElementById('confirmRestartBtn');
-export const cancelRestartBtn = document.getElementById('cancelRestartBtn');
 export const restartBackToMapBtn = document.getElementById('restartBackToMapBtn');
-export const closeRestartModal = document.getElementById('closeRestartModal');
+export const restartHomeBtn = document.getElementById('restartHomeBtn');
 export const confirmRestartGameDialog = document.getElementById('confirmRestartGameDialog');
 
 // Next level modal

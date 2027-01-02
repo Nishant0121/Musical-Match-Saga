@@ -220,8 +220,8 @@ describe('medals (#72)', () => {
           <button id="backToMapBtn" class="hidden">Back to map</button>
         </div>
         <div id="restartLevelModal" class="modal hidden">
-          <h2 id="restartLevelTitle">Restart Level?</h2>
-          <button id="confirmRestartBtn">Yes, Restart</button>
+          <h2 id="restartLevelTitle">Level failed</h2>
+          <button id="confirmRestartBtn">Try again</button>
           <button id="restartBackToMapBtn" class="hidden">Back to map</button>
         </div>
       `;

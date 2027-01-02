@@ -673,6 +673,7 @@ describe('gameController flow', () => {
       expect(dom.restartLevelModal.classList.contains('hidden')).toBe(true);
       await jest.advanceTimersByTimeAsync(1);
       expect(dom.restartLevelModal.classList.contains('hidden')).toBe(false);
+      expect(levelOutcomesMock.handleLevelLose.mock.calls[0][3]).toEqual({ reason: 'time', pause: true });
     }
 
     test('loses a life and opens Level Failed when a new level runs out of time', async () => {
@@ -723,6 +724,31 @@ describe('gameController flow', () => {
       expect(gameState.timer).toBe(0);
       expect(gameState.lives).toBe(1);
       expect(dom.restartLevelModal.classList.contains('hidden')).toBe(false);
+      expect(levelOutcomesMock.handleLevelLose.mock.calls[0][3]).toEqual({ reason: 'time' });
+    });
+
+    test('Home then Continue after a loss restarts the level with one life less', async () => {
+      const { saveLevelStart, loadGameProgress } = jest.requireActual('../src/storage.js');
+      storageMock.saveLevelStart.mockImplementation(saveLevelStart);
+      storageMock.loadGameProgress.mockImplementation(loadGameProgress);
+      try {
+        startLevel(2);
+        await expectTimeout(mockLevels[1].timer, INITIAL_LIVES);
+
+        goHome();
+        expect(dom.restartLevelModal.classList.contains('hidden')).toBe(true);
+        continueGame();
+
+        expect(gameState.level).toBe(2);
+        expect(gameState.lives).toBe(INITIAL_LIVES - 1);
+        expect(gameState.movesLeft).toBe(mockLevels[1].moves);
+        expect(gameState.timer).toBe(mockLevels[1].timer);
+        expect(gameState.levelComplete).toBe(false);
+      } finally {
+        storageMock.saveLevelStart.mockReset();
+        storageMock.loadGameProgress.mockReset();
+        localStorage.clear();
+      }
     });
 
     test('loses a life and opens Level Failed when time runs out after Keep this game', async () => {
