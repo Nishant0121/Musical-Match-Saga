@@ -360,7 +360,11 @@ function bindEvents() {
       refreshBoardBackground();
       showMenu({ moveFocus: false });
       announce('Progress loaded.');
-      dom.closeSettings?.focus();
+      if (dom.settingsModal && !dom.settingsModal.classList.contains('hidden')) {
+        dom.closeSettings?.focus();
+      } else {
+        dom.settingsBtn?.focus();
+      }
     });
   }
 

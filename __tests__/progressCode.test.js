@@ -32,7 +32,8 @@ import {
   getLevelBest,
   getLevelBestMedal,
   getZenBestScore,
-  hasTutorialCompleted
+  hasTutorialCompleted,
+  markTutorialCompleted
 } from '../src/storage.js';
 import { BOARD_SIZE, SYMBOLS } from '../src/constants.js';
 import { LEVELS } from '../src/levels.js';
@@ -326,6 +327,17 @@ describe('progressCode (#630)', () => {
     expect(r2.ok).toBe(false);
     expect(r2.rollbackOk).toBe(false);
     expect(r2.failedKeys).toContain(ACHIEVEMENTS_STORAGE_KEY);
+  });
+
+  test('resets the in-memory tutorialCompletedThisVisit cache when importing tutorialCompleted: false', () => {
+    markTutorialCompleted();
+    expect(hasTutorialCompleted()).toBe(true);
+
+    const code = encodeProgressCode({ highScore: 100, tutorialCompleted: false });
+    const parsed = parseProgressCode(code);
+    expect(parsed.ok).toBe(true);
+    expect(importProgressSnapshot(parsed.data).ok).toBe(true);
+    expect(hasTutorialCompleted()).toBe(false);
   });
 
   test('privacy.html documents progress codes', () => {

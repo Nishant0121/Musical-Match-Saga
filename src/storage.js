@@ -1004,6 +1004,7 @@ export function importProgressSnapshot(rawSnapshot) {
         localStorage.setItem(key, value);
       }
     }
+    tutorialCompletedThisVisit = data.tutorialCompleted;
     return { ok: true, data };
   } catch {
     const failedKeys = [];

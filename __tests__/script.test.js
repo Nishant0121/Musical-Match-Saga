@@ -546,6 +546,10 @@ describe('script.js entry point', () => {
     expect(JSON.parse(localStorage.getItem('musicalMatchSaga')).highScore).toBe(1000);
     expect(localStorage.getItem('musicalMatchSaga.theme')).toBe('dark');
     expect(byId('progressCodeLoadStatus').textContent).toBe('Progress loaded.');
+    // Focus stays on a visible control (never inside a hidden modal).
+    expect(document.activeElement).not.toBe(
+      isHidden('settingsModal') ? byId('closeSettings') : null
+    );
 
     // Clean up.
     byId('closeSettings').click();
