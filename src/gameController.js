@@ -1046,16 +1046,7 @@ function continueSavedGame() {
   // Update UI
   renderLevel(config);
 
-  if (gameState.timerMode !== 'off' && config.timer && gameState.timer === 0) {
-    // A positive clock rounded down to zero has expired. Only a save with
-    // no clock to begin with gets the full time, including before Keep Going.
-    if (savedProgress.timer > 0) {
-      handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
-      return true;
-    }
-    gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
-    updateTimerDisplay(dom.timerDisplay, gameState.timer);
-  }
+  if (handleEmptyClock(savedProgress, config)) {return true;}
 
   // The tab was closed while the Keep Going dialog was open: reopen it
   // (timer paused) instead of leaving a playable-looking board with 0 moves.
@@ -1152,6 +1143,20 @@ function restartLostLevel(savedProgress) {
     bestScoreAtStart: savedProgress.bestScoreAtStart,
   });
   return true;
+}
+
+// A positive clock rounded down to zero has expired. Only a save with no clock
+// to begin with gets the full time, including before Keep Going.
+// Returns whether the level was lost.
+function handleEmptyClock(savedProgress, config) {
+  if (gameState.timerMode === 'off' || !config.timer || gameState.timer !== 0) {return false;}
+  if (savedProgress.timer > 0) {
+    handleLevelLose(dom.restartLevelModal, dom.confirmRestartBtn, dom.confirmNextLevelBtn);
+    return true;
+  }
+  gameState.timer = config.timer * TIMER_MODES[gameState.timerMode].factor;
+  updateTimerDisplay(dom.timerDisplay, gameState.timer);
+  return false;
 }
 
 function restoreBoardState(boardState) {
