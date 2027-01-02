@@ -51,6 +51,9 @@ jest.mock('../src/gameController.js', () => ({
   setTimerMode: jest.fn(),
   setPendingTimerMode: jest.fn(),
   getEffectiveTimerMode: jest.fn(() => 'normal'),
+  setBoardBackground: jest.fn(),
+  getEffectiveBackground: jest.fn(() => 'plain'),
+  refreshBoardBackground: jest.fn(),
   useThisTab: jest.fn(),
   leaveForOtherTab: jest.fn(),
   restartTimerForLevel: jest.fn(),
@@ -457,6 +460,41 @@ describe('script.js entry point', () => {
     localStorage.removeItem('musicalMatchSaga.theme');
     gameState.timerMode = 'normal';
     window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.theme' }));
+  });
+
+  test('Board background radios stay locked until medals unlock them, and sync across tabs (#808)', () => {
+    localStorage.setItem('musicalMatchSaga.levelBests', JSON.stringify({
+      1: { score: 100, medal: 'silver' },
+      2: { score: 100, medal: 'silver' },
+      3: { score: 100, medal: 'gold' }
+    }));
+    byId('settingsBtn').click();
+    const staveRadio = document.querySelector('input[name="background"][value="stave"]');
+    expect(staveRadio.disabled).toBe(true);
+    expect(byId('backgroundDescStave').textContent).toBe('Silver or gold on 5 levels (3 so far)');
+
+    // Two more silver/gold wins unlock Stave lines and notes via storage event.
+    localStorage.setItem('musicalMatchSaga.levelBests', JSON.stringify({
+      1: { score: 100, medal: 'silver' },
+      2: { score: 100, medal: 'silver' },
+      3: { score: 100, medal: 'gold' },
+      4: { score: 100, medal: 'silver' },
+      5: { score: 100, medal: 'gold' }
+    }));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.levelBests' }));
+    expect(staveRadio.disabled).toBe(false);
+    expect(byId('backgroundDescStave').textContent).toBe('Unlocked');
+
+    staveRadio.checked = true;
+    staveRadio.dispatchEvent(new Event('change'));
+    expect(localStorage.getItem('musicalMatchSaga.background')).toBe('stave');
+    expect(gc.setBoardBackground).toHaveBeenCalledWith('stave');
+
+    // Reset
+    byId('closeSettings').click();
+    localStorage.removeItem('musicalMatchSaga.levelBests');
+    localStorage.removeItem('musicalMatchSaga.background');
+    window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.levelBests' }));
   });
 
   test('opening Settings keeps in-use timer and theme selected when storage is blocked (#859)', () => {

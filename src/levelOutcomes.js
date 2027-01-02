@@ -1,13 +1,14 @@
 // levelOutcomes.js - Handles win/lose outcomes for levels
 import { gameState, isReplayMode, clearSelectedCell } from './gameState.js';
 import { LEVELS } from './levels.js';
-import { getHighScore, saveHighScore, saveHighestLevel, addLeaderboardEntry, saveLevelBest } from './storage.js';
+import { getHighScore, saveHighScore, saveHighestLevel, addLeaderboardEntry, saveLevelBest, getAllLevelMedals } from './storage.js';
 import { announce, formatScore, prefersReducedMotion } from './utils.js';
 import { reportSaveFailureOnce, clearProgressOrReport, saveLevelStartOrReport } from './saveFailureNotice.js';
 import { stopTimer } from './timer.js';
 import { openModal } from './modal.js';
 import { BOARD_SIZE, INITIAL_LIVES, MOVE_BONUS, TIME_BONUS, TIMER_MODES, WIN_WAVE_DURATION_MS, WIN_WAVE_COLUMN_DELAY_MS, LEVEL_LOSE_PAUSE_MS, REDUCED_MOTION_RESULT_PAUSE_MS, RESULT_SKIP_GRACE_MS, UI_EMOJI_TO_ICON } from './constants.js';
 import { calculateMedal, createEmptyMedals, createMedalIcon, getMedalLabel, getNextMedalHint, cleanMedalCounts } from './medals.js';
+import { getNewlyUnlockedBackgrounds, formatUnlockedBackgroundNotice } from './backgrounds.js';
 import { updateLivesDisplay, updateScoreDisplay, updateTotalScoreDisplay } from './ui.js';
 import { recordLevelWin, recordLevelWonStat, evaluateAchievements } from './achievements.js';
 import {
@@ -17,6 +18,7 @@ import {
     congratsLeaderboardRank,
     congratsModal,
     congratsNewBest,
+    congratsBackgroundUnlock,
     gameBoard,
     gameOverFinalScore,
     gameOverLeaderboardRank,
@@ -24,6 +26,7 @@ import {
     gameOverModal,
     gameOverNewBest,
     levelBest,
+    levelBackgroundUnlock,
     levelLifeBonus,
     levelMedal,
     levelNextMedalHint,
@@ -298,6 +301,17 @@ function renderWinMedalDetails({ medal, nextHint, lifeGained }) {
     }
 }
 
+function renderBackgroundUnlock(element, unlockNotice) {
+    if (!element) { return; }
+    if (unlockNotice) {
+        element.textContent = unlockNotice;
+        element.classList.remove('hidden');
+    } else {
+        element.textContent = '';
+        element.classList.add('hidden');
+    }
+}
+
 export async function handleLevelWin({ celebrate = false } = {}) {
     // Zen sessions have no levels to win and never touch Best Score.
     if (gameState.mode === 'zen') { return; }
@@ -325,14 +339,19 @@ export async function handleLevelWin({ celebrate = false } = {}) {
         const replayScore = gameState.score + bonus;
         gameState.score = replayScore;
         if (scoreDisplay) { updateScoreDisplay(scoreDisplay, replayScore); }
+        const previousMedals = getAllLevelMedals();
         const levelBestResult = saveLevelBest(level, replayScore, medal);
         if (!levelBestResult.saved) { reportSaveFailureOnce(); }
+        const unlockNotice = formatUnlockedBackgroundNotice(
+            getNewlyUnlockedBackgrounds(previousMedals, getAllLevelMedals())
+        );
 
         await showResult(() => {
             if (nextLevelTitle) {
                 nextLevelTitle.textContent = `Level ${level} complete!`;
             }
             renderWinMedalDetails({ medal, nextHint, lifeGained: false });
+            renderBackgroundUnlock(levelBackgroundUnlock, unlockNotice);
             if (levelScore) {
                 levelScore.textContent = `Score: ${formatScore(replayScore)}`;
                 levelScore.classList.remove('hidden');
@@ -349,7 +368,7 @@ export async function handleLevelWin({ celebrate = false } = {}) {
             }
             launchWinCelebration(false);
             const medalLabel = getMedalLabel(medal);
-            announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''} Score: ${formatScore(replayScore)}.${levelBestResult.isNewBest ? ' New level best!' : ''}`);
+            announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''}${unlockNotice ? ` ${unlockNotice}` : ''} Score: ${formatScore(replayScore)}.${levelBestResult.isNewBest ? ' New level best!' : ''}`);
         }, { celebrate });
         return;
     }
@@ -360,8 +379,12 @@ export async function handleLevelWin({ celebrate = false } = {}) {
     applyWinBonus();
 
     const score = gameState.score;
+    const previousMedals = getAllLevelMedals();
     const levelBestResult = saveLevelBest(level, score, medal);
     if (!levelBestResult.saved) { reportSaveFailureOnce(); }
+    const unlockNotice = formatUnlockedBackgroundNotice(
+        getNewlyUnlockedBackgrounds(previousMedals, getAllLevelMedals())
+    );
 
     // Track medals earned in this normal-play run for the leaderboard entry.
     const currentMedals = cleanMedalCounts(gameState.medals) || createEmptyMedals();
@@ -405,13 +428,14 @@ export async function handleLevelWin({ celebrate = false } = {}) {
             }
             toggleNewBest(congratsNewBest, isNewBest);
             showLeaderboardRank(congratsLeaderboardRank, rank);
+            renderBackgroundUnlock(congratsBackgroundUnlock, unlockNotice);
             if (congratsModal) {
                 openModal(congratsModal, { dismissable: false });
             }
             launchWinCelebration(true);
-            announce(isNewBest
+            announce(`${isNewBest
                 ? `Congratulations! You completed all levels. New best score: ${formatScore(finalScore)}!`
-                : `Congratulations! You completed all levels with a total score of ${formatScore(finalScore)}.`);
+                : `Congratulations! You completed all levels with a total score of ${formatScore(finalScore)}.`}${unlockNotice ? ` ${unlockNotice}` : ''}`);
         }, { celebrate });
         return;
     }
@@ -443,6 +467,7 @@ export async function handleLevelWin({ celebrate = false } = {}) {
             nextLevelTitle.textContent = `Level ${level} complete!`;
         }
         renderWinMedalDetails({ medal, nextHint, lifeGained });
+        renderBackgroundUnlock(levelBackgroundUnlock, unlockNotice);
         if (levelScore) {
             levelScore.textContent = `Score: ${formatScore(score)}`;
             levelScore.classList.remove('hidden');
@@ -462,7 +487,7 @@ export async function handleLevelWin({ celebrate = false } = {}) {
         const lifeText = lifeGained
             ? ` Plus 1 life, now ${updatedLives} ${updatedLives === 1 ? 'life' : 'lives'}.`
             : '';
-        announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''}${lifeText} Score: ${formatScore(score)}.${levelBestResult.isNewBest ? ' New level best!' : ''} Ready for the next challenge.`);
+        announce(`Level ${level} complete! ${medalLabel} medal!${nextHint ? ` ${nextHint}.` : ''}${lifeText}${unlockNotice ? ` ${unlockNotice}` : ''} Score: ${formatScore(score)}.${levelBestResult.isNewBest ? ' New level best!' : ''} Ready for the next challenge.`);
     }, { celebrate });
 }
 

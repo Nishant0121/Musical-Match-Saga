@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" width="320" height="240">
+  <g fill="#6c5ce7" fill-opacity="0.11">
+    <polygon points="40,0 110,0 175,240 -25,240"/>
+    <polygon points="210,0 280,0 345,240 145,240"/>
+  </g>
+  <g fill="#e29a1f" fill-opacity="0.08">
+    <polygon points="120,0 200,0 250,240 70,240"/>
+  </g>
+  <g fill="none" stroke="#5849c7" stroke-opacity="0.13" stroke-width="1.5">
+    <path d="M0 24 Q40 44 80 24 T160 24 T240 24 T320 24"/>
+    <path d="M0 220 Q80 202 160 220 T320 220"/>
+  </g>
+  <g fill="#8656f0" fill-opacity="0.12">
+    <circle cx="52" cy="74" r="3"/>
+    <circle cx="268" cy="68" r="3.5"/>
+    <circle cx="160" cy="112" r="2.5"/>
+    <circle cx="96" cy="166" r="2.8"/>
+    <circle cx="228" cy="176" r="2.8"/>
+  </g>
+</svg>
