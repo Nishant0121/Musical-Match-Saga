@@ -1017,40 +1017,9 @@ function continueSavedGame() {
   // Only the board is bad: keep the progress and make a fresh board
   const boardState = isValidBoardState(savedProgress.boardState) ? savedProgress.boardState : null;
 
-  // Restore game state
   stopTimer(gameState);
-  gameState.mode = 'levels';
-  gameState.timerPaused = false;
-  gameState.modalTimerPaused = false;
-  gameState.level = savedProgress.level;
-  gameState.lives = savedProgress.lives;
-  gameState.score = savedProgress.score;
-  gameState.totalScore = savedProgress.totalScore;
-  gameState.movesLeft = savedProgress.movesLeft;
-  // The save remembers which setting its clock belongs to. Scale the
-  // remaining time when the player continues under a different one, so
-  // changing the setting never grants extra time. Older saves did not store
-  // it; they were written under the default (Normal) setting.
-  const savedTimerMode = isTimerMode(savedProgress.timerMode)
-    ? savedProgress.timerMode
-    : DEFAULT_TIMER_MODE;
-  gameState.timer = scaleRemainingTime(savedProgress.timer, savedTimerMode, gameState.timerMode);
-  // The most generous timer setting used so far this game survives reloads,
-  // so a finished game's leaderboard entry is not just the last setting.
-  const savedBestTimerMode = isTimerMode(savedProgress.bestTimerMode)
-    ? savedProgress.bestTimerMode
-    : savedTimerMode;
-  gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.timerMode);
-  gameState.levelComplete = false;
-  gameState.timerActive = false;
-  // Restore the one-use-per-level flag from the save so a reload can't
-  // bring the Keep Going offer back on a level that already used it.
-  gameState.keepGoingUsed = savedProgress.keepGoingUsed === true;
-  // Bring back the best-score baseline from before this game started, so
-  // the final result can still tell a record from a non-record.
-  restoreBestScoreAtStart(savedProgress.bestScoreAtStart);
-  gameState.medals = cleanMedalCounts(savedProgress.medals) || createEmptyMedals();
-  
+  restoreSavedState(savedProgress);
+
   hideGameOver();
   showGameUI();
   
@@ -1136,6 +1105,45 @@ function continueSavedGame() {
     gameState.timerActive = true;
     playLevelTransition('screen', startCountdownWhenReady);
   }
+}
+
+// Copies the saved values into gameState.
+function restoreSavedState(savedProgress) {
+  gameState.mode = 'levels';
+  gameState.timerPaused = false;
+  gameState.modalTimerPaused = false;
+  gameState.level = savedProgress.level;
+  gameState.lives = savedProgress.lives;
+  gameState.score = savedProgress.score;
+  gameState.totalScore = savedProgress.totalScore;
+  gameState.movesLeft = savedProgress.movesLeft;
+  restoreSavedTimer(savedProgress);
+  gameState.levelComplete = false;
+  gameState.timerActive = false;
+  // Restore the one-use-per-level flag from the save so a reload can't
+  // bring the Keep Going offer back on a level that already used it.
+  gameState.keepGoingUsed = savedProgress.keepGoingUsed === true;
+  // Bring back the best-score baseline from before this game started, so
+  // the final result can still tell a record from a non-record.
+  restoreBestScoreAtStart(savedProgress.bestScoreAtStart);
+  gameState.medals = cleanMedalCounts(savedProgress.medals) || createEmptyMedals();
+}
+
+function restoreSavedTimer(savedProgress) {
+  // The save remembers which setting its clock belongs to. Scale the
+  // remaining time when the player continues under a different one, so
+  // changing the setting never grants extra time. Older saves did not store
+  // it; they were written under the default (Normal) setting.
+  const savedTimerMode = isTimerMode(savedProgress.timerMode)
+    ? savedProgress.timerMode
+    : DEFAULT_TIMER_MODE;
+  gameState.timer = scaleRemainingTime(savedProgress.timer, savedTimerMode, gameState.timerMode);
+  // The most generous timer setting used so far this game survives reloads,
+  // so a finished game's leaderboard entry is not just the last setting.
+  const savedBestTimerMode = isTimerMode(savedProgress.bestTimerMode)
+    ? savedProgress.bestTimerMode
+    : savedTimerMode;
+  gameState.bestTimerMode = mostGenerousTimerMode(savedBestTimerMode, gameState.timerMode);
 }
 
 function restoreBoardState(boardState) {
