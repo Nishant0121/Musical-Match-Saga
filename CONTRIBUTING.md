@@ -93,7 +93,7 @@ All shared colours are defined once in `:root` in `styles/base.css` (board and t
 
 - Use `var(--color-*)` or `rgba(var(--color-*-rgb), <alpha>)` instead of hard-coded hex or `rgba()` values.
 - Avoid `#6c5ce7` as text on lilac (3.3–4.0:1); use `--color-primary-dark` instead.
-- When changing `--color-primary`, also update `<meta name="theme-color">` in `index.html`, `privacy.html`, and `accessibility.html`, plus the URL-encoded chevron (`%23...`) inside `.timer-setting select` in `styles/home.css`.
+- When changing `--color-primary`, also update `<meta name="theme-color">` in `index.html`, `privacy.html`, and `accessibility.html`.
 - Always load `styles/base.css` before `styles/accessibility-privacy.css` so shared pages reuse the same variables without redefining `:root`.
 
 ## Helping without coding
