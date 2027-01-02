@@ -53,6 +53,7 @@
     <link rel="modulepreload" href="src/levelMap.js">
     <link rel="modulepreload" href="src/levelOutcomes.js">
     <link rel="modulepreload" href="src/medals.js">
+    <link rel="modulepreload" href="src/progressCode.js">
     <link rel="modulepreload" href="src/levels.js">
     <link rel="modulepreload" href="src/modal.js">
     <link rel="modulepreload" href="src/saveFailureNotice.js">
@@ -381,6 +382,27 @@
                         </span>
                     </label>
                 </fieldset>
+                <fieldset class="settings-group" id="progressCodeFieldset">
+                    <legend>Move your progress</legend>
+                    <p class="settings-note">Copy a code to move your progress to another device or back it up. Timer, theme and background stay per device.</p>
+                    <div class="progress-code-actions">
+                        <button type="button" id="copyProgressBtn" class="progress-code-btn">Copy my progress</button>
+                    </div>
+                    <p id="progressCodeCopyStatus" class="progress-code-status" role="status" aria-live="polite"></p>
+                    <div id="progressCodeOutputWrap" class="progress-code-output-wrap hidden">
+                        <label for="progressCodeOutput" class="progress-code-label">Your progress code</label>
+                        <textarea id="progressCodeOutput" class="progress-code-textarea" rows="3" readonly></textarea>
+                    </div>
+                    <div class="progress-code-load">
+                        <label for="progressCodeInput" class="progress-code-label">Load progress</label>
+                        <textarea id="progressCodeInput" class="progress-code-textarea" rows="3" placeholder="Paste a progress code (MMS2.…)"></textarea>
+                        <div class="progress-code-actions">
+                            <button type="button" id="loadProgressBtn" class="progress-code-btn">Load progress</button>
+                        </div>
+                        <p id="progressCodeError" class="progress-code-error hidden" role="alert"></p>
+                        <p id="progressCodeLoadStatus" class="progress-code-status" role="status" aria-live="polite"></p>
+                    </div>
+                </fieldset>
             </div>
         </div>
 
@@ -490,6 +512,18 @@
             <p id="confirmRestartGameDescription">You'll go back to level 1 and your saved progress will be deleted.</p>
             <button id="keepProgressBtn" type="button" autofocus>Keep my progress</button>
             <button id="startAgainBtn" type="button">Start new game</button>
+        </dialog>
+
+        <!-- CONFIRM LOAD PROGRESS CODE DIALOG (#630) -->
+        <dialog id="confirmLoadProgressDialog" class="modal-content" aria-labelledby="confirmLoadProgressTitle"
+            aria-describedby="confirmLoadProgressSummary">
+            <h2 id="confirmLoadProgressTitle">Replace the progress on this device?</h2>
+            <p id="confirmLoadProgressSummary"></p>
+            <p class="settings-note">Per-device settings (timer, theme and board background) will stay as they are.</p>
+            <div class="modal-actions">
+                <button id="cancelLoadProgressBtn" type="button" autofocus>Cancel</button>
+                <button id="confirmLoadProgressBtn" type="button">Replace progress</button>
+            </div>
         </dialog>
 
         <!-- CHANGED IN ANOTHER TAB MODAL -->

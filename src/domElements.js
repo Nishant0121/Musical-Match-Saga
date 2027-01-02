@@ -68,6 +68,20 @@ export const settingsBtn = document.getElementById('settingsBtn');
 export const settingsModal = document.getElementById('settingsModal');
 export const closeSettings = document.getElementById('closeSettings');
 
+// Progress code transfer (#630)
+export const copyProgressBtn = document.getElementById('copyProgressBtn');
+export const progressCodeCopyStatus = document.getElementById('progressCodeCopyStatus');
+export const progressCodeOutputWrap = document.getElementById('progressCodeOutputWrap');
+export const progressCodeOutput = document.getElementById('progressCodeOutput');
+export const progressCodeInput = document.getElementById('progressCodeInput');
+export const loadProgressBtn = document.getElementById('loadProgressBtn');
+export const progressCodeError = document.getElementById('progressCodeError');
+export const progressCodeLoadStatus = document.getElementById('progressCodeLoadStatus');
+export const confirmLoadProgressDialog = document.getElementById('confirmLoadProgressDialog');
+export const confirmLoadProgressSummary = document.getElementById('confirmLoadProgressSummary');
+export const cancelLoadProgressBtn = document.getElementById('cancelLoadProgressBtn');
+export const confirmLoadProgressBtn = document.getElementById('confirmLoadProgressBtn');
+
 // How to play modal
 export const howToPlayModal = document.getElementById('howToPlayModal');
 export const closeHowToPlay = document.getElementById('closeHowToPlay');

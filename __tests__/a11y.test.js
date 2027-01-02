@@ -32,6 +32,7 @@ const MODAL_IDS = [
   'leaderboardModal',
   'confirmHomeModal',
   'confirmRestartGameDialog',
+  'confirmLoadProgressDialog',
   'otherTabModal',
   'zenSummaryModal',
 ];

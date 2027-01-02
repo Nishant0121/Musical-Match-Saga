@@ -292,6 +292,29 @@ export function getSavedObjectives(save) {
   return objectives;
 }
 
+export function normalizeSavedProgress(save) {
+  if (!save || typeof save !== 'object' || Array.isArray(save)) {return null;}
+  const version = save.version ?? 1;
+  if (!Number.isInteger(version) || version < 1 || version > SAVE_VERSION) {return null;}
+  const objectives = getSavedObjectives(save);
+  if (!objectives) {return null;}
+  const timerMode = isTimerMode(save.timerMode) ? save.timerMode : DEFAULT_TIMER_MODE;
+  const bestTimerMode = isTimerMode(save.bestTimerMode)
+    ? save.bestTimerMode
+    : mostGenerousTimerMode(timerMode, timerMode);
+  const medals = cleanMedalCounts(save.medals);
+  return {
+    ...save,
+    version: SAVE_VERSION,
+    objectivesLeft: { ...objectives },
+    timerMode,
+    bestTimerMode,
+    keepGoingUsed: save.keepGoingUsed === true,
+    ...(save.bestScoreAtStart !== undefined ? { bestScoreAtStart: save.bestScoreAtStart } : {}),
+    ...(medals ? { medals } : {})
+  };
+}
+
 export function loadGameProgress() {
   const save = readStore().savedProgress;
   if (!save || typeof save !== 'object' || Array.isArray(save)) {return save || null;}
@@ -700,5 +723,312 @@ export function saveLevelMapLastLevel(level) {
     return true;
   } catch {
     return false;
+  }
+}
+
+// Progress snapshot export/import (#630).
+// Explicit allowlist of progress-only keys. Per-device settings (timerMode,
+// theme, background, backup, levelMapLast, and any future text-size/sound
+// preferences) are NEVER exported or modified on import.
+export const PROGRESS_DATA_KEYS = Object.freeze([
+  'highScore',
+  'highestLevel',
+  'savedProgress',
+  'achievements',
+  'leaderboard',
+  'stats',
+  'levelBests',
+  'zenBest',
+  'tutorialCompleted'
+]);
+
+const ALLOWED_PROGRESS_KEYS = new Set(PROGRESS_DATA_KEYS);
+const DANGEROUS_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const MAX_ACHIEVEMENTS_COUNT = 200;
+const MAX_ACHIEVEMENT_ID_LENGTH = 80;
+const ALLOWED_SAVE_KEYS = new Set([
+  'version',
+  'level',
+  'lives',
+  'score',
+  'totalScore',
+  'movesLeft',
+  'timer',
+  'timerMode',
+  'bestTimerMode',
+  'boardState',
+  'timestamp',
+  'keepGoingUsed',
+  'objectivesLeft',
+  'objectives',
+  'bestScoreAtStart',
+  'medals'
+]);
+
+function isPlainObject(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) { return false; }
+  const proto = Object.getPrototypeOf(value);
+  return proto === Object.prototype || proto === null;
+}
+
+function hasOnlyAllowedKeys(obj, allowedSet) {
+  const keys = Object.getOwnPropertyNames(obj);
+  for (const key of keys) {
+    if (DANGEROUS_KEYS.has(key) || !allowedSet.has(key)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+// Validates and normalizes a raw progress snapshot using the game's own
+// storage validators and save migration pipeline. Returns either
+// { ok: true, data } or { ok: false, message }.
+export function validateProgressSnapshot(raw) {
+  if (!isPlainObject(raw)) {
+    return { ok: false, message: 'This code does not contain valid game progress.' };
+  }
+  if (!hasOnlyAllowedKeys(raw, ALLOWED_PROGRESS_KEYS)) {
+    return { ok: false, message: 'This code contains unexpected fields and was rejected.' };
+  }
+
+  const highScore = raw.highScore ?? 0;
+  if (!Number.isInteger(highScore) || highScore < 0) {
+    return { ok: false, message: 'The best score in this code is not valid.' };
+  }
+
+  const highestLevel = raw.highestLevel ?? 0;
+  if (!isWholeNumberInRange(highestLevel, 0, LEVELS.length)) {
+    return { ok: false, message: 'The highest level in this code is not valid.' };
+  }
+
+  let savedProgress = null;
+  if (raw.savedProgress !== undefined && raw.savedProgress !== null) {
+    if (!isPlainObject(raw.savedProgress) || !hasOnlyAllowedKeys(raw.savedProgress, ALLOWED_SAVE_KEYS)) {
+      return { ok: false, message: 'The saved game in this code is not valid.' };
+    }
+    const migrated = normalizeSavedProgress(raw.savedProgress);
+    if (!migrated || !isValidSaveExceptBoard(migrated)) {
+      return { ok: false, message: 'The saved game in this code could not be loaded.' };
+    }
+    const board = migrated.boardState;
+    const validBoard = board === undefined ||
+      (Array.isArray(board) && board.length === 0) ||
+      isValidBoardState(board);
+    if (!validBoard) {
+      return { ok: false, message: 'The saved board layout in this code is damaged.' };
+    }
+    if (migrated.bestScoreAtStart !== undefined &&
+      (!Number.isInteger(migrated.bestScoreAtStart) || migrated.bestScoreAtStart < 0)) {
+      return { ok: false, message: 'The saved score history in this code is not valid.' };
+    }
+    if (migrated.timestamp !== undefined && !isNumberAtLeastZero(migrated.timestamp)) {
+      return { ok: false, message: 'The saved game timestamp in this code is not valid.' };
+    }
+    savedProgress = {
+      version: SAVE_VERSION,
+      level: migrated.level,
+      lives: migrated.lives,
+      score: migrated.score,
+      totalScore: migrated.totalScore,
+      movesLeft: migrated.movesLeft,
+      timer: migrated.timer,
+      timerMode: migrated.timerMode,
+      bestTimerMode: migrated.bestTimerMode,
+      boardState: board ?? [],
+      timestamp: migrated.timestamp ?? Date.now(),
+      keepGoingUsed: migrated.keepGoingUsed,
+      objectivesLeft: migrated.objectivesLeft,
+      ...(migrated.bestScoreAtStart !== undefined ? { bestScoreAtStart: migrated.bestScoreAtStart } : {}),
+      ...(migrated.medals ? { medals: migrated.medals } : {})
+    };
+  }
+
+  const rawAchievements = raw.achievements ?? [];
+  if (!Array.isArray(rawAchievements) || rawAchievements.length > MAX_ACHIEVEMENTS_COUNT) {
+    return { ok: false, message: 'The achievements list in this code is not valid.' };
+  }
+  const achievementSet = new Set();
+  for (const id of rawAchievements) {
+    if (typeof id !== 'string' || id.length === 0 || id.length > MAX_ACHIEVEMENT_ID_LENGTH) {
+      return { ok: false, message: 'An achievement entry in this code is not valid.' };
+    }
+    achievementSet.add(id);
+  }
+  const achievements = Array.from(achievementSet);
+
+  const rawLeaderboard = raw.leaderboard ?? [];
+  if (!Array.isArray(rawLeaderboard) || rawLeaderboard.length > LEADERBOARD_LIMIT) {
+    return { ok: false, message: 'The leaderboard in this code is not valid.' };
+  }
+  const leaderboard = [];
+  for (const entry of rawLeaderboard) {
+    const cleaned = cleanLeaderboardEntry(entry);
+    if (!cleaned) {
+      return { ok: false, message: 'A leaderboard entry in this code is not valid.' };
+    }
+    leaderboard.push(cleaned);
+  }
+  sortLeaderboardEntries(leaderboard);
+
+  const rawStats = raw.stats ?? createDefaultStats();
+  if (!isPlainObject(rawStats)) {
+    return { ok: false, message: 'The statistics in this code are not valid.' };
+  }
+  const stats = cleanStats(rawStats);
+
+  const rawLevelBests = raw.levelBests ?? {};
+  if (!isPlainObject(rawLevelBests)) {
+    return { ok: false, message: 'The level best scores in this code are not valid.' };
+  }
+  const levelBestEntries = {};
+  for (const key of Object.getOwnPropertyNames(rawLevelBests)) {
+    if (DANGEROUS_KEYS.has(key)) {
+      return { ok: false, message: 'The level best scores in this code are not valid.' };
+    }
+    const levelNum = Number(key);
+    if (!/^\d+$/.test(key) || !isWholeNumberInRange(levelNum, 1, LEVELS.length)) {
+      return { ok: false, message: 'A level number in this code is not valid.' };
+    }
+    const val = rawLevelBests[key];
+    if (Number.isInteger(val) && val >= 0) {
+      levelBestEntries[levelNum] = { score: val, medal: null };
+    } else if (isPlainObject(val) && hasOnlyAllowedKeys(val, new Set(['score', 'medal'])) &&
+      Number.isInteger(val.score) && val.score >= 0 &&
+      (val.medal === null || val.medal === undefined || isMedal(val.medal))) {
+      levelBestEntries[levelNum] = { score: val.score, medal: isMedal(val.medal) ? val.medal : null };
+    } else {
+      return { ok: false, message: 'A level best score or medal in this code is not valid.' };
+    }
+  }
+  const levelBests = serializeLevelBestEntries(levelBestEntries);
+
+  const zenBest = raw.zenBest ?? 0;
+  if (!Number.isInteger(zenBest) || zenBest < 0) {
+    return { ok: false, message: 'The Zen best score in this code is not valid.' };
+  }
+
+  const tutorialCompleted = raw.tutorialCompleted ?? false;
+  if (typeof tutorialCompleted !== 'boolean') {
+    return { ok: false, message: 'The tutorial flag in this code is not valid.' };
+  }
+
+  return {
+    ok: true,
+    data: {
+      highScore,
+      highestLevel,
+      savedProgress,
+      achievements,
+      leaderboard,
+      stats,
+      levelBests,
+      zenBest,
+      tutorialCompleted
+    }
+  };
+}
+
+export function exportProgressSnapshot() {
+  return {
+    highScore: getHighScore(),
+    highestLevel: getHighestLevel(),
+    savedProgress: loadGameProgress(),
+    achievements: getUnlockedAchievements(),
+    leaderboard: getLeaderboard(),
+    stats: loadStats(),
+    levelBests: serializeLevelBestEntries(readRawLevelBestEntries()),
+    zenBest: getZenBestScore(),
+    tutorialCompleted: hasTutorialCompleted()
+  };
+}
+
+const IMPORT_STORAGE_KEYS = [
+  STORAGE_KEY,
+  ACHIEVEMENTS_STORAGE_KEY,
+  LEADERBOARD_KEY,
+  STATS_STORAGE_KEY,
+  LEVEL_BESTS_KEY,
+  ZEN_BEST_KEY,
+  TUTORIAL_COMPLETED_KEY
+];
+
+// Validates independently, snapshots existing values, writes only progress keys
+// (leaving all device-specific settings untouched), and attempts rollback on
+// write failure. Reports accurately whether rollback succeeded for every key.
+export function importProgressSnapshot(rawSnapshot) {
+  const validated = validateProgressSnapshot(rawSnapshot);
+  if (!validated.ok) {
+    return { ok: false, reason: 'invalid_data', message: validated.message };
+  }
+  const { data } = validated;
+
+  // Read previous values for rollback.
+  const previous = new Map();
+  try {
+    for (const key of IMPORT_STORAGE_KEYS) {
+      previous.set(key, localStorage.getItem(key));
+    }
+  } catch {
+    return {
+      ok: false,
+      reason: 'storage_error',
+      rollbackOk: true,
+      failedKeys: [],
+      message: 'Your browser is blocking storage, so progress could not be loaded.'
+    };
+  }
+
+  const primary = {};
+  if (data.highScore > 0) { primary.highScore = data.highScore; }
+  if (data.highestLevel > 0) { primary.highestLevel = data.highestLevel; }
+  if (data.savedProgress) { primary.savedProgress = data.savedProgress; }
+
+  const writes = [
+    [STORAGE_KEY, JSON.stringify(primary)],
+    [ACHIEVEMENTS_STORAGE_KEY, JSON.stringify(data.achievements)],
+    [LEADERBOARD_KEY, JSON.stringify(data.leaderboard)],
+    [STATS_STORAGE_KEY, JSON.stringify(data.stats)],
+    [LEVEL_BESTS_KEY, JSON.stringify(data.levelBests)],
+    [ZEN_BEST_KEY, JSON.stringify(data.zenBest)],
+    [TUTORIAL_COMPLETED_KEY, data.tutorialCompleted ? 'true' : null]
+  ];
+
+  const touchedKeys = [];
+  try {
+    for (const [key, value] of writes) {
+      touchedKeys.push(key);
+      if (value === null) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, value);
+      }
+    }
+    tutorialCompletedThisVisit = data.tutorialCompleted;
+    return { ok: true, data };
+  } catch {
+    const failedKeys = [];
+    for (const key of touchedKeys) {
+      const oldValue = previous.get(key);
+      try {
+        if (oldValue === null) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, oldValue);
+        }
+      } catch {
+        failedKeys.push(key);
+      }
+    }
+    const rollbackOk = failedKeys.length === 0;
+    return {
+      ok: false,
+      reason: 'storage_error',
+      rollbackOk,
+      failedKeys,
+      message: rollbackOk
+        ? 'Could not save the loaded progress. Your previous progress was restored.'
+        : 'Could not save the loaded progress, and restoring all previous data failed.'
+    };
   }
 }

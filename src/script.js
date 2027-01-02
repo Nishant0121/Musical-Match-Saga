@@ -42,8 +42,9 @@ import {
   autoSaveProgress,
   saveZenBest
 } from './gameController.js';
-import { STORAGE_KEY, TIMER_MODE_KEY, THEME_KEY, BACKGROUND_KEY, LEVEL_BESTS_KEY, getTimerMode, isTheme, getTheme, saveTheme, getBackground, saveBackground, getAllLevelMedals, canSave, saveGameProgress, loadGameProgress } from './storage.js';
+import { STORAGE_KEY, TIMER_MODE_KEY, THEME_KEY, BACKGROUND_KEY, LEVEL_BESTS_KEY, getTimerMode, isTheme, getTheme, saveTheme, getBackground, saveBackground, getAllLevelMedals, canSave, saveGameProgress, loadGameProgress, exportProgressSnapshot, importProgressSnapshot } from './storage.js';
 import { getBackgroundStatus, resolveBackground } from './backgrounds.js';
+import { encodeProgressCode, parseProgressCode } from './progressCode.js';
 import { reportSaveFailureOnce } from './saveFailureNotice.js';
 import { recordKeepGoing, evaluateAchievements, renderAchievementsScreen } from './achievements.js';
 import { KEEP_GOING_MOVES, DEFAULT_THEME } from './constants.js';
@@ -222,10 +223,16 @@ function bindEvents() {
     });
   }
 
-  // Settings modal events (#660, #235)
+  // Settings modal events (#660, #235, #630)
   if (dom.settingsBtn) {
     dom.settingsBtn.addEventListener('click', () => {
       syncSettingsRadios();
+      if (dom.progressCodeCopyStatus) { dom.progressCodeCopyStatus.textContent = ''; }
+      if (dom.progressCodeLoadStatus) { dom.progressCodeLoadStatus.textContent = ''; }
+      if (dom.progressCodeError) {
+        dom.progressCodeError.textContent = '';
+        hideElement(dom.progressCodeError);
+      }
       openModal(dom.settingsModal, {
         initialFocus: dom.closeSettings,
         returnFocus: dom.settingsBtn,
@@ -236,6 +243,128 @@ function bindEvents() {
   if (dom.closeSettings) {
     dom.closeSettings.addEventListener('click', () => {
       closeModal(dom.settingsModal);
+    });
+  }
+
+  // Progress code copy/load events (#630)
+  let pendingProgressData = null;
+
+  if (dom.copyProgressBtn) {
+    dom.copyProgressBtn.addEventListener('click', async () => {
+      let code;
+      try {
+        code = encodeProgressCode(exportProgressSnapshot());
+      } catch (err) {
+        if (dom.progressCodeCopyStatus) {
+          dom.progressCodeCopyStatus.textContent = err?.message || 'Could not create a progress code.';
+        }
+        return;
+      }
+
+      const showFallbackOutput = () => {
+        if (dom.progressCodeOutputWrap && dom.progressCodeOutput) {
+          showElement(dom.progressCodeOutputWrap);
+          dom.progressCodeOutput.value = code;
+          dom.progressCodeOutput.focus();
+          dom.progressCodeOutput.select();
+        }
+        if (dom.progressCodeCopyStatus) {
+          dom.progressCodeCopyStatus.textContent = 'Copy the code below manually.';
+        }
+      };
+
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        try {
+          await navigator.clipboard.writeText(code);
+          if (dom.progressCodeOutputWrap) { hideElement(dom.progressCodeOutputWrap); }
+          if (dom.progressCodeCopyStatus) {
+            dom.progressCodeCopyStatus.textContent = 'Copied';
+          }
+          return;
+        } catch {
+          showFallbackOutput();
+          return;
+        }
+      }
+      showFallbackOutput();
+    });
+  }
+
+  const showLoadProgressError = (message) => {
+    if (dom.progressCodeLoadStatus) { dom.progressCodeLoadStatus.textContent = ''; }
+    if (dom.progressCodeError) {
+      dom.progressCodeError.textContent = message;
+      showElement(dom.progressCodeError);
+    }
+  };
+
+  if (dom.loadProgressBtn) {
+    dom.loadProgressBtn.addEventListener('click', () => {
+      if (dom.progressCodeError) {
+        dom.progressCodeError.textContent = '';
+        hideElement(dom.progressCodeError);
+      }
+      const parsed = parseProgressCode(dom.progressCodeInput?.value ?? '');
+      if (!parsed.ok) {
+        showLoadProgressError(parsed.message);
+        return;
+      }
+      pendingProgressData = parsed.data;
+      if (dom.confirmLoadProgressSummary) {
+        dom.confirmLoadProgressSummary.textContent = `This code holds: ${parsed.summary}.`;
+      }
+      if (dom.confirmLoadProgressDialog && typeof dom.confirmLoadProgressDialog.showModal === 'function') {
+        dom.confirmLoadProgressDialog.returnValue = '';
+        dom.confirmLoadProgressDialog.showModal();
+        dom.cancelLoadProgressBtn?.focus();
+      }
+    });
+  }
+
+  if (dom.cancelLoadProgressBtn && dom.confirmLoadProgressDialog) {
+    dom.cancelLoadProgressBtn.addEventListener('click', () => {
+      dom.confirmLoadProgressDialog.close('cancel');
+    });
+  }
+  if (dom.confirmLoadProgressBtn && dom.confirmLoadProgressDialog) {
+    dom.confirmLoadProgressBtn.addEventListener('click', () => {
+      dom.confirmLoadProgressDialog.close('replace');
+    });
+  }
+  if (dom.confirmLoadProgressDialog) {
+    dom.confirmLoadProgressDialog.addEventListener('close', () => {
+      const choice = dom.confirmLoadProgressDialog.returnValue;
+      const dataToImport = pendingProgressData;
+      pendingProgressData = null;
+
+      if (choice !== 'replace' || !dataToImport) {
+        dom.loadProgressBtn?.focus();
+        return;
+      }
+
+      const result = importProgressSnapshot(dataToImport);
+      if (!result.ok) {
+        showLoadProgressError(result.message);
+        dom.loadProgressBtn?.focus();
+        return;
+      }
+
+      if (dom.progressCodeInput) { dom.progressCodeInput.value = ''; }
+      if (dom.progressCodeLoadStatus) {
+        dom.progressCodeLoadStatus.textContent = 'Progress loaded.';
+      }
+      if (dom.achievementsList) {
+        renderAchievementsScreen(dom.achievementsList);
+      }
+      syncSettingsRadios();
+      refreshBoardBackground();
+      showMenu({ moveFocus: false });
+      announce('Progress loaded.');
+      if (dom.settingsModal && !dom.settingsModal.classList.contains('hidden')) {
+        dom.closeSettings?.focus();
+      } else {
+        dom.settingsBtn?.focus();
+      }
     });
   }
 

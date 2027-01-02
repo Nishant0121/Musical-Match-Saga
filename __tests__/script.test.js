@@ -151,16 +151,18 @@ describe('script.js entry point', () => {
     achievements = await import('../src/achievements.js');
 
     // jsdom renders <dialog>, but does not implement its open/close methods.
-    const dialog = byId('confirmRestartGameDialog');
-    if (dialog) {
-      dialog.showModal = () => {
-        dialog.open = true;
-      };
-      dialog.close = (value = '') => {
-        dialog.open = false;
-        dialog.returnValue = value;
-        dialog.dispatchEvent(new Event('close'));
-      };
+    for (const dialogId of ['confirmRestartGameDialog', 'confirmLoadProgressDialog']) {
+      const dialog = byId(dialogId);
+      if (dialog) {
+        dialog.showModal = () => {
+          dialog.open = true;
+        };
+        dialog.close = (value = '') => {
+          dialog.open = false;
+          dialog.returnValue = value;
+          dialog.dispatchEvent(new Event('close'));
+        };
+      }
     }
 
     gc = await import('../src/gameController.js');
@@ -495,6 +497,65 @@ describe('script.js entry point', () => {
     localStorage.removeItem('musicalMatchSaga.levelBests');
     localStorage.removeItem('musicalMatchSaga.background');
     window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.levelBests' }));
+  });
+
+  test('Progress code Copy fallback, invalid rejection, Cancel and Replace work in Settings (#630)', async () => {
+    localStorage.setItem('musicalMatchSaga', JSON.stringify({ highScore: 1000, highestLevel: 3 }));
+    localStorage.setItem('musicalMatchSaga.theme', 'dark');
+    byId('settingsBtn').click();
+
+    // Clipboard success.
+    const writeText = jest.fn(() => Promise.resolve());
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    byId('copyProgressBtn').click();
+    await Promise.resolve();
+    expect(writeText).toHaveBeenCalledTimes(1);
+    const copiedCode = writeText.mock.calls[0][0];
+    expect(copiedCode.startsWith('MMS2.')).toBe(true);
+    expect(byId('progressCodeCopyStatus').textContent).toBe('Copied');
+
+    // Clipboard failure reveals read-only fallback box.
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: jest.fn(() => Promise.reject(new Error('denied'))) }
+    });
+    byId('copyProgressBtn').click();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(isHidden('progressCodeOutputWrap')).toBe(false);
+    expect(byId('progressCodeOutput').value).toBe(copiedCode);
+
+    // Invalid code shows alert without opening confirm dialog or changing storage.
+    byId('progressCodeInput').value = 'MMS2.bad';
+    byId('loadProgressBtn').click();
+    expect(isHidden('progressCodeError')).toBe(false);
+    expect(byId('confirmLoadProgressDialog').open).toBeFalsy();
+
+    // Change device progress to 500, load copied code (1,000), cancel -> stays 500.
+    localStorage.setItem('musicalMatchSaga', JSON.stringify({ highScore: 500 }));
+    byId('progressCodeInput').value = copiedCode;
+    byId('loadProgressBtn').click();
+    expect(byId('confirmLoadProgressDialog').open).toBe(true);
+    expect(byId('confirmLoadProgressSummary').textContent).toContain('Best Score 1,000');
+    byId('cancelLoadProgressBtn').click();
+    expect(JSON.parse(localStorage.getItem('musicalMatchSaga')).highScore).toBe(500);
+
+    // Confirm Replace -> restores 1,000 while keeping theme 'dark'.
+    byId('loadProgressBtn').click();
+    byId('confirmLoadProgressBtn').click();
+    expect(JSON.parse(localStorage.getItem('musicalMatchSaga')).highScore).toBe(1000);
+    expect(localStorage.getItem('musicalMatchSaga.theme')).toBe('dark');
+    expect(byId('progressCodeLoadStatus').textContent).toBe('Progress loaded.');
+    // Focus stays on a visible control (never inside a hidden modal).
+    expect(document.activeElement).not.toBe(
+      isHidden('settingsModal') ? byId('closeSettings') : null
+    );
+
+    // Clean up.
+    byId('closeSettings').click();
+    localStorage.clear();
+    delete navigator.clipboard;
+    window.dispatchEvent(new StorageEvent('storage', { key: 'musicalMatchSaga.theme' }));
   });
 
   test('opening Settings keeps in-use timer and theme selected when storage is blocked (#859)', () => {
