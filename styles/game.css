@@ -668,6 +668,13 @@ body:has(.container.game-active) .site-footer {
    stay unless cleared, so remove them here to show a single crisp glyph and
    use system colours for selection outlines and borders. */
 @media (forced-colors: active) {
+  .container.game-active.board-bg-stave,
+  .container.game-active.board-bg-piano,
+  .container.game-active.board-bg-stage {
+    background-image: none;
+    background-color: Canvas;
+  }
+
   .cell-violin,
   .cell-piano,
   .cell-trumpet,

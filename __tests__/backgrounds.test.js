@@ -140,6 +140,8 @@ describe('board backgrounds unlocked by medals (#808)', () => {
       expect(css).toMatch(/\.container\.game-active\.zen-active\s*\{[^}]*background:\s*var\(--color-zen-bg\)/);
       expect(css).toMatch(/:root\[data-theme="high-contrast"\] \.container\.game-active\.board-bg-stave/);
       expect(css).toMatch(/@media \(prefers-contrast: more\)/);
+      const forcedColors = css.slice(css.indexOf('@media (forced-colors: active)'));
+      expect(forcedColors).toMatch(/\.container\.game-active\.board-bg-stave[\s\S]*?background-image:\s*none;\s*background-color:\s*Canvas;/);
     });
 
     test('privacy.html documents musicalMatchSaga.background', () => {

@@ -127,9 +127,16 @@ describe('gameController', () => {
     expect(dom.continueDetail.textContent).toBe('');
   });
 
-  test('removes game-active class from container', () => {
+  test('removes game-active and background classes from container', () => {
     showMenu();
-    expect(dom.container.classList.remove).toHaveBeenCalledWith('game-active');
+    expect(dom.container.classList.remove).toHaveBeenCalledWith(
+      'game-active',
+      'level-map-active',
+      'zen-active',
+      'board-bg-stave',
+      'board-bg-piano',
+      'board-bg-stage'
+    );
   });
 
   test('adds home-active class to container', () => {
@@ -216,7 +223,14 @@ describe('gameController', () => {
     gameState.timerActive = true;
     gameControllerModule.goHome();
     expect(gameState.timerActive).toBe(false);
-    expect(domModule.container.classList.remove).toHaveBeenCalledWith('game-active');
+    expect(domModule.container.classList.remove).toHaveBeenCalledWith(
+      'game-active',
+      'level-map-active',
+      'zen-active',
+      'board-bg-stave',
+      'board-bg-piano',
+      'board-bg-stage'
+    );
     clearInterval(gameState.timerInterval); // Clean up
   });
 });
