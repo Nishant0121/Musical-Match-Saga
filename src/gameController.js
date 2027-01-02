@@ -1050,19 +1050,7 @@ function continueSavedGame() {
 
   if (reopenKeepGoingModal(savedProgress)) {return true;}
 
-  // Start timer if needed
-  if (gameState.timerMode === 'off') {
-    // No timer: the level is only lost by running out of moves. Keep the
-    // remaining clock from the save so switching back to a timed mode later
-    // continues from where the player left off instead of resetting.
-    gameState.timerActive = true;
-    playLevelTransition('screen', startCountdownWhenReady);
-    return;
-  }
-  if (config.timer && gameState.timer > 0) {
-    gameState.timerActive = true;
-    playLevelTransition('screen', startCountdownWhenReady);
-  }
+  startSavedLevelTimer(config);
 }
 
 // Copies the saved values into gameState.
@@ -1161,6 +1149,21 @@ function reopenKeepGoingModal(savedProgress) {
   gameState.modalWasRunning = pauseTimerForModal(gameState);
   showKeepGoingModal();
   return true;
+}
+
+function startSavedLevelTimer(config) {
+  if (gameState.timerMode === 'off') {
+    // No timer: the level is only lost by running out of moves. Keep the
+    // remaining clock from the save so switching back to a timed mode later
+    // continues from where the player left off instead of resetting.
+    gameState.timerActive = true;
+    playLevelTransition('screen', startCountdownWhenReady);
+    return;
+  }
+  if (config.timer && gameState.timer > 0) {
+    gameState.timerActive = true;
+    playLevelTransition('screen', startCountdownWhenReady);
+  }
 }
 
 function restoreBoardState(boardState) {
